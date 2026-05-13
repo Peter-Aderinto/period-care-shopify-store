@@ -1,0 +1,1150 @@
+{% comment %} 
+  Contact Form Panel Section - FIXED FIELD NAMES
+  ==========================
+  CRITICAL FIX: Changed field names from translated strings to direct field names
+  - contact[name] instead of contact[{{ 'templates.contact.form.name' | t }}]
+  - contact[phone] instead of contact[{{ 'templates.contact.form.phone' | t }}]
+  - contact[body] instead of contact[{{ 'templates.contact.form.message' | t }}]
+{% endcomment %}
+
+{%- assign sid = section.id -%}
+{%- assign s   = section.settings -%}
+
+<div class="cfp-section-{{ sid }}">
+  <div class="cfp-inner-{{ sid }}">
+    <div class="cfp-card-{{ sid }}">
+
+    {% if s.heading != blank %}
+      <h2 class="cfp-heading-{{ sid }}">{{ s.heading }}</h2>
+    {% endif %}
+
+    {% if s.description != blank %}
+      <div class="cfp-desc-{{ sid }}">{{ s.description }}</div>
+    {% endif %}
+
+    {%- form 'contact' -%}
+
+      {%- if form.posted_successfully? -%}
+        <div class="cfp-success-{{ sid }}">
+          <p>Thank you for your message! We'll get back to you shortly.</p>
+        </div>
+      {%- endif -%}
+
+      {%- if form.errors -%}
+        <div class="cfp-errors-{{ sid }}">
+          {{ form.errors | default_errors }}
+        </div>
+      {%- endif -%}
+
+      <div class="cfp-form-{{ sid }}">
+
+        <div class="cfp-row-{{ sid }} cfp-row--two-{{ sid }}">
+          <div class="cfp-field-{{ sid }}">
+            <label class="cfp-label-{{ sid }}" for="cfp-name-{{ sid }}">Namn <span class="cfp-req-{{ sid }}">*</span></label>
+            <input
+              class="cfp-input-{{ sid }}"
+              type="text"
+              id="cfp-name-{{ sid }}"
+              name="contact[name]"
+              placeholder="För och efternamn"
+              required
+              autocomplete="name"
+              value="{{ form.name }}"
+            >
+          </div>
+          <div class="cfp-field-{{ sid }}">
+            <label class="cfp-label-{{ sid }}" for="cfp-email-{{ sid }}">Email <span class="cfp-req-{{ sid }}">*</span></label>
+            <input
+              class="cfp-input-{{ sid }}"
+              type="email"
+              id="cfp-email-{{ sid }}"
+              name="contact[email]"
+              placeholder="Din email adress"
+              required
+              autocomplete="email"
+              value="{{ form.email }}"
+            >
+          </div>
+        </div>
+
+        {% if s.show_telephone %}
+        <div class="cfp-row-{{ sid }}">
+          <div class="cfp-field-{{ sid }}">
+            <label class="cfp-label-{{ sid }}" for="cfp-phone-{{ sid }}">Telefonnummer <span class="cfp-req-{{ sid }}">*</span></label>
+            <input
+              class="cfp-input-{{ sid }}"
+              type="tel"
+              id="cfp-phone-{{ sid }}"
+              name="contact[phone]"
+              placeholder="Ditt telefonnummer"
+              required
+              autocomplete="tel"
+              value="{{ form.phone }}"
+            >
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="cfp-row-{{ sid }}">
+          <div class="cfp-field-{{ sid }}">
+            <label class="cfp-label-{{ sid }}" for="cfp-message-{{ sid }}">Meddelande <span class="cfp-req-{{ sid }}">*</span></label>
+            <textarea
+              class="cfp-input-{{ sid }} cfp-textarea-{{ sid }}"
+              id="cfp-message-{{ sid }}"
+              name="contact[body]"
+              placeholder="Meddelande"
+              rows="5"
+              required
+            >{{ form.body }}</textarea>
+          </div>
+        </div>
+
+        <div class="cfp-submit-row-{{ sid }}">
+          <button type="submit" class="cfp-btn-{{ sid }}">{{ s.button_label | default: 'SUBMIT' }}</button>
+        </div>
+
+      </div>
+    {%- endform -%}
+
+    </div>
+  </div>
+</div>
+
+<style>
+  /* =================================================================
+     OUTER SECTION
+     ================================================================= */
+  .cfp-section-{{ sid }} {
+    background-color: {{ s.outer_bg | default: '#ffffff' }};
+    {%- assign _opt = s.outer_padding_top | default: 32 -%}
+    {%- assign _opb = s.outer_padding_bottom | default: 32 -%}
+    {%- assign _opl = s.outer_padding_left | default: 32 -%}
+    {%- assign _opr = s.outer_padding_right | default: 32 -%}
+    padding: clamp({{ _opt }}px, {{ _opt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _opt | times: 1.35 | round: 1 }}px)
+             clamp({{ _opr }}px, {{ _opr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _opr | times: 1.35 | round: 1 }}px)
+             clamp({{ _opb }}px, {{ _opb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _opb | times: 1.35 | round: 1 }}px)
+             clamp({{ _opl }}px, {{ _opl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _opl | times: 1.35 | round: 1 }}px);
+    font-family: 'Apercu Pro', 'apercu-pro', sans-serif;
+  }
+
+  /* =================================================================
+     INNER WRAPPER (pink background container)
+     ================================================================= */
+  .cfp-inner-{{ sid }} {
+    background-color: {{ s.inner_bg | default: '#F3EEF2' }};
+    {%- assign _ibr = s.inner_border_radius | default: 16 -%}
+    border-radius: clamp({{ _ibr }}px, {{ _ibr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ibr | times: 1.35 | round: 1 }}px);
+    {%- assign _ipt = s.inner_padding_top | default: 96 -%}
+    {%- assign _ipb = s.inner_padding_bottom | default: 96 -%}
+    {%- assign _ipl = s.inner_padding_left | default: 32 -%}
+    {%- assign _ipr = s.inner_padding_right | default: 32 -%}
+    padding: clamp({{ _ipt }}px, {{ _ipt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ipt | times: 1.35 | round: 1 }}px)
+             clamp({{ _ipr }}px, {{ _ipr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ipr | times: 1.35 | round: 1 }}px)
+             clamp({{ _ipb }}px, {{ _ipb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ipb | times: 1.35 | round: 1 }}px)
+             clamp({{ _ipl }}px, {{ _ipl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ipl | times: 1.35 | round: 1 }}px);
+  }
+
+  /* =================================================================
+     CARD
+     ================================================================= */
+  .cfp-card-{{ sid }} {
+    background-color: {{ s.card_bg | default: '#F9F6F8' }};
+    max-width: 900px !important;
+    margin: 0 auto;
+    {%- assign _br = s.card_border_radius | default: 16 -%}
+    border-radius: clamp({{ _br }}px, {{ _br | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _br | times: 1.35 | round: 1 }}px);
+    {%- assign _cpt = s.card_padding_top | default: 48 -%}
+    {%- assign _cpb = s.card_padding_bottom | default: 48 -%}
+    {%- assign _cpl = s.card_padding_left | default: 48 -%}
+    {%- assign _cpr = s.card_padding_right | default: 48 -%}
+    padding: clamp({{ _cpt }}px, {{ _cpt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cpt | times: 1.35 | round: 1 }}px)
+             clamp({{ _cpr }}px, {{ _cpr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cpr | times: 1.35 | round: 1 }}px)
+             clamp({{ _cpb }}px, {{ _cpb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cpb | times: 1.35 | round: 1 }}px)
+             clamp({{ _cpl }}px, {{ _cpl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cpl | times: 1.35 | round: 1 }}px);
+  }
+
+  /* =================================================================
+     HEADING
+     ================================================================= */
+  .cfp-heading-{{ sid }} {
+    font-family: 'Bricolage Grotesque', 'bricolage-grotesque', sans-serif;
+    {%- assign _hfs = s.heading_font_size | default: 32 -%}
+    font-size: clamp({{ _hfs }}px, {{ _hfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _hfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ s.heading_font_weight | default: '600' }};
+    line-height: {{ s.heading_line_height | default: 1.2 }};
+    color: {{ s.heading_color | default: '#810050' }};
+    margin: 0 0 12px 0;
+  }
+
+  /* =================================================================
+     DESCRIPTION
+     ================================================================= */
+  .cfp-desc-{{ sid }} {
+    font-family: 'Apercu Pro', 'apercu-pro', sans-serif;
+    {%- assign _dfs = s.desc_font_size | default: 14 -%}
+    font-size: clamp({{ _dfs }}px, {{ _dfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _dfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ s.desc_font_weight | default: '600' }};
+    line-height: {{ s.desc_line_height | default: 1.3 }};
+    color: {{ s.desc_color | default: '#810050' }};
+    margin: 0 0 32px 0;
+  }
+
+  .cfp-desc-{{ sid }} p {
+    margin: 0;
+  }
+
+  .cfp-desc-{{ sid }} a {
+    color: {{ s.desc_color | default: '#810050' }};
+    text-decoration: underline;
+  }
+
+  /* =================================================================
+     SUCCESS / ERROR
+     ================================================================= */
+  .cfp-success-{{ sid }} {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .cfp-success-{{ sid }} p {
+    margin: 0;
+  }
+
+  .cfp-errors-{{ sid }} {
+    background: #fdecea;
+    color: #c62828;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .cfp-errors-{{ sid }} ul {
+    margin: 0;
+    padding: 0 0 0 18px;
+  }
+
+  /* =================================================================
+     FORM LAYOUT
+     ================================================================= */
+  .cfp-form-{{ sid }} {
+    display: flex;
+    flex-direction: column;
+    {%- assign _rg = s.row_gap | default: 20 -%}
+    gap: clamp({{ _rg }}px, {{ _rg | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _rg | times: 1.35 | round: 1 }}px);
+  }
+
+  .cfp-row-{{ sid }} {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .cfp-row--two-{{ sid }} {
+    flex-direction: row;
+    {%- assign _fg = s.field_gap | default: 20 -%}
+    gap: clamp({{ _fg }}px, {{ _fg | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _fg | times: 1.35 | round: 1 }}px);
+  }
+
+  .cfp-row--two-{{ sid }} .cfp-field-{{ sid }} {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* =================================================================
+     LABELS
+     ================================================================= */
+  .cfp-label-{{ sid }} {
+    display: block;
+    font-family: 'Apercu Pro', 'apercu-pro', sans-serif;
+    {%- assign _lfs = s.label_font_size | default: 13 -%}
+    font-size: clamp({{ _lfs }}px, {{ _lfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _lfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ s.label_font_weight | default: '600' }};
+    color: {{ s.label_color | default: '#810050' }};
+    margin-bottom: 6px;
+    line-height: {{ s.label_line_height | default: 1.3 }};
+  }
+
+  .cfp-req-{{ sid }} {
+    color: {{ s.accent_color | default: '#810050' }};
+  }
+
+  /* =================================================================
+     INPUTS
+     ================================================================= */
+  .cfp-input-{{ sid }} {
+    width: 100%;
+    {%- assign _ibr = s.input_border_radius | default: 8 -%}
+    border-radius: clamp({{ _ibr }}px, {{ _ibr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ibr | times: 1.35 | round: 1 }}px);
+    border: 1px solid {{ s.input_border_color | default: '#E0D6DE' }};
+    background: {{ s.input_bg | default: '#ffffff' }};
+    {%- assign _ipv = s.input_padding_vertical | default: 14 -%}
+    {%- assign _iph = s.input_padding_horizontal | default: 16 -%}
+    padding: clamp({{ _ipv }}px, {{ _ipv | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ipv | times: 1.35 | round: 1 }}px)
+             clamp({{ _iph }}px, {{ _iph | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _iph | times: 1.35 | round: 1 }}px);
+    font-family: 'Apercu Pro', 'apercu-pro', sans-serif;
+    {%- assign _ifs = s.input_font_size | default: 14 -%}
+    font-size: clamp({{ _ifs }}px, {{ _ifs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ifs | times: 1.35 | round: 1 }}px);
+    font-weight: 600;
+    color: {{ s.accent_color | default: '#810050' }};
+    line-height: 1.3;
+    
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .cfp-input-{{ sid }}::placeholder {
+    font-family: 'Apercu Pro', 'apercu-pro', sans-serif;
+    {%- assign _pfs = s.placeholder_font_size | default: 16 -%}
+    font-size: clamp({{ _pfs }}px, {{ _pfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _pfs | times: 1.35 | round: 1 }}px);
+    font-style: normal;
+    font-weight: {{ s.placeholder_font_weight | default: 600 }};
+    line-height: 1.3;
+    color: {{ s.placeholder_color | default: '#AD5D8E' }};
+    opacity: 1;
+  }
+
+  .cfp-input-{{ sid }}:focus {
+    border-color: {{ s.accent_color | default: '#810050' }};
+    box-shadow: 0 0 0 2px {{ s.accent_color | default: '#810050' }}22;
+  }
+
+  /* =================================================================
+     TEXTAREA
+     ================================================================= */
+  .cfp-textarea-{{ sid }} {
+    resize: none;
+    {%- assign _th = s.textarea_min_height | default: 120 -%}
+    min-height: clamp({{ _th }}px, {{ _th | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _th | times: 1.35 | round: 1 }}px);
+  }
+
+  /* =================================================================
+     SUBMIT BUTTON
+     ================================================================= */
+  .cfp-submit-row-{{ sid }} {
+    display: flex;
+    justify-content: center;
+    {%- assign _btm = s.button_top_margin | default: 8 -%}
+    margin-top: clamp({{ _btm }}px, {{ _btm | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _btm | times: 1.35 | round: 1 }}px);
+  }
+
+  .cfp-btn-{{ sid }} {
+    display: inline-block;
+    {%- assign _bw = s.button_width | default: 320 -%}
+    width: clamp({{ _bw }}px, {{ _bw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bw | times: 1.35 | round: 1 }}px);
+    max-width: 100%;
+    background: transparent;
+    color: {{ s.accent_color | default: '#810050' }};
+    border: 2px solid {{ s.accent_color | default: '#810050' }};
+    {%- assign _bbr = s.button_border_radius | default: 40 -%}
+    border-radius: clamp({{ _bbr }}px, {{ _bbr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bbr | times: 1.35 | round: 1 }}px);
+    {%- assign _bpv = s.button_padding_vertical | default: 14 -%}
+    padding: clamp({{ _bpv }}px, {{ _bpv | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bpv | times: 1.35 | round: 1 }}px) 0;
+    font-family: 'Apercu Pro', 'apercu-pro', sans-serif;
+    {%- assign _bfs = s.button_font_size | default: 14 -%}
+    font-size: clamp({{ _bfs }}px, {{ _bfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bfs | times: 1.35 | round: 1 }}px);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease;
+    text-align: center;
+  }
+
+  .cfp-btn-{{ sid }}:hover {
+    background: {{ s.accent_color | default: '#810050' }};
+    color: #ffffff;
+  }
+
+  /* =================================================================
+     TABLET (768px – 1024px)
+     ================================================================= */
+  @media screen and (min-width: 768px) and (max-width: 1024px) {
+    .cfp-heading-{{ sid }} {
+      {%- assign _hfs = s.heading_font_size | default: 32 -%}
+      font-size: clamp({{ _hfs | times: 0.8 | round: 1 }}px, {{ _hfs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _hfs }}px);
+    }
+  }
+
+  /* =================================================================
+     MOBILE (max-width: 767px)
+     ================================================================= */
+  @media screen and (max-width: 767px) {
+    .cfp-section-{{ sid }} {
+      padding: {{ s.mobile_outer_padding_top | default: 16 }}px
+               {{ s.mobile_outer_padding_right | default: 16 }}px
+               {{ s.mobile_outer_padding_bottom | default: 16 }}px
+               {{ s.mobile_outer_padding_left | default: 16 }}px;
+    }
+
+    .cfp-inner-{{ sid }} {
+      padding: {{ s.mobile_inner_padding_top | default: 64 }}px
+               {{ s.mobile_inner_padding_right | default: 16 }}px
+               {{ s.mobile_inner_padding_bottom | default: 40 }}px
+               {{ s.mobile_inner_padding_left | default: 16 }}px;
+      border-radius: {{ s.mobile_inner_border_radius | default: 12 }}px;
+    }
+
+    .cfp-card-{{ sid }} {
+      padding: {{ s.mobile_card_padding_top | default: 32 }}px
+               {{ s.mobile_card_padding_right | default: 24 }}px
+               {{ s.mobile_card_padding_bottom | default: 32 }}px
+               {{ s.mobile_card_padding_left | default: 24 }}px;
+      border-radius: {{ s.mobile_card_border_radius | default: 12 }}px;
+    }
+
+    .cfp-heading-{{ sid }} {
+      font-size: {{ s.mobile_heading_font_size | default: 28 }}px;
+    }
+
+    .cfp-desc-{{ sid }} {
+      font-size: {{ s.mobile_desc_font_size | default: 13 }}px;
+      margin-bottom: 24px;
+    }
+
+    .cfp-row--two-{{ sid }} {
+      flex-direction: column;
+      gap: {{ s.mobile_row_gap | default: 16 }}px;
+    }
+
+    .cfp-form-{{ sid }} {
+      gap: {{ s.mobile_row_gap | default: 16 }}px;
+    }
+
+    .cfp-btn-{{ sid }} {
+      width: 100%;
+    }
+  }
+
+  /* =================================================================
+     ACCESSIBILITY
+     ================================================================= */
+  @media (prefers-reduced-motion: reduce) {
+    .cfp-input-{{ sid }},
+    .cfp-btn-{{ sid }} {
+      transition: none;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Contact Form Panel",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact Us"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>For any inquiries, please contact us.<br>Fill out the contact form below or email us at support@Bambybammies.com.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Submit Button Label",
+      "default": "SUBMIT"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_telephone",
+      "label": "Show Telephone Field",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "outer_bg",
+      "label": "Outer Background (white area)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "inner_bg",
+      "label": "Inner Background (pink area)",
+      "default": "#F3EEF2"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card Background",
+      "default": "#F9F6F8"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color (heading, labels, button)",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "input_bg",
+      "label": "Input Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Input Border Color",
+      "default": "#E0D6DE"
+    },
+    {
+      "type": "color",
+      "id": "placeholder_color",
+      "label": "Placeholder Text Color",
+      "default": "#AD5D8E"
+    },
+    {
+      "type": "header",
+      "content": "Card — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "card_max_width",
+      "min": 400,
+      "max": 1200,
+      "step": 10,
+      "unit": "px",
+      "label": "Card Max Width",
+      "default": 900
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card Border Radius",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Card Padding Top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "card_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Card Padding Bottom",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "card_padding_left",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Card Padding Left",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "card_padding_right",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Card Padding Right",
+      "default": 48
+    },
+    {
+      "type": "header",
+      "content": "Outer Padding (white) — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_left",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_right",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Outer Padding (white) — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_outer_padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_outer_padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_outer_padding_left",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_outer_padding_right",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Inner Padding (pink container) — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_left",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_right",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "inner_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Inner Container Border Radius",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Inner Padding (pink container) — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_inner_padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_inner_padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_inner_padding_left",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_inner_padding_right",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_inner_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Inner Container Border Radius",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Card — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Card Padding Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Card Padding Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_padding_left",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Card Padding Left",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_padding_right",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Card Padding Right",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Card Border Radius",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Heading Typography"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Font Size (desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_font_size",
+      "min": 18,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Font Size (mobile)",
+      "default": 28
+    },
+    {
+      "type": "select",
+      "id": "heading_font_weight",
+      "label": "Heading Font Weight",
+      "options": [
+        { "value": "400", "label": "400 – Regular" },
+        { "value": "500", "label": "500 – Medium" },
+        { "value": "600", "label": "600 – Semibold" },
+        { "value": "700", "label": "700 – Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Heading Line Height",
+      "default": 1.2
+    },
+    {
+      "type": "header",
+      "content": "Description Typography"
+    },
+    {
+      "type": "color",
+      "id": "desc_color",
+      "label": "Description Color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "desc_font_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Description Font Size (desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_desc_font_size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Description Font Size (mobile)",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "desc_font_weight",
+      "label": "Description Font Weight",
+      "options": [
+        { "value": "400", "label": "400 – Regular" },
+        { "value": "500", "label": "500 – Medium" },
+        { "value": "600", "label": "600 – Semibold" },
+        { "value": "700", "label": "700 – Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "desc_line_height",
+      "min": 1.0,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Description Line Height",
+      "default": 1.3
+    },
+    {
+      "type": "header",
+      "content": "Label Typography"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Label Color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "label_font_size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Label Font Size",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "label_font_weight",
+      "label": "Label Font Weight",
+      "options": [
+        { "value": "400", "label": "400 – Regular" },
+        { "value": "500", "label": "500 – Medium" },
+        { "value": "600", "label": "600 – Semibold" },
+        { "value": "700", "label": "700 – Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "label_line_height",
+      "min": 1.0,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Label Line Height",
+      "default": 1.3
+    },
+    {
+      "type": "header",
+      "content": "Placeholder Typography"
+    },
+    {
+      "type": "range",
+      "id": "placeholder_font_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Placeholder Font Size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "placeholder_font_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Placeholder Font Weight",
+      "default": 600
+    },
+    {
+      "type": "header",
+      "content": "Input Typography"
+    },
+    {
+      "type": "range",
+      "id": "input_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Input Font Size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Inputs"
+    },
+    {
+      "type": "range",
+      "id": "input_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Input Border Radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "input_padding_vertical",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Input Vertical Padding",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "input_padding_horizontal",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Input Horizontal Padding",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "textarea_min_height",
+      "min": 80,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Message Textarea Min Height",
+      "default": 120
+    },
+    {
+      "type": "header",
+      "content": "Form Spacing"
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Row Gap (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "field_gap",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Name/Email Gap (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_row_gap",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Row Gap (Mobile)",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "range",
+      "id": "button_width",
+      "min": 200,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "label": "Button Width (Desktop)",
+      "default": 320
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Button Border Radius",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Button Font Size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_padding_vertical",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Button Vertical Padding",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_top_margin",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space Above Button",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact Form Panel"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,407 @@
+{% comment %}
+  Product Info Accordion (Section OR Block)
+  - Non full-bleed: uses inner wrapper with max-width + horizontal alignment
+  - Separate mobile/desktop padding + alignment
+  - Adjustable typography + row gaps
+{% endcomment %}
+
+{% liquid
+  assign _is_block = false
+  if block and block.id
+    assign _is_block = true
+  endif
+
+  if _is_block
+    assign obj = block
+    assign s = block.settings
+    assign ai_gen_id = block.id | replace: '_', '' | downcase
+  else
+    assign obj = section
+    assign s = section.settings
+    assign ai_gen_id = section.id | replace: '_', '' | downcase
+  endif
+%}
+
+{% style %}
+  .ai-product-accordion-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    background-color: {{ s.background_color }};
+  }
+
+  /* OUTER padding (separate desktop/mobile) */
+  .ai-product-accordion-{{ ai_gen_id }} {
+    padding-top: {{ s.padding_top_desktop }}px;
+    padding-bottom: {{ s.padding_bottom_desktop }}px;
+    padding-left: {{ s.padding_left_desktop }}px;
+    padding-right: {{ s.padding_right_desktop }}px;
+  }
+
+  /* INNER wrapper controls "not full width" + alignment */
+  .ai-product-accordion__inner-{{ ai_gen_id }} {
+    width: 100%;
+    max-width: {{ s.max_width_desktop }}px;
+    {% case s.container_align_desktop %}
+      {% when 'left' %} margin-left: 0; margin-right: auto;
+      {% when 'right' %} margin-left: auto; margin-right: 0;
+      {% else %} margin-left: auto; margin-right: auto;
+    {% endcase %}
+  }
+
+  .ai-product-accordion__item-{{ ai_gen_id }} {
+    border-bottom: 1px solid {{ s.divider_color }};
+  }
+
+  .ai-product-accordion__item-{{ ai_gen_id }}:first-child {
+    border-top: 1px solid {{ s.divider_color }};
+  }
+
+  /* gap between rows (visual breathing room) */
+  .ai-product-accordion__item-{{ ai_gen_id }}:not(:first-child) {
+    margin-top: {{ s.item_gap }}px;
+  }
+
+  .ai-product-accordion__header-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: {{ s.row_padding }}px 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .ai-product-accordion__title-{{ ai_gen_id }} {
+    color: {{ s.title_color }};
+    font-size: {{ s.title_size_desktop }}px;
+    font-weight: {{ s.title_weight }};
+    margin: 0;
+    flex: 1 1 auto;
+    padding-right: 12px;
+  }
+
+  .ai-product-accordion__icon-{{ ai_gen_id }} {
+    width: {{ s.icon_size }}px;
+    height: {{ s.icon_size }}px;
+    border-radius: 50%;
+    background-color: {{ s.icon_bg_color }};
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  .ai-product-accordion__icon-{{ ai_gen_id }} svg {
+    width: {{ s.icon_size | times: 0.52 }}px;
+    height: {{ s.icon_size | times: 0.52 }}px;
+  }
+
+  /* Turn plus into minus by hiding the vertical stroke when active */
+  .ai-product-accordion__icon-{{ ai_gen_id }} .line-h {
+    stroke: {{ s.icon_color }};
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+  .ai-product-accordion__icon-{{ ai_gen_id }} .line-v {
+    stroke: {{ s.icon_color }};
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    transition: opacity 0.2s ease;
+  }
+  .ai-product-accordion__item-{{ ai_gen_id }}.active .ai-product-accordion__icon-{{ ai_gen_id }} .line-v {
+    opacity: 0;
+  }
+
+  .ai-product-accordion__content-{{ ai_gen_id }} {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .ai-product-accordion__content-inner-{{ ai_gen_id }} {
+    padding-bottom: {{ s.row_padding }}px;
+    color: {{ s.content_color }};
+    font-size: {{ s.content_size_desktop }}px;
+    font-weight: {{ s.content_weight }};
+    line-height: {{ s.content_line_height }};
+  }
+
+  .ai-product-accordion__content-inner-{{ ai_gen_id }} p {
+    margin: 0 0 12px 0;
+  }
+  .ai-product-accordion__content-inner-{{ ai_gen_id }} p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* MOBILE SETTINGS */
+  @media screen and (max-width: 749px) {
+    .ai-product-accordion-{{ ai_gen_id }} {
+      padding-top: {{ s.padding_top_mobile }}px;
+      padding-bottom: {{ s.padding_bottom_mobile }}px;
+      padding-left: {{ s.padding_left_mobile }}px;
+      padding-right: {{ s.padding_right_mobile }}px;
+    }
+
+    .ai-product-accordion__inner-{{ ai_gen_id }} {
+      max-width: {{ s.max_width_mobile }}px;
+      {% case s.container_align_mobile %}
+        {% when 'left' %} margin-left: 0; margin-right: auto;
+        {% when 'right' %} margin-left: auto; margin-right: 0;
+        {% else %} margin-left: auto; margin-right: auto;
+      {% endcase %}
+    }
+
+    .ai-product-accordion__title-{{ ai_gen_id }} {
+      font-size: {{ s.title_size_mobile }}px;
+    }
+
+    .ai-product-accordion__content-inner-{{ ai_gen_id }} {
+      font-size: {{ s.content_size_mobile }}px;
+    }
+  }
+{% endstyle %}
+
+<product-accordion-{{ ai_gen_id }}
+  class="ai-product-accordion-{{ ai_gen_id }}"
+  {% if _is_block %}{{ block.shopify_attributes }}{% else %}{{ section.shopify_attributes }}{% endif %}
+>
+  <div class="ai-product-accordion__inner-{{ ai_gen_id }}">
+    {% for i in (1..5) %}
+      {% liquid
+        assign title_key = 'item_' | append: i | append: '_title'
+        assign content_key = 'item_' | append: i | append: '_content'
+        assign enabled_key = 'item_' | append: i | append: '_enabled'
+
+        assign item_title = s[title_key]
+        assign item_content = s[content_key]
+        assign item_enabled = s[enabled_key]
+      %}
+
+      {% if item_enabled and item_title != blank %}
+        <div class="ai-product-accordion__item-{{ ai_gen_id }}" data-accordion-item>
+          <button
+            class="ai-product-accordion__header-{{ ai_gen_id }}"
+            aria-expanded="false"
+            aria-controls="accordion-content-{{ ai_gen_id }}-{{ i }}"
+            type="button"
+          >
+            <h3 class="ai-product-accordion__title-{{ ai_gen_id }}">{{ item_title }}</h3>
+
+            <div class="ai-product-accordion__icon-{{ ai_gen_id }}" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <line class="line-h" x1="6" y1="12" x2="18" y2="12"></line>
+                <line class="line-v" x1="12" y1="6" x2="12" y2="18"></line>
+              </svg>
+            </div>
+          </button>
+
+          <div
+            class="ai-product-accordion__content-{{ ai_gen_id }}"
+            id="accordion-content-{{ ai_gen_id }}-{{ i }}"
+          >
+            <div class="ai-product-accordion__content-inner-{{ ai_gen_id }}">
+              {{ item_content }}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</product-accordion-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ProductAccordion{{ ai_gen_id }} extends HTMLElement {
+      connectedCallback() {
+        this.items = this.querySelectorAll('[data-accordion-item]');
+        this.setup();
+      }
+
+      setup() {
+        this.items.forEach((item) => {
+          const header = item.querySelector('button[aria-controls]');
+          const content = item.querySelector('.ai-product-accordion__content-{{ ai_gen_id }}');
+          const inner = item.querySelector('.ai-product-accordion__content-inner-{{ ai_gen_id }}');
+
+          if (!header || !content || !inner) return;
+
+          header.addEventListener('click', () => {
+            const isActive = item.classList.contains('active');
+
+            if (isActive) {
+              item.classList.remove('active');
+              content.style.maxHeight = null;
+              header.setAttribute('aria-expanded', 'false');
+            } else {
+              item.classList.add('active');
+              content.style.maxHeight = inner.scrollHeight + 'px';
+              header.setAttribute('aria-expanded', 'true');
+            }
+          });
+        });
+      }
+    }
+
+    if (!customElements.get('product-accordion-{{ ai_gen_id }}')) {
+      customElements.define('product-accordion-{{ ai_gen_id }}', ProductAccordion{{ ai_gen_id }});
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product info accordion",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Accordion items"
+    },
+
+    { "type": "checkbox", "id": "item_1_enabled", "label": "Enable item 1", "default": true },
+    { "type": "text", "id": "item_1_title", "label": "Item 1 title", "default": "100% Organic Cotton" },
+    { "type": "richtext", "id": "item_1_content", "label": "Item 1 content", "default": "<p>Our products are made from 100% certified organic cotton, ensuring the highest quality and comfort for your skin.</p>" },
+
+    { "type": "checkbox", "id": "item_2_enabled", "label": "Enable item 2", "default": true },
+    { "type": "text", "id": "item_2_title", "label": "Item 2 title", "default": "Natural ingredients" },
+    { "type": "richtext", "id": "item_2_content", "label": "Item 2 content", "default": "<p>We use only natural, plant-based ingredients that are gentle on your body and the environment.</p>" },
+
+    { "type": "checkbox", "id": "item_3_enabled", "label": "Enable item 3", "default": true },
+    { "type": "text", "id": "item_3_title", "label": "Item 3 title", "default": "How to use" },
+    { "type": "richtext", "id": "item_3_content", "label": "Item 3 content", "default": "<p>Simply unwrap and use as needed. Change every 4-6 hours for optimal comfort and protection.</p>" },
+
+    { "type": "checkbox", "id": "item_4_enabled", "label": "Enable item 4", "default": true },
+    { "type": "text", "id": "item_4_title", "label": "Item 4 title", "default": "Absorbency level" },
+    { "type": "richtext", "id": "item_4_content", "label": "Item 4 content", "default": "<p>This product offers medium to heavy absorbency, suitable for regular to heavy flow days.</p>" },
+
+    { "type": "checkbox", "id": "item_5_enabled", "label": "Enable item 5", "default": false },
+    { "type": "text", "id": "item_5_title", "label": "Item 5 title" },
+    { "type": "richtext", "id": "item_5_content", "label": "Item 5 content" },
+
+    {
+      "type": "header",
+      "content": "Layout (Desktop)"
+    },
+    {
+      "type": "range",
+      "id": "max_width_desktop",
+      "label": "Max width",
+      "min": 320,
+      "max": 1200,
+      "step": 20,
+      "unit": "px",
+      "default": 520
+    },
+    {
+      "type": "select",
+      "id": "container_align_desktop",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    { "type": "range", "id": "padding_top_desktop", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom_desktop", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_left_desktop", "label": "Left padding", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "padding_right_desktop", "label": "Right padding", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 24 },
+
+    {
+      "type": "header",
+      "content": "Layout (Mobile)"
+    },
+    {
+      "type": "range",
+      "id": "max_width_mobile",
+      "label": "Max width",
+      "min": 240,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 520
+    },
+    {
+      "type": "select",
+      "id": "container_align_mobile",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_left_mobile", "label": "Left padding", "min": 0, "max": 60, "step": 4, "unit": "px", "default": 16 },
+    { "type": "range", "id": "padding_right_mobile", "label": "Right padding", "min": 0, "max": 60, "step": 4, "unit": "px", "default": 16 },
+
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    { "type": "range", "id": "row_padding", "label": "Row padding (inside each row)", "min": 8, "max": 36, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "item_gap", "label": "Gap between rows", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 0 },
+
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "divider_color", "label": "Divider color", "default": "#F0E5EB" },
+
+    {
+      "type": "header",
+      "content": "Title typography"
+    },
+    { "type": "color", "id": "title_color", "label": "Title color", "default": "#8B2F5C" },
+    { "type": "range", "id": "title_size_desktop", "label": "Title size (desktop)", "min": 12, "max": 32, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "title_size_mobile", "label": "Title size (mobile)", "min": 12, "max": 28, "step": 1, "unit": "px", "default": 15 },
+    {
+      "type": "select",
+      "id": "title_weight",
+      "label": "Title weight",
+      "options": [
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "500"
+    },
+
+    {
+      "type": "header",
+      "content": "Content typography"
+    },
+    { "type": "color", "id": "content_color", "label": "Content color", "default": "#4A4A4A" },
+    { "type": "range", "id": "content_size_desktop", "label": "Content size (desktop)", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "content_size_mobile", "label": "Content size (mobile)", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 14 },
+    {
+      "type": "select",
+      "id": "content_weight",
+      "label": "Content weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" }
+      ],
+      "default": "400"
+    },
+    { "type": "range", "id": "content_line_height", "label": "Line height", "min": 1, "max": 2, "step": 0.1, "default": 1.6 },
+
+    {
+      "type": "header",
+      "content": "Icon"
+    },
+    { "type": "color", "id": "icon_bg_color", "label": "Icon background", "default": "#8B2F5C" },
+    { "type": "color", "id": "icon_color", "label": "Icon color", "default": "#FFFFFF" },
+    { "type": "range", "id": "icon_size", "label": "Icon size", "min": 18, "max": 44, "step": 2, "unit": "px", "default": 28 }
+  ],
+  "presets": [{ "name": "Product info accordion" }]
+}
+{% endschema %}

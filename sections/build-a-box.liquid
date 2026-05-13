@@ -1,0 +1,5130 @@
+{% comment %}
+
+  Build-A-Box Subscription Page
+
+  - Desktop: two-column (products left, builder panel right)
+
+  - Mobile: stacked with sticky bottom progress bar
+
+  - Blocks-based product cards for per-card customization
+
+  - Appstle powers subscription logic
+
+{% endcomment %}
+
+{% assign bundle_sizes = section.settings.bundle_sizes | split: ',' %}
+
+{% assign pill_badges = section.settings.pill_badges | split: ',' %}
+
+{% assign default_size = section.settings.default_bundle_size %}
+
+{% assign discount = section.settings.subscribe_discount_percent %}
+{% assign bundle_discounts_raw = section.settings.bundle_discounts | split: ',' %}
+
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap');
+
+  /* ?? Reset ?? */
+
+  #bab-{{ section.id }} *,
+
+  #bab-{{ section.id }} *::before,
+
+  #bab-{{ section.id }} *::after { box-sizing: border-box; }
+
+  #bab-{{ section.id }} p,
+
+  #bab-{{ section.id }} h1,
+
+  #bab-{{ section.id }} h2,
+
+  #bab-{{ section.id }} h3,
+
+  #bab-{{ section.id }} figure,
+
+  #bab-{{ section.id }} fieldset { margin: 0; padding: 0; }
+
+  #bab-{{ section.id }} button { padding: 0; }
+
+  /* ?? Section wrapper ?? */
+
+  #bab-{{ section.id }} {
+
+    --bab-accent: {{ section.settings.accent_color }};
+
+    --bab-accent-light: {{ section.settings.accent_light_color }};
+
+    --bab-text: {{ section.settings.text_color }};
+
+    --bab-text-muted: {{ section.settings.text_muted_color }};
+
+    --bab-border: {{ section.settings.border_color }};
+
+    --bab-bg: {{ section.settings.section_bg_color }};
+
+    --bab-col-bg: {{ section.settings.column_bg_color }};
+
+    --bab-slot-bg: {{ section.settings.mobile_slot_bg }};
+
+    --bab-font: 'Apercu Pro', 'Helvetica Neue', Arial, sans-serif;
+
+    --bab-font-display: 'Bricolage Grotesque', 'Apercu Pro', sans-serif;
+
+    width: 100%;
+
+    max-width: {{ section.settings.section_max_width }}px;
+
+    margin: 0 auto;
+
+    padding: {{ section.settings.section_padding_top }}px {{ section.settings.section_padding_side }}px {{ section.settings.section_padding_bottom }}px;
+
+    font-family: var(--bab-font);
+
+    color: var(--bab-text);
+
+    background: var(--bab-bg);
+
+    position: relative;
+
+    z-index: 0;
+
+  }
+
+  /* ?? Two-column desktop layout ?? */
+
+  .bab-layout {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: {{ section.settings.layout_gap }}px;
+
+    align-items: start;
+
+  }
+
+  /* ?? Column wrappers ?? */
+
+  #bab-{{ section.id }} .bab-col {
+
+    background: var(--bab-col-bg);
+
+    border-radius: {{ section.settings.column_border_radius }}px;
+
+    padding: {{ section.settings.column_padding_y }}px {{ section.settings.column_padding_x }}px;
+
+  }
+
+  /* ?? LEFT: Product grid ?? */
+
+  .bab-products {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: {{ section.settings.card_grid_gap }}px;
+
+  }
+
+  .bab-product-card {
+
+    background: transparent;
+
+    border: {{ section.settings.card_border_width }}px solid {{ section.settings.card_border_color }};
+
+    border-radius: {{ section.settings.card_border_radius }}px;
+
+    overflow: hidden;
+
+    display: flex;
+
+    flex-direction: column;
+
+    position: relative;
+
+    height: {{ section.settings.card_height }}px;
+
+    transition: border-color 0.2s ease;
+
+  }
+
+  .bab-product-card:hover,
+
+  .bab-product-card.is-active {
+
+    border-color: var(--bab-accent);
+
+  }
+
+  /* ?? Card display title (e.g. "Liners", "Pads") ?? */
+
+  .bab-product-card__category {
+
+    font-size: {{ section.settings.card_display_title_size }}px;
+
+    font-weight: {{ section.settings.card_display_title_weight }};
+
+    color: {{ section.settings.card_display_title_color }};
+
+    padding: {{ section.settings.card_display_title_padding_top }}px {{ section.settings.card_padding_side }}px 0;
+
+    font-family: var(--bab-font-display);
+
+    position: relative;
+
+    z-index: 1;
+
+  }
+
+  /* ?? Card image (fills entire card as background) ?? */
+
+  .bab-product-card__image {
+
+    position: absolute;
+
+    top: 0;
+
+    left: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    z-index: 0;
+
+  }
+
+  .bab-product-card__image img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+  }
+
+  /* ?? Card bottom content (title + price + button pinned to bottom) ?? */
+
+  .bab-product-card__title {
+
+    font-size: {{ section.settings.product_title_size }}px;
+
+    font-weight: {{ section.settings.product_title_weight }};
+
+    font-family: var(--bab-font-display);
+
+    text-align: center;
+
+    padding: 0 8px 4px;
+
+    color: {{ section.settings.product_title_color }};
+
+    position: absolute;
+
+    bottom: {{ section.settings.card_padding_bottom | plus: section.settings.add_btn_height | plus: 12 }}px;
+
+    left: 0;
+
+    right: 0;
+
+    z-index: 1;
+
+  }
+
+  .bab-product-card__price {
+
+    font-size: {{ section.settings.product_price_size }}px;
+
+    font-weight: 600;
+
+    text-align: center;
+
+    color: {{ section.settings.product_price_color }};
+
+    position: absolute;
+
+    bottom: {{ section.settings.card_padding_bottom | plus: section.settings.add_btn_height | plus: 8 }}px;
+
+    left: 0;
+
+    right: 0;
+
+    z-index: 1;
+
+    {% unless section.settings.show_card_price %}display: none;{% endunless %}
+
+  }
+
+  .bab-product-card__actions {
+
+    position: absolute;
+
+    bottom: {{ section.settings.card_padding_bottom }}px;
+
+    left: {{ section.settings.card_padding_side }}px;
+
+    right: {{ section.settings.card_padding_side }}px;
+
+    z-index: 1;
+
+  }
+
+  .bab-add-btn {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 6px;
+
+    width: 100%;
+
+    max-width: {{ section.settings.add_btn_width }}px;
+
+    height: {{ section.settings.add_btn_height }}px;
+
+    margin: 0 auto;
+
+    padding: 0;
+
+    border: none;
+
+    border-radius: {{ section.settings.add_btn_border_radius }}px;
+
+    background: {{ section.settings.add_btn_bg }};
+
+    color: {{ section.settings.add_btn_text_color }};
+
+    font-family: var(--bab-font);
+
+    font-size: {{ section.settings.add_btn_font_size }}px;
+
+    font-weight: 600;
+
+    letter-spacing: 0.04em;
+
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition: opacity 0.2s ease;
+
+  }
+
+  .bab-add-btn:hover { opacity: 0.88; }
+
+  .bab-qty-control {
+
+    display: none;
+
+    align-items: center;
+
+    width: 100%;
+
+    max-width: {{ section.settings.add_btn_width }}px;
+
+    height: {{ section.settings.add_btn_height }}px;
+
+    margin: 0 auto;
+
+    border-radius: {{ section.settings.add_btn_border_radius }}px;
+
+    overflow: hidden;
+
+    background: {{ section.settings.add_btn_bg }};
+
+  }
+
+  .bab-qty-control.is-active {
+
+    display: flex;
+
+  }
+
+  .bab-qty-btn {
+
+    flex: 0 0 40px;
+
+    height: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border: none;
+
+    background: transparent;
+
+    color: {{ section.settings.add_btn_text_color }};
+
+    font-size: 18px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    font-family: var(--bab-font);
+
+  }
+
+  .bab-qty-btn:hover { opacity: 0.75; }
+
+  .bab-qty-value {
+
+    flex: 1;
+
+    text-align: center;
+
+    color: {{ section.settings.add_btn_text_color }};
+
+    font-size: {{ section.settings.add_btn_font_size }}px;
+
+    font-weight: 600;
+
+    font-family: var(--bab-font);
+
+  }
+
+  /* ?? RIGHT: Builder panel ?? */
+
+  .bab-panel {
+
+    display: flex;
+
+    flex-direction: column;
+
+  }
+
+  /* ?? Step sections ?? */
+
+  #bab-{{ section.id }} .bab-step__header {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: {{ section.settings.spacing_heading_to_content }}px;
+
+  }
+
+  .bab-step__number {
+
+    width: {{ section.settings.step_number_size }}px;
+
+    height: {{ section.settings.step_number_size }}px;
+
+    border-radius: 50%;
+
+    background: var(--bab-accent);
+
+    color: #fff;
+
+    font-size: {{ section.settings.step_number_font }}px;
+
+    font-weight: 700;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-shrink: 0;
+
+  }
+
+  .bab-step__title {
+
+    font-size: {{ section.settings.step_title_size }}px;
+
+    font-weight: 700;
+
+    color: var(--bab-text);
+
+    font-family: var(--bab-font-display);
+
+    letter-spacing: -0.01em;
+
+  }
+
+  /* ?? Step dividers ?? */
+
+  #bab-{{ section.id }} .bab-divider {
+
+    border: none;
+
+    height: 1px;
+
+    background: {{ section.settings.divider_color }};
+
+    margin: {{ section.settings.divider_margin_top }}px 0 {{ section.settings.divider_margin_bottom }}px;
+
+    padding: 0;
+
+  }
+
+  /* ?? Bundle-size pills ?? */
+
+  .bab-pills {
+
+    display: flex;
+
+    gap: {{ section.settings.pill_gap }}px;
+
+    flex-wrap: wrap;
+
+  }
+
+  .bab-pill {
+
+    width: {{ section.settings.pill_width }}px;
+
+    height: {{ section.settings.pill_height }}px;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1.5px solid var(--bab-accent);
+
+    border-radius: {{ section.settings.pill_border_radius }}px;
+
+    background: var(--bab-col-bg);
+
+    color: var(--bab-accent);
+
+    font-family: var(--bab-font);
+
+    font-size: {{ section.settings.pill_font_size }}px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.06em;
+
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+
+    white-space: nowrap;
+
+  }
+
+  .bab-pill:hover {
+
+    background: var(--bab-accent-light);
+
+  }
+
+  .bab-pill.is-active {
+
+    background: var(--bab-accent);
+
+    color: #fff;
+
+  }
+
+  .bab-pill {
+
+    position: relative;
+
+    overflow: visible;
+
+  }
+
+  #bab-{{ section.id }} .bab-pill__badge {
+
+    position: absolute;
+
+    top: calc(-1 * {{ section.settings.pill_badge_size }}px * 0.35);
+
+    right: calc(-1 * {{ section.settings.pill_badge_size }}px * 0.22);
+
+    width: {{ section.settings.pill_badge_size }}px;
+
+    height: {{ section.settings.pill_badge_size }}px;
+
+    z-index: 3;
+
+    pointer-events: none;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+  }
+
+  #bab-{{ section.id }} .bab-pill__badge--css {
+
+    background: {{ section.settings.pill_badge_bg }};
+
+    color: {{ section.settings.pill_badge_text_color }};
+
+    font-size: {{ section.settings.pill_badge_font_size }}px;
+
+    font-weight: 700;
+
+    font-family: var(--bab-font);
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.02em;
+
+    line-height: 1.2;
+
+    clip-path: polygon(50% 0%, 63% 8%, 78% 2%, 82% 18%, 98% 20%, 92% 35%, 100% 50%, 92% 65%, 98% 80%, 82% 82%, 78% 98%, 63% 92%, 50% 100%, 37% 92%, 22% 98%, 18% 82%, 2% 80%, 8% 65%, 0% 50%, 8% 35%, 2% 20%, 18% 18%, 22% 2%, 37% 8%);
+
+    padding: 10px;
+
+  }
+
+  #bab-{{ section.id }} .bab-pill__badge--img img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: contain;
+
+  }
+
+  /* ?? Progress bar ?? */
+
+  #bab-{{ section.id }} .bab-progress {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    margin-bottom: {{ section.settings.spacing_progress_to_slots }}px;
+
+    height: 30px;
+
+  }
+
+  #bab-{{ section.id }} .bab-progress__track {
+
+    flex: 1;
+
+    height: {{ section.settings.progress_track_height }}px;
+
+    background: linear-gradient(
+      to right,
+      {{ section.settings.progress_fill_color }} var(--bab-fill, 0%),
+      {{ section.settings.progress_track_color }} var(--bab-fill, 0%)
+    );
+
+    border-radius: {{ section.settings.progress_track_height | divided_by: 2 }}px;
+
+    position: relative;
+
+    overflow: visible;
+
+    transition: background 0.35s ease;
+
+  }
+
+  #bab-{{ section.id }} .bab-progress__badge {
+
+    position: absolute;
+
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: 26px;
+
+    height: 26px;
+
+    border-radius: 50%;
+
+    font-family: var(--bab-font);
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    z-index: 2;
+
+    line-height: 1;
+
+    transition: left 0.35s ease;
+
+  }
+
+  #bab-{{ section.id }} .bab-progress__badge--current {
+
+    background: {{ section.settings.progress_fill_color }};
+
+    color: #fff;
+
+    transition: left 0.35s ease;
+
+  }
+
+  #bab-{{ section.id }} .bab-progress__badge--total {
+
+    left: auto;
+
+    right: 0;
+
+    transform: translate(50%, -50%);
+
+    background: {{ section.settings.progress_fill_color }};
+
+    color: #fff;
+
+  }
+
+  /* ?? Slot boxes ?? */
+
+  .bab-slots__track {
+
+    display: flex;
+
+    gap: {{ section.settings.slot_gap }}px;
+
+    flex-wrap: nowrap;
+
+  }
+
+  .bab-slot {
+
+    flex: 0 0 {{ section.settings.slot_size }}px;
+
+    width: {{ section.settings.slot_size }}px;
+
+    height: {{ section.settings.slot_size }}px;
+
+    border-radius: {{ section.settings.slot_border_radius }}px;
+
+    border: 2px dashed var(--bab-border);
+
+    background: var(--bab-col-bg);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    position: relative;
+
+    overflow: visible;
+
+    transition: border-color 0.2s ease, background 0.2s ease;
+
+  }
+
+  .bab-slot__plus {
+
+    width: 32px;
+
+    height: 32px;
+
+    border-radius: 50%;
+
+    background: var(--bab-accent);
+
+    color: #fff;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 18px;
+
+    font-weight: 600;
+
+    line-height: 1;
+
+    pointer-events: none;
+
+  }
+
+  .bab-slot.is-filled {
+
+    border-color: var(--bab-accent);
+
+    overflow: visible;
+
+  }
+
+  .bab-slot.is-filled .bab-slot__plus {
+
+    display: none;
+
+  }
+
+  .bab-slot__image {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: contain;
+
+    padding: 8px;
+
+    display: block;
+
+    border-radius: inherit;
+
+  }
+
+  #bab-{{ section.id }} .bab-slot__remove {
+
+    position: absolute;
+
+    top: calc(-1 * {{ section.settings.slot_remove_size }}px / 2);
+
+    right: calc(-1 * {{ section.settings.slot_remove_size }}px / 2);
+
+    width: {{ section.settings.slot_remove_size }}px;
+
+    height: {{ section.settings.slot_remove_size }}px;
+
+    border-radius: 50%;
+
+    background: var(--bab-accent);
+
+    color: #fff;
+
+    border: 2px solid var(--bab-col-bg);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: {{ section.settings.slot_remove_size | divided_by: 2 }}px;
+
+    font-weight: 700;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    z-index: 2;
+
+    transition: opacity 0.15s ease;
+
+    font-family: var(--bab-font);
+
+  }
+
+  #bab-{{ section.id }} .bab-slot__remove:hover {
+
+    opacity: 0.8;
+
+  }
+
+  /* ?? Purchase options ?? */
+
+  #bab-{{ section.id }} .bab-frequency {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 14px;
+
+  }
+
+  .bab-radio {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 12px;
+
+    cursor: pointer;
+
+  }
+
+  .bab-radio__left {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+  }
+
+  .bab-radio__input {
+
+    appearance: none;
+
+    -webkit-appearance: none;
+
+    width: 20px;
+
+    height: 20px;
+
+    border: 2px solid {{ section.settings.radio_border_color }};
+
+    border-radius: 50%;
+
+    flex-shrink: 0;
+
+    position: relative;
+
+    cursor: pointer;
+
+    transition: border-color 0.15s ease;
+
+  }
+
+  .bab-radio__input:checked {
+
+    border-color: var(--bab-accent);
+
+  }
+
+  .bab-radio__input:checked::after {
+
+    content: '';
+
+    position: absolute;
+
+    top: 50%;
+
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: 10px;
+
+    height: 10px;
+
+    border-radius: 50%;
+
+    background: var(--bab-accent);
+
+  }
+
+  .bab-radio__label {
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.05em;
+
+    text-transform: uppercase;
+
+    color: var(--bab-text);
+
+    font-family: var(--bab-font);
+
+  }
+
+  .bab-radio__prices {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    font-size: 13px;
+
+    font-family: var(--bab-font);
+
+  }
+
+  .bab-radio__original {
+
+    text-decoration: line-through;
+
+    color: var(--bab-text-muted);
+
+    font-weight: 400;
+
+  }
+
+  .bab-radio__sale {
+
+    color: var(--bab-accent);
+
+    font-weight: 700;
+
+  }
+
+  #bab-{{ section.id }} .bab-frequency-select {
+
+    width: 100%;
+
+    margin-top: {{ section.settings.spacing_radios_to_dropdown | minus: 14 }}px;
+
+    padding: 12px 16px;
+
+    border: 1.5px solid {{ section.settings.frequency_border_color }};
+
+    border-radius: {{ section.settings.frequency_select_radius }}px;
+
+    font-family: var(--bab-font);
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    letter-spacing: 0.04em;
+
+    text-transform: uppercase;
+
+    color: var(--bab-text);
+
+    background: var(--bab-col-bg);
+
+    cursor: pointer;
+
+    appearance: none;
+
+    -webkit-appearance: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+
+    background-position: right 16px center;
+
+  }
+
+  /* ?? CTA button (incomplete: "Add X more") ?? */
+
+  #bab-{{ section.id }} .bab-cta {
+
+    width: 100%;
+
+    padding: {{ section.settings.cta_padding_y }}px 24px;
+
+    border: 1.5px solid {{ section.settings.cta_incomplete_border }};
+
+    border-radius: {{ section.settings.cta_border_radius }}px;
+
+    background: {{ section.settings.cta_incomplete_bg }};
+
+    color: {{ section.settings.cta_incomplete_text }};
+
+    font-family: var(--bab-font);
+
+    font-size: {{ section.settings.cta_font_size }}px;
+
+    font-weight: {{ section.settings.cta_font_weight }};
+
+    letter-spacing: 0.06em;
+
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+
+    margin-top: {{ section.settings.spacing_dropdown_to_cta }}px;
+
+  }
+
+  #bab-{{ section.id }} .bab-cta:disabled {
+
+    cursor: not-allowed;
+
+  }
+
+  /* ?? CTA button (complete: "Add to Cart") ?? */
+
+  #bab-{{ section.id }} .bab-cta--filled {
+
+    background: {{ section.settings.cta_complete_bg }};
+
+    color: {{ section.settings.cta_complete_text }};
+
+    border-color: {{ section.settings.cta_complete_border }};
+
+    opacity: 1;
+
+  }
+
+  #bab-{{ section.id }} .bab-cta--filled:hover {
+
+    opacity: 0.9;
+
+  }
+
+  #bab-{{ section.id }} .bab-guarantee {
+
+    text-align: center;
+
+    font-size: {{ section.settings.guarantee_font_size }}px;
+
+    color: {{ section.settings.guarantee_text_color }};
+
+    font-weight: {{ section.settings.guarantee_font_weight }};
+
+    margin-top: 16px;
+
+    line-height: 1.5;
+
+    font-family: var(--bab-font);
+
+  }
+
+  /* ?? Mobile sticky bar â€” hidden on desktop, mobile @media activates ?? */
+
+  .bab-mobile-bar-wrapper {
+    display: none;
+  }
+
+  .bab-mobile-bar {
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    background: {{ section.settings.mobile_bar_bg }};
+    color: {{ section.settings.mobile_bar_text_color }};
+    font-family: {% if section.settings.mobile_bar_font_family == 'body' %}var(--bab-font){% else %}var(--bab-font-display){% endif %};
+    font-size: {{ section.settings.mobile_bar_font_size }}px;
+    font-weight: {{ section.settings.mobile_bar_font_weight }};
+    font-style: normal;
+    line-height: 120%;
+    text-transform: uppercase;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: opacity 0.2s ease;
+    box-sizing: border-box;
+    padding: {{ section.settings.mobile_bar_padding_y }}px {{ section.settings.mobile_bar_padding_x }}px;
+    margin: 0 {{ section.settings.mobile_bar_edge_spacing }}px 0;
+    width: calc(100% - {{ section.settings.mobile_bar_edge_spacing | times: 2 }}px);
+    min-height: 52px;
+  }
+
+  .bab-mobile-bar:hover { opacity: 0.92; }
+
+  .bab-mobile-bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .bab-bar__count  { flex: 0 0 auto; white-space: nowrap; }
+  .bab-bar__label  { flex: 1 1 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .bab-bar__right  { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .bab-bar__cta-text { white-space: nowrap; }
+
+  .bab-mobile-bar__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+
+  .bab-mobile-bar.is-open .bab-mobile-bar__arrow {
+    transform: rotate(180deg);
+  }
+
+  .bab-mobile-bar__arrow svg {
+    display: block;
+    width: 10px;
+    height: 6px;
+    flex-shrink: 0;
+  }
+
+  .bab-mobile-bar-panel {
+    display: none;
+    background: var(--bab-col-bg);
+    padding: 20px 20px 24px;
+    pointer-events: auto;
+  }
+
+  .bab-mobile-bar-panel.is-open { display: block; }
+
+  .bab-panel-step-heading {
+    font-family: var(--bab-font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--bab-text);
+    margin: 0 0 12px 0;
+  }
+
+  /* â”€â”€ Slot thumbnails row inside dropdown â”€â”€ */
+  .bab-sticky-slots {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-top: 8px;
+    padding-right: 4px;
+    padding-bottom: 16px;
+    padding-left: 4px;
+    pointer-events: auto;
+  }
+
+  .bab-sticky-slot {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    transition: border-color 0.2s;
+    position: relative;
+    pointer-events: auto;
+  }
+
+  .bab-sticky-slot--empty {
+    border: 2px dashed var(--bab-border);
+    background: var(--bab-slot-bg, #ffffff);
+    overflow: hidden;
+  }
+
+  .bab-sticky-slot--filled {
+    border: 2px dashed var(--bab-accent);
+    background: var(--bab-slot-bg, #ffffff);
+    overflow: visible;
+  }
+
+  .bab-sticky-slot__img-wrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .bab-sticky-slot--filled img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .bab-sticky-slot__remove {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: {{ section.settings.mobile_slot_x_size | default: 13 }}px;
+    height: {{ section.settings.mobile_slot_x_size | default: 13 }}px;
+    border-radius: 50%;
+    background: var(--bab-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    flex-shrink: 0;
+    border: none;
+    padding: 0;
+  }
+
+  .bab-sticky-slot__remove svg {
+    display: block;
+    width: {{ section.settings.mobile_slot_x_icon_size | default: 8 }}px;
+    height: {{ section.settings.mobile_slot_x_icon_size | default: 8 }}px;
+  }
+
+  .bab-sticky-slot__plus {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--bab-border);
+    line-height: 1;
+  }
+
+  /* ?? Mobile heading (hidden on desktop) ?? */
+
+  .bab-mobile-heading {
+
+    display: none;
+
+    text-align: center;
+
+    font-size: {{ section.settings.mobile_heading_size }}px;
+
+    font-weight: 700;
+
+    color: var(--bab-text);
+
+    margin-bottom: {{ section.settings.mobile_heading_padding_bottom }}px;
+
+    font-family: {% if section.settings.mobile_heading_font == 'display' %}var(--bab-font-display){% else %}var(--bab-font){% endif %};
+
+  }
+
+  /* ??????????????????????????????????????????
+
+     MOBILE (<= 767px)
+
+     ?????????????????????????????????????????? */
+
+    /* Mobile-only products mirror  hidden on desktop */
+  .bab-mobile-products-mirror {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+
+    #bab-{{ section.id }} {
+
+      padding: {{ section.settings.mobile_section_padding_top }}px {{ section.settings.mobile_section_padding_side }}px {{ section.settings.mobile_section_padding_bottom }}px;
+
+      max-width: 100%;
+
+      overflow-x: hidden;
+
+      --bab-slot-bg: {{ section.settings.mobile_slot_bg }};
+
+    }
+
+    /* Stack the two cols vertically  panel first, products hidden */
+
+    .bab-layout {
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: {{ section.settings.mobile_layout_gap }}px;
+
+    }
+
+    #bab-{{ section.id }} .bab-col {
+
+      padding: {{ section.settings.mobile_col_padding_y }}px {{ section.settings.mobile_col_padding_x }}px;
+
+      border-radius: {{ section.settings.mobile_col_border_radius }}px;
+
+      width: 100%;
+
+      max-width: 100%;
+
+      box-sizing: border-box;
+
+    }
+
+    /* Hide the products col  its cards are mirrored inside the panel */
+
+    .bab-col--products {
+
+      display: none;
+
+    }
+
+    /* Panel col is the only visible col  full width, panel first */
+
+    #bab-{{ section.id }} .bab-col--panel {
+
+      order: 1;
+
+      padding-top: 0;
+
+    }
+
+    /* Heading */
+
+    .bab-mobile-heading {
+
+      display: none;
+
+    }
+
+    #bab-{{ section.id }} .bab-col--panel .bab-mobile-heading {
+
+      display: block;
+
+      color: {{ section.settings.mobile_heading_color }};
+
+      text-align: center;
+
+      font-family: var(--bab-font-display);
+
+      font-size: {{ section.settings.mobile_heading_size }}px;
+
+      font-weight: {{ section.settings.mobile_heading_weight }};
+
+      line-height: 1.2;
+
+      margin-top: {{ section.settings.mobile_heading_padding_top }}px;
+
+      margin-bottom: {{ section.settings.mobile_heading_padding_bottom }}px;
+
+      padding: 0;
+
+    }
+
+    /* Panel inner layout */
+
+    .bab-panel {
+
+      position: static;
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 0;
+
+    }
+
+    /* Step 1  show normally, add spacing below */
+
+    .bab-panel > .bab-step:first-child {
+
+      margin-bottom: 24px;
+
+    }
+
+    /* Step 2 slots  show header only, hide progress + slots track */
+
+    .bab-step--slots {
+
+      display: block;
+
+    }
+
+    #bab-{{ section.id }} .bab-progress {
+
+      {% if section.settings.mobile_show_progress_bar %}display: flex;{% else %}display: none;{% endif %}
+
+    }
+
+    .bab-step--slots .bab-slots__track {
+
+      display: none;
+
+    }
+
+    /* Mobile products mirror  shown between step2 and step3 */
+
+    .bab-mobile-products-mirror {
+
+      display: block;
+
+      margin-top: 20px;
+
+      margin-bottom: 4px;
+
+    }
+
+    .bab-mobile-products-mirror .bab-products {
+
+      display: grid;
+
+      grid-template-columns: repeat({{ section.settings.mobile_card_columns }}, 1fr);
+
+      gap: {{ section.settings.mobile_card_gap }}px;
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+    }
+
+    /* Dividers */
+
+    /* Hide divider between step1 and step2 */
+
+    .bab-panel > .bab-step:first-child + .bab-divider {
+
+      display: none;
+
+    }
+
+    .bab-col--panel .bab-divider { display: none; }
+
+    {% if section.settings.mobile_hide_dividers %}
+
+    .bab-divider { display: none; }
+
+    {% endif %}
+
+    .bab-divider {
+
+      margin: {{ section.settings.mobile_divider_margin }}px 0 4px;
+
+    }
+
+    /* Step headers */
+
+    #bab-{{ section.id }} .bab-step__header {
+
+      display: flex;
+
+      flex-direction: row;
+
+      align-items: center;
+
+      gap: 10px;
+
+      flex-wrap: nowrap;
+
+      margin-bottom: 14px;
+
+    }
+
+    .bab-step__number {
+
+      flex-shrink: 0;
+
+    }
+
+    .bab-step__title {
+
+      font-size: {{ section.settings.mobile_step_title_size }}px;
+
+      font-weight: {{ section.settings.mobile_step_title_weight }};
+
+      line-height: 1.2;
+
+      white-space: normal;
+
+      word-break: normal;
+
+
+      font-family: {% if section.settings.mobile_step_title_font == 'display' %}var(--bab-font-display){% else %}var(--bab-font){% endif %};
+    }
+
+    /* Pills */
+
+    .bab-pills {
+
+      display: flex;
+
+      flex-direction: row;
+
+      justify-content: space-evenly;
+
+      align-items: center;
+
+      flex-wrap: nowrap;
+
+      gap: {{ section.settings.mobile_pill_gap }}px;
+
+      height: {{ section.settings.mobile_pill_container_height }}px;
+
+      padding: {{ section.settings.mobile_pill_container_padding_y }}px {{ section.settings.mobile_pill_container_padding_x }}px;
+
+      border: {{ section.settings.mobile_pill_container_border_width }}px solid var(--bab-accent);
+
+      border-radius: {{ section.settings.mobile_pill_container_radius }}px;
+
+      background: transparent;
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+    }
+
+    .bab-pill {
+
+      display: flex;
+
+      flex-direction: column;
+
+      justify-content: center;
+
+      align-items: center;
+
+      flex: 1 1 0;
+
+      max-width: {{ section.settings.mobile_pill_width }}px;
+
+      height: {{ section.settings.mobile_pill_height }}px;
+
+      padding: {{ section.settings.mobile_pill_padding_y }}px {{ section.settings.mobile_pill_padding_x }}px;
+
+      font-size: {{ section.settings.mobile_pill_font_size }}px;
+
+      border-radius: {{ section.settings.mobile_pill_border_radius }}px;
+
+      border: {{ section.settings.mobile_pill_border_width }}px solid var(--bab-accent);
+
+      background: transparent;
+
+      color: var(--bab-accent);
+
+      text-align: center;
+
+      white-space: nowrap;
+
+      box-sizing: border-box;
+
+    }
+
+    .bab-pill.is-active {
+
+      background: var(--bab-accent);
+
+      color: #fff;
+
+      border: {{ section.settings.mobile_pill_border_width }}px solid var(--bab-accent);
+
+    }
+
+    /* â”€â”€ STICKY BAR: mobile only â”€â”€
+       The wrapper lives inside .bab-col--panel (HTML unchanged, desktop safe).
+       On mobile we use position:fixed to pull it out of the document flow
+       so it appears completely separate from the Step 1/2 card.
+       When scrolled to its natural position â†’ is-docked â†’ position:absolute
+       anchored to the section, sitting below Step 1/2 with page bg behind it.
+    â”€â”€ */
+
+    /* Fixed: bar sticks to viewport bottom, out of .bab-col--panel flow */
+    .bab-mobile-bar-wrapper {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      pointer-events: none;
+      padding-bottom: calc({{ section.settings.mobile_bar_bottom_spacing }}px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bab-mobile-bar-wrapper.is-ready {
+      display: block;
+    }
+
+    /* Pill sizing: edge spacing via margin */
+    .bab-mobile-bar-wrapper .bab-mobile-bar {
+      width: calc(100% - {{ section.settings.mobile_bar_edge_spacing | times: 2 }}px);
+      margin: 0 {{ section.settings.mobile_bar_edge_spacing }}px 0;
+      pointer-events: auto;
+    }
+
+    /* Docked: bar is already in the right place in the DOM (after bab-layout).
+       Just switch from fixed to relative â€” it sits naturally with 20px top gap. */
+    .bab-mobile-bar-wrapper.is-docked {
+      position: relative;
+      bottom: auto;
+      left: auto;
+      right: auto;
+      z-index: 10;
+      margin-top: 20px;
+      -webkit-transform: none;
+      transform: none;
+      will-change: auto;
+      display: flex;
+      flex-direction: column;
+      pointer-events: auto;
+    }
+
+    /* When docked, bar fills full width - same as original, but keeps full border-radius */
+    .bab-mobile-bar-wrapper.is-docked .bab-mobile-bar {
+      width: 100%;
+      margin: 0;
+      border-radius: 12px;
+    }
+
+    /* Prevent text overflow inside bar in all states */
+    .bab-mobile-bar__inner {
+      overflow: hidden;
+    }
+
+    .bab-bar__label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    /* Panel â€” fixed state: floats above bar as rounded card */
+    /* Floating + open: wrapper becomes a bottom-sheet flex column with 16px edge spacing */
+    .bab-mobile-bar-wrapper:not(.is-docked).is-panel-open {
+      bottom: 0;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      max-height: 85vh;
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+      box-shadow: 0 -4px 32px rgba(0,0,0,0.18);
+    }
+
+    /* Bar becomes the sheet header when open - full width, no side gaps */
+    .bab-mobile-bar-wrapper:not(.is-docked).is-panel-open .bab-mobile-bar {
+      width: 100%;
+      margin: 0;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Panel hidden by default in floating state */
+    .bab-mobile-bar-wrapper:not(.is-docked) .bab-mobile-bar-panel {
+      display: none;
+    }
+
+    /* Panel visible when open: scrolls below the bar header */
+    .bab-mobile-bar-wrapper:not(.is-docked).is-panel-open .bab-mobile-bar-panel {
+      display: block;
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+      background: var(--bab-col-bg, #fff);
+    }
+
+    /* Panel â€” docked state: drops below bar as rounded card */
+    .bab-mobile-bar-wrapper.is-docked .bab-mobile-bar-panel {
+      position: relative;
+      border-radius: 16px;
+      padding: 20px 20px 24px;
+      margin-top: 20px;
+      margin-bottom: {{ section.settings.mobile_docked_panel_bottom_spacing }}px;
+      box-shadow: {% if section.settings.mobile_panel_shadow %}0 4px 24px rgba(0,0,0,0.10){% else %}none{% endif %};
+      background: var(--bab-col-bg, #fff);
+    }
+
+    /* Hide Step 3, CTA, guarantee from main column on mobile */
+    .bab-panel > .bab-step:last-of-type,
+    .bab-panel > .bab-cta,
+    .bab-panel > .bab-guarantee {
+      display: none;
+    }
+
+    /* Save badge mobile size override */
+    #bab-{{ section.id }} .bab-pill__badge {
+      top: calc(-1 * {{ section.settings.pill_badge_size_mobile }}px * 0.35);
+      right: calc(-1 * {{ section.settings.pill_badge_size_mobile }}px * 0.22);
+      width: {{ section.settings.pill_badge_size_mobile }}px;
+      height: {{ section.settings.pill_badge_size_mobile }}px;
+    }
+
+    #bab-{{ section.id }} .bab-pill__badge--css {
+      font-size: {{ section.settings.pill_badge_font_size_mobile }}px;
+    }
+
+    /* Frequency + CTA */
+
+    #bab-{{ section.id }} .bab-frequency {
+
+      gap: 12px;
+
+    }
+
+    .bab-radio {
+
+      gap: 8px;
+
+    }
+
+    .bab-radio__label {
+
+      font-size: 11px;
+
+    }
+
+    #bab-{{ section.id }} .bab-frequency-select {
+
+      font-size: 11px;
+
+      padding: 10px 14px;
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+    }
+
+    #bab-{{ section.id }} .bab-cta {
+
+      width: 100%;
+
+      font-size: {{ section.settings.cta_font_size }}px;
+
+      box-sizing: border-box;
+
+    }
+
+    #bab-{{ section.id }} .bab-guarantee {
+
+      font-size: {{ section.settings.guarantee_font_size }}px;
+
+      margin-top: 10px;
+
+    }
+
+    #bab-{{ section.id }} .bab-add-btn,
+    #bab-{{ section.id }} .bab-qty-control {
+      max-width: {{ section.settings.add_btn_width_mobile }}px;
+    }
+
+    .bab-sticky-slot {
+      flex: 0 0 56px;
+      width: 56px;
+      height: 56px;
+    }
+
+  }
+  }
+
+</style>
+
+<section
+
+  id="bab-{{ section.id }}"
+
+  class="bab-section"
+
+  data-section-id="{{ section.id }}"
+
+  data-bab-config='{
+
+    "defaultBundleSize": {{ default_size }},
+
+    "requireExactFill": {{ section.settings.require_exact_fill | default: true }},
+
+    "subscriptionDiscountPercent": {{ discount | default: 15 }},
+
+    "bundleDiscounts": { {% for size in bundle_sizes %}{% assign s = size | strip | plus: 0 %}{% assign bd = bundle_discounts_raw[forloop.index0] | strip | plus: 0 %}"{{ s }}": {{ bd }}{% unless forloop.last %}, {% endunless %}{% endfor %} },
+
+    "sellingPlans": {
+
+      "2": {{ section.settings.selling_plan_2weeks | default: 0 }},
+
+      "4": {{ section.settings.selling_plan_4weeks | default: 0 }},
+
+      "6": {{ section.settings.selling_plan_6weeks | default: 0 }},
+
+      "8": {{ section.settings.selling_plan_8weeks | default: 0 }}
+
+    },
+
+    "moneyFormat": {{ shop.money_format | json }},
+
+    "redirectToCart": {{ section.settings.redirect_to_cart | default: true }},
+
+    "ctaIncompleteText": {{ section.settings.cta_incomplete_label | json }},
+
+    "ctaCompleteText": {{ section.settings.cta_complete_label | json }}
+
+  }'
+
+>
+
+  <div class="bab-layout">
+
+    <!-- ??? LEFT COLUMN: Product Cards (blocks) ??? -->
+
+    <div class="bab-col bab-col--products">
+
+    <div class="bab-products" data-bab-products>
+
+      {% for block in section.blocks %}
+
+        {% if block.type == 'product_card' %}
+
+          {% assign bab_product = block.settings.product %}
+
+          {% if bab_product != blank %}
+
+            {% assign current_variant = bab_product.selected_or_first_available_variant %}
+
+            {% assign card_image = current_variant.featured_image | default: bab_product.featured_image %}
+
+            <div
+
+              class="bab-product-card"
+
+              data-bab-product
+
+              data-variant-id="{{ current_variant.id }}"
+
+              data-title="{{ bab_product.title | escape }}"
+
+              data-price="{{ current_variant.price }}"
+
+              data-image="{% if card_image %}{{ card_image | image_url: width: 400 }}{% endif %}"
+
+              {{ block.shopify_attributes }}
+
+            >
+
+              {% if block.settings.display_title != blank %}
+
+                <span class="bab-product-card__category">{{ block.settings.display_title }}</span>
+
+              {% endif %}
+
+              <div class="bab-product-card__image">
+
+                {% if card_image %}
+
+                  <img
+
+                    src="{{ card_image | image_url: width: 400 }}"
+
+                    alt="{{ card_image.alt | default: bab_product.title | escape }}"
+
+                    loading="lazy"
+
+                    width="400"
+
+                    height="400"
+
+                  >
+
+                {% endif %}
+
+              </div>
+
+              <p class="bab-product-card__title">{{ bab_product.title }}</p>
+
+              <p class="bab-product-card__price">{{ current_variant.price | money }}</p>
+
+              <div class="bab-product-card__actions">
+
+                <button type="button" class="bab-add-btn" data-bab-add>
+
+                  <span>+</span> ADD
+
+                </button>
+
+                <div class="bab-qty-control" data-bab-qty>
+
+                  <button type="button" class="bab-qty-btn" data-bab-minus>&minus;</button>
+
+                  <span class="bab-qty-value" data-bab-qty-val>0</span>
+
+                  <button type="button" class="bab-qty-btn" data-bab-plus>+</button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          {% endif %}
+
+        {% endif %}
+
+      {% endfor %}
+
+      {% if section.blocks.size == 0 %}
+
+        <p style="grid-column:1/-1;text-align:center;color:var(--bab-text-muted);">Add product blocks in the theme editor.</p>
+
+      {% endif %}
+
+    </div>
+
+    </div>
+
+    <!-- ??? RIGHT COLUMN: Builder Panel ??? -->
+
+    <div class="bab-col bab-col--panel">
+
+    <h1 class="bab-mobile-heading">Build Your Box</h1>
+
+    <div class="bab-panel" data-bab-panel>
+
+      <!-- STEP 1  Bundle Size -->
+
+      <div class="bab-step">
+
+        <div class="bab-step__header">
+
+          <span class="bab-step__number">1</span>
+
+          <span class="bab-step__title">Choose Your Bundle Size</span>
+
+        </div>
+
+        <div class="bab-pills" data-bab-pills>
+
+          {% for size in bundle_sizes %}
+
+            {% assign s = size | strip | plus: 0 %}
+
+            {% assign badge_text = pill_badges[forloop.index0] | strip %}
+
+            {% assign badge_img_key = 'pill_badge_image_' | append: forloop.index %}
+
+            {% assign badge_img = section.settings[badge_img_key] %}
+
+            <button
+
+              type="button"
+
+              class="bab-pill{% if s == default_size %} is-active{% endif %}"
+
+              data-bab-size="{{ s }}"
+
+            >
+
+              {{ s }} Pack
+
+              {% if badge_img != blank %}
+
+                <span class="bab-pill__badge bab-pill__badge--img">
+
+                  <img src="{{ badge_img | image_url: width: 200 }}" alt="{{ badge_text }}" loading="lazy">
+
+                </span>
+
+              {% elsif badge_text != blank %}
+
+                {% assign badge_parts = badge_text | split: ' ' %}
+
+                <span class="bab-pill__badge bab-pill__badge--css">
+
+                  {% for part in badge_parts %}<span>{{ part }}</span>{% endfor %}
+
+                </span>
+
+              {% endif %}
+
+            </button>
+
+          {% endfor %}
+
+        </div>
+
+      </div>
+
+      <hr class="bab-divider">
+
+      <!-- STEP 2  Product Slots -->
+
+      <div class="bab-step bab-step--slots">
+
+        <div class="bab-step__header">
+
+          <span class="bab-step__number">2</span>
+
+          <span class="bab-step__title">Choose Your Products</span>
+
+        </div>
+
+        <div class="bab-progress" data-bab-progress>
+
+          <div class="bab-progress__track">
+
+            <div class="bab-progress__fill" data-bab-progress-fill style="display:none;"></div>
+
+            <span class="bab-progress__badge bab-progress__badge--current" data-bab-progress-current>0</span>
+
+            <span class="bab-progress__badge bab-progress__badge--total" data-bab-progress-total>{{ default_size }}</span>
+
+          </div>
+
+        </div>
+
+        <div class="bab-slots__track" data-bab-slots-track>
+
+          {% for i in (1..default_size) %}
+
+            <div class="bab-slot" data-bab-slot>
+
+              <span class="bab-slot__plus">+</span>
+
+            </div>
+
+          {% endfor %}
+
+        </div>
+
+      </div>
+
+      <!-- Mobile-only: product cards shown here between step2 and step3 -->
+      <div class="bab-mobile-products-mirror">
+
+        <div class="bab-products" data-bab-products-mirror>
+
+      {% for block in section.blocks %}
+
+        {% if block.type == 'product_card' %}
+
+          {% assign bab_product = block.settings.product %}
+
+          {% if bab_product != blank %}
+
+            {% assign current_variant = bab_product.selected_or_first_available_variant %}
+
+            {% assign card_image = current_variant.featured_image | default: bab_product.featured_image %}
+
+            <div
+
+              class="bab-product-card"
+
+              data-bab-product
+
+              data-variant-id="{{ current_variant.id }}"
+
+              data-title="{{ bab_product.title | escape }}"
+
+              data-price="{{ current_variant.price }}"
+
+              data-image="{% if card_image %}{{ card_image | image_url: width: 400 }}{% endif %}"
+
+              {{ block.shopify_attributes }}
+
+            >
+
+              {% if block.settings.display_title != blank %}
+
+                <span class="bab-product-card__category">{{ block.settings.display_title }}</span>
+
+              {% endif %}
+
+              <div class="bab-product-card__image">
+
+                {% if card_image %}
+
+                  <img
+
+                    src="{{ card_image | image_url: width: 400 }}"
+
+                    alt="{{ card_image.alt | default: bab_product.title | escape }}"
+
+                    loading="lazy"
+
+                    width="400"
+
+                    height="400"
+
+                  >
+
+                {% endif %}
+
+              </div>
+
+              <p class="bab-product-card__title">{{ bab_product.title }}</p>
+
+              <p class="bab-product-card__price">{{ current_variant.price | money }}</p>
+
+              <div class="bab-product-card__actions">
+
+                <button type="button" class="bab-add-btn" data-bab-add>
+
+                  <span>+</span> ADD
+
+                </button>
+
+                <div class="bab-qty-control" data-bab-qty>
+
+                  <button type="button" class="bab-qty-btn" data-bab-minus>&minus;</button>
+
+                  <span class="bab-qty-value" data-bab-qty-val>0</span>
+
+                  <button type="button" class="bab-qty-btn" data-bab-plus>+</button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          {% endif %}
+
+        {% endif %}
+
+      {% endfor %}
+
+      {% if section.blocks.size == 0 %}
+
+        <p style="grid-column:1/-1;text-align:center;color:var(--bab-text-muted);">Add product blocks in the theme editor.</p>
+
+      {% endif %}
+
+    </div>
+
+      </div>
+
+      <hr class="bab-divider">
+
+      <!-- STEP 3  Frequency -->
+
+      <div class="bab-step">
+
+        <div class="bab-step__header">
+
+          <span class="bab-step__number">3</span>
+
+          <span class="bab-step__title">Choose Your Frequency</span>
+
+        </div>
+
+        <div class="bab-frequency" data-bab-frequency>
+
+          <label class="bab-radio">
+
+            <span class="bab-radio__left">
+
+              <input
+
+                type="radio"
+
+                name="bab-purchase-{{ section.id }}"
+
+                value="onetime"
+
+                class="bab-radio__input"
+
+                data-bab-purchase="onetime"
+
+              >
+
+              <span class="bab-radio__label">One-Time Purchase</span>
+
+            </span>
+
+            <span class="bab-radio__prices">
+
+              <span class="bab-radio__original" data-bab-price-original></span>
+
+              <span class="bab-radio__sale" data-bab-price-onetime></span>
+
+            </span>
+
+          </label>
+
+          <label class="bab-radio">
+
+            <span class="bab-radio__left">
+
+              <input
+
+                type="radio"
+
+                name="bab-purchase-{{ section.id }}"
+
+                value="subscribe"
+
+                class="bab-radio__input"
+
+                data-bab-purchase="subscribe"
+
+                checked
+
+              >
+
+              <span class="bab-radio__label">Subscribe &amp; Save ({{ discount }}%)</span>
+
+            </span>
+
+            <span class="bab-radio__prices">
+
+              <span class="bab-radio__original" data-bab-price-original-sub></span>
+
+              <span class="bab-radio__sale" data-bab-price-subscribe></span>
+
+            </span>
+
+          </label>
+
+          <select class="bab-frequency-select" data-bab-interval>
+
+            <option value="2">Delivered Every 2 Weeks</option>
+
+            <option value="4" selected>Delivered Every 4 Weeks</option>
+
+            <option value="6">Delivered Every 6 Weeks</option>
+
+            <option value="8">Delivered Every 8 Weeks</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+      <!-- CTA -->
+
+      <button type="button" class="bab-cta" data-bab-cta disabled>
+
+        &nbsp;
+
+      </button>
+
+      <p class="bab-guarantee">
+
+        {{ section.settings.guarantee_text }}
+
+      </p>
+
+    </div>
+
+    </div>
+
+  </div>
+
+  {% if section.settings.mobile_sticky_bar_enabled %}
+  <div class="bab-mobile-bar-wrapper" data-bam-bar-wrapper>
+
+    <!-- Pill bar â€” tappable, shows count -->
+    <div class="bab-mobile-bar" data-bam-bar>
+      <div class="bab-mobile-bar__inner">
+        <span class="bab-bar__count" data-bam-count>0/{{ default_size }}</span>
+        <span class="bab-bar__label">{{ section.settings.mobile_bar_label_v2 }}</span>
+        <span class="bab-bar__right"><span class="bab-bar__cta-text">{{ section.settings.mobile_bar_cta_v2 }}</span>
+          <span class="bab-mobile-bar__arrow">
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Panel: drops down below the bar, shows slots + Step 3 -->
+    <div class="bab-mobile-bar-panel" data-bam-panel>
+
+      <!-- Slot thumbnails â€” built by JS from live slot state -->
+      <div class="bab-sticky-slots" data-bab-sticky-slots></div>
+
+      <div data-bab-step3-content style="display:none;">
+
+      <p class="bab-panel-step-heading">Select Your Plan</p>
+
+      <!-- Subscription options -->
+      <div class="bab-frequency" data-bab-sticky-frequency style="margin-bottom:14px;">
+        <label class="bab-radio">
+          <span class="bab-radio__left">
+            <input type="radio" name="bab-sticky-purchase-{{ section.id }}" value="onetime" class="bab-radio__input" data-bab-sticky-purchase="onetime">
+            <span class="bab-radio__label">One-Time Purchase</span>
+          </span>
+          <span class="bab-radio__prices">
+            <span class="bab-radio__original" data-bab-sticky-price-original></span>
+            <span class="bab-radio__sale" data-bab-sticky-price-onetime></span>
+          </span>
+        </label>
+        <label class="bab-radio">
+          <span class="bab-radio__left">
+            <input type="radio" name="bab-sticky-purchase-{{ section.id }}" value="subscribe" class="bab-radio__input" data-bab-sticky-purchase="subscribe" checked>
+            <span class="bab-radio__label">Subscribe &amp; Save ({{ discount }}%)</span>
+          </span>
+          <span class="bab-radio__prices">
+            <span class="bab-radio__original" data-bab-sticky-price-original-sub></span>
+            <span class="bab-radio__sale" data-bab-sticky-price-subscribe></span>
+          </span>
+        </label>
+        <select class="bab-frequency-select" data-bab-sticky-interval style="margin-top:10px;">
+          <option value="2">Delivered Every 2 Weeks</option>
+          <option value="4" selected>Delivered Every 4 Weeks</option>
+          <option value="6">Delivered Every 6 Weeks</option>
+          <option value="8">Delivered Every 8 Weeks</option>
+        </select>
+      </div>
+
+      <!-- Add to Cart -->
+      <button type="button" class="bab-cta" data-bab-sticky-cta disabled style="margin-top:0;">&nbsp;</button>
+      <p class="bab-guarantee" style="margin-top:10px;">{{ section.settings.guarantee_text }}</p>
+
+      </div>
+
+    </div>
+
+  </div>
+  {% endif %}
+
+</section>
+
+<script src="{{ 'build-a-box.js' | asset_url }}" defer></script>
+
+<script>
+(function () {
+  'use strict';
+
+  function babInitStickyBar(sectionEl) {
+    var wrapper = sectionEl.querySelector('[data-bam-bar-wrapper]');
+    if (!wrapper) return;
+    var bar   = wrapper.querySelector('[data-bam-bar]');
+    var panel = wrapper.querySelector('[data-bam-panel]');
+    if (!bar || !panel) return;
+
+    /* Lock bar label and cta text - store Liquid-rendered values immediately
+       and restore them if anything external tries to overwrite them */
+    /* â”€â”€ Build slot thumbnails â”€â”€
+       Reads every [data-bab-slot] in the main track.
+       If build-a-box.js has put an <img> inside it, show the image.
+       Otherwise show an empty placeholder circle.                    */
+    function buildSlots() {
+      var container = wrapper.querySelector('[data-bab-sticky-slots]');
+      if (!container) return;
+
+      var slots = sectionEl.querySelectorAll('[data-bab-slots-track] [data-bab-slot]');
+      var html  = '';
+
+      slots.forEach(function (slot) {
+        var img = slot.querySelector('img');
+        var src = img ? img.getAttribute('src') : '';
+        if (src) {
+          var variantId = slot.getAttribute('data-variant-id') || '';
+          html += '<div class="bab-sticky-slot bab-sticky-slot--filled" data-remove-variant="' + variantId + '">'
+                +   '<div class="bab-sticky-slot__img-wrap">'
+                +     '<img src="' + src + '" alt="">'
+                +   '</div>'
+                +   '<button class="bab-sticky-slot__remove" aria-label="Remove">'
+                +     '<svg viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">'
+                +       '<line x1="1" y1="1" x2="7" y2="7" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>'
+                +       '<line x1="7" y1="1" x2="1" y2="7" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>'
+                +     '</svg>'
+                +   '</button>'
+                + '</div>';
+        } else {
+          html += '<div class="bab-sticky-slot bab-sticky-slot--empty">'
+                +   '<span class="bab-sticky-slot__plus">+</span>'
+                + '</div>';
+        }
+      });
+
+      container.innerHTML = html;
+
+      /* Wire X buttons â€” match filled slot image src to product card, click its minus */
+      container.querySelectorAll('.bab-sticky-slot--filled').forEach(function (slotEl) {
+        var slotImg = slotEl.querySelector('img');
+        var slotSrc = slotImg ? slotImg.getAttribute('src') : '';
+        slotEl.querySelector('.bab-sticky-slot__remove').addEventListener('click', function (e) {
+          e.stopPropagation();
+          e.preventDefault();
+          /* Find the product card whose image matches this slot's image */
+          var cards = sectionEl.querySelectorAll('[data-bab-product-card], .bab-product-card');
+          for (var i = 0; i < cards.length; i++) {
+            var cardImg = cards[i].querySelector('img');
+            if (cardImg && cardImg.getAttribute('src') === slotSrc) {
+              var minusBtn = cards[i].querySelector('[data-bab-minus]');
+              if (minusBtn) { minusBtn.click(); return; }
+            }
+          }
+          /* Fallback: try matching via variant-id on slot */
+          var vid = slotEl.getAttribute('data-remove-variant');
+          if (vid) {
+            var mainSlot = sectionEl.querySelector('[data-bab-slots-track] [data-bab-slot][data-variant-id="' + vid + '"]');
+            if (mainSlot) {
+              var mb = mainSlot.querySelector('[data-bab-minus]');
+              if (mb) mb.click();
+            }
+          }
+        });
+      });
+    }
+
+    /* â”€â”€ Sync text values â”€â”€ */
+    function syncText(fromSel, toSel) {
+      var from = sectionEl.querySelector(fromSel);
+      var to   = wrapper.querySelector(toSel);
+      if (from && to) to.textContent = from.textContent;
+    }
+
+    /* â”€â”€ Full sync: slots + prices + radios + interval + CTA â”€â”€ */
+    function syncAll() {
+      buildSlots();
+
+      syncText('[data-bab-price-original]',    '[data-bab-sticky-price-original]');
+      syncText('[data-bab-price-onetime]',      '[data-bab-sticky-price-onetime]');
+      syncText('[data-bab-price-original-sub]', '[data-bab-sticky-price-original-sub]');
+      syncText('[data-bab-price-subscribe]',    '[data-bab-sticky-price-subscribe]');
+
+      /* Count on pill bar */
+      var curr  = sectionEl.querySelector('[data-bab-progress-current]');
+      var total = sectionEl.querySelector('[data-bab-progress-total]');
+      var badge = wrapper.querySelector('[data-bam-count]');
+      if (badge && curr && total) {
+        badge.textContent = curr.textContent + '/' + total.textContent;
+      }
+
+      /* Radio */
+      var mainChecked = sectionEl.querySelector('[data-bab-purchase]:checked');
+      if (mainChecked) {
+        var sr = wrapper.querySelector('[data-bab-sticky-purchase="' + mainChecked.value + '"]');
+        if (sr) sr.checked = true;
+      }
+
+      /* Interval */
+      var mainInt   = sectionEl.querySelector('[data-bab-interval]');
+      var stickyInt = wrapper.querySelector('[data-bab-sticky-interval]');
+      if (mainInt && stickyInt) stickyInt.value = mainInt.value;
+
+      /* CTA */
+      var mainCta   = sectionEl.querySelector('[data-bab-cta]');
+      var stickyCta = wrapper.querySelector('[data-bab-sticky-cta]');
+      if (mainCta && stickyCta) {
+        stickyCta.textContent = mainCta.textContent;
+        stickyCta.disabled    = mainCta.disabled;
+        stickyCta.className   = mainCta.className;
+        stickyCta.onclick     = function () { mainCta.click(); };
+      }
+
+      /* Show full step 3 only when at least 1 product is selected */
+      var selectedCount = parseInt((curr ? curr.textContent : '0'), 10) || 0;
+      var step3Content  = wrapper.querySelector('[data-bab-step3-content]');
+      if (step3Content) step3Content.style.display = selectedCount > 0 ? '' : 'none';
+    }
+
+    /* â”€â”€ Toggle panel open/close â”€â”€ */
+    bar.addEventListener('click', function () {
+      var open = panel.classList.toggle('is-open');
+      bar.classList.toggle('is-open', open);
+      wrapper.classList.toggle('is-panel-open', open);
+      if (open) {
+        syncAll();
+        panel.scrollTop = 0;
+      }
+    });
+
+    /* â”€â”€ Sticky radios â†’ main â”€â”€ */
+    wrapper.querySelectorAll('[data-bab-sticky-purchase]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var main = sectionEl.querySelector('[data-bab-purchase="' + r.value + '"]');
+        if (main) { main.checked = true; main.dispatchEvent(new Event('change', { bubbles: true })); }
+      });
+    });
+
+    /* â”€â”€ Sticky interval â†’ main â”€â”€ */
+    var stickyIntEl = wrapper.querySelector('[data-bab-sticky-interval]');
+    if (stickyIntEl) {
+      stickyIntEl.addEventListener('change', function () {
+        var main = sectionEl.querySelector('[data-bab-interval]');
+        if (main) { main.value = stickyIntEl.value; main.dispatchEvent(new Event('change', { bubbles: true })); }
+      });
+    }
+
+    /* â”€â”€ React to build-a-box.js custom event â”€â”€ */
+    sectionEl.addEventListener('bab:updated', syncAll);
+
+    /* â”€â”€ MutationObserver: any slot change â†’ rebuild thumbnails immediately â”€â”€
+       This fires every time build-a-box.js adds/removes a product from a slot */
+    var track = sectionEl.querySelector('[data-bab-slots-track]');
+    if (track && window.MutationObserver) {
+      new MutationObserver(function () {
+        syncAll();
+      }).observe(track, { childList: true, subtree: true, attributes: true, characterData: true });
+    }
+
+    /* Progress fill + badge â€” polled every 300ms, zero interference with build-a-box.js */
+    function updateProgress() {
+      var pgTrack = sectionEl.querySelector('.bab-progress__track');
+      var curr    = sectionEl.querySelector('[data-bab-progress-current]');
+      var tot     = sectionEl.querySelector('[data-bab-progress-total]');
+      if (!pgTrack || !curr || !tot) return;
+      var c   = parseInt(curr.textContent, 10) || 0;
+      var t   = parseInt(tot.textContent,  10) || 1;
+      var pct = Math.min(100, Math.round((c / t) * 100));
+      pgTrack.style.setProperty('--bab-fill', pct + '%');
+      curr.style.left = pct + '%';
+    }
+    setInterval(updateProgress, 300);
+
+    /* â”€â”€ Docking: fixed to bottom while scrolling, sits in column when reached â”€â”€
+       Uses a sentinel <div> placed at the wrapper's natural position.
+       On every scroll, check if the sentinel has entered the viewport.
+       If yes â†’ dock (position:relative, sits in flow).
+       If no  â†’ undock (position:fixed, sticks to bottom).
+       No IntersectionObserver quirks, no flash.                              */
+    function initDocking() {
+      if (window.innerWidth > 767) return;
+
+      /* Measure the mirror element â€” sits above the bar in the DOM,
+         never moves regardless of the bar's position state.
+         When its bottom scrolls into view â†’ bar has reached natural position â†’ dock. */
+      var mirror = sectionEl.querySelector('.bab-mobile-products-mirror');
+      if (!mirror) return;
+
+      var isDocked = false;
+
+      function setDocked(dock) {
+        if (isDocked === dock) return;
+        isDocked = dock;
+        if (dock) {
+          wrapper.classList.add('is-docked');
+          sectionEl.style.paddingBottom = '{{ section.settings.mobile_docked_panel_bottom_spacing }}px';
+        } else {
+          wrapper.classList.remove('is-docked');
+          sectionEl.style.paddingBottom = '';
+        }
+      }
+
+      function checkDock() {
+        if (window.innerWidth > 767) { setDocked(false); return; }
+        var rect = mirror.getBoundingClientRect();
+        setDocked(rect.bottom <= window.innerHeight);
+      }
+
+      var ticking = false;
+      window.addEventListener('scroll', function () {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(function () { checkDock(); ticking = false; });
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 767) setDocked(false);
+        else checkDock();
+      });
+
+      checkDock();
+      wrapper.classList.add('is-ready');
+    }
+
+    initDocking();
+
+    /* â”€â”€ Initial sync after build-a-box.js has had time to render â”€â”€ */
+    setTimeout(syncAll, 400);
+  }
+
+  /* â”€â”€ Boot â”€â”€ */
+  function init() {
+    document.querySelectorAll('[data-section-id]').forEach(babInitStickyBar);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  document.addEventListener('shopify:section:load',   function (e) { if (e.target) babInitStickyBar(e.target); });
+  document.addEventListener('shopify:section:select', function (e) { if (e.target) babInitStickyBar(e.target); });
+
+})();
+</script>
+
+{% schema %}
+{
+
+  "name": "Build a Box",
+
+  "tag": "section",
+
+  "class": "section-build-a-box",
+
+  "max_blocks": 12,
+
+  "settings": [
+
+    {
+
+      "type": "header",
+
+      "content": "?? Bundle & Logic ??"
+
+    },
+
+    {
+
+      "type": "text",
+
+      "id": "bundle_sizes",
+
+      "label": "Bundle Sizes (comma-separated)",
+
+      "default": "2,3,4",
+
+      "info": "e.g. 2,3,4  each becomes a selectable pill."
+
+    },
+
+    {
+
+      "type": "text",
+
+      "id": "pill_badges",
+
+      "label": "Pill Save Badges (comma-separated)",
+
+      "default": ",Save 5%,Save 10%",
+
+      "info": "One per bundle size. Leave entry blank for no badge. e.g. \",Save 5%,Save 10%\""
+
+    },
+
+    {
+
+      "type": "number",
+
+      "id": "default_bundle_size",
+
+      "label": "Default Bundle Size",
+
+      "default": 4
+
+    },
+
+    {
+
+      "type": "checkbox",
+
+      "id": "require_exact_fill",
+
+      "label": "Require Exact Fill",
+
+      "default": true,
+
+      "info": "Customer must select exactly the bundle size number of products."
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Subscription (Appstle) ??"
+
+    },
+
+    {
+
+      "type": "number",
+
+      "id": "selling_plan_2weeks",
+
+      "label": "Selling Plan ID  Every 2 Weeks",
+
+      "info": "Appstle selling plan ID for the 2-week frequency."
+
+    },
+
+    {
+
+      "type": "number",
+
+      "id": "selling_plan_4weeks",
+
+      "label": "Selling Plan ID  Every 4 Weeks",
+
+      "info": "Appstle selling plan ID for the 4-week frequency."
+
+    },
+
+    {
+
+      "type": "number",
+
+      "id": "selling_plan_6weeks",
+
+      "label": "Selling Plan ID  Every 6 Weeks",
+
+      "info": "Appstle selling plan ID for the 6-week frequency."
+
+    },
+
+    {
+
+      "type": "number",
+
+      "id": "selling_plan_8weeks",
+
+      "label": "Selling Plan ID  Every 8 Weeks",
+
+      "info": "Appstle selling plan ID for the 8-week frequency."
+
+    },
+
+    {
+
+      "type": "number",
+
+      "id": "subscribe_discount_percent",
+
+      "label": "Subscribe & Save Discount %",
+
+      "default": 15
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "── Bundle Discounts ──"
+
+    },
+
+    {
+
+      "type": "text",
+
+      "id": "bundle_discounts",
+
+      "label": "Bundle discount % per size (comma-separated)",
+
+      "default": "0,5,10",
+
+      "info": "One per bundle size in order. e.g. for sizes 2,3,4 enter \"0,5,10\" meaning 2-pack=0%, 3-pack=5%, 4-pack=10%."
+
+    },
+
+    {
+
+      "type": "checkbox",
+
+      "id": "redirect_to_cart",
+
+      "label": "Redirect to Cart After Add",
+
+      "default": true,
+
+      "info": "If unchecked, dispatches cart:refresh instead."
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Section Layout ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "section_max_width",
+
+      "min": 900,
+
+      "max": 1600,
+
+      "step": 20,
+
+      "unit": "px",
+
+      "label": "Max Width",
+
+      "default": 1320
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "section_padding_top",
+
+      "min": 0,
+
+      "max": 100,
+
+      "step": 4,
+
+      "unit": "px",
+
+      "label": "Padding Top",
+
+      "default": 32
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "section_padding_bottom",
+
+      "min": 0,
+
+      "max": 100,
+
+      "step": 4,
+
+      "unit": "px",
+
+      "label": "Padding Bottom",
+
+      "default": 32
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "section_padding_side",
+
+      "min": 0,
+
+      "max": 80,
+
+      "step": 4,
+
+      "unit": "px",
+
+      "label": "Padding Sides",
+
+      "default": 32
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "layout_gap",
+
+      "min": 16,
+
+      "max": 80,
+
+      "step": 4,
+
+      "unit": "px",
+
+      "label": "Column Gap",
+
+      "default": 32
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Colors ??"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "accent_color",
+
+      "label": "Accent",
+
+      "default": "#8B1551"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "accent_light_color",
+
+      "label": "Accent Light",
+
+      "default": "#f9e8f0"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "section_bg_color",
+
+      "label": "Section Background",
+
+      "default": "#F3EEF2"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "column_bg_color",
+
+      "label": "Column Background",
+
+      "default": "#ffffff"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "column_padding_y",
+
+      "min": 12,
+
+      "max": 60,
+
+      "step": 4,
+
+      "unit": "px",
+
+      "label": "Column Padding (top/bottom)",
+
+      "default": 40
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "column_padding_x",
+
+      "min": 12,
+
+      "max": 60,
+
+      "step": 4,
+
+      "unit": "px",
+
+      "label": "Column Padding (left/right)",
+
+      "default": 32
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "column_border_radius",
+
+      "min": 0,
+
+      "max": 30,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Column Corner Radius",
+
+      "default": 16
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "text_color",
+
+      "label": "Text",
+
+      "default": "#1a1a1a"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "text_muted_color",
+
+      "label": "Text Muted",
+
+      "default": "#666666"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "border_color",
+
+      "label": "Borders",
+
+      "default": "#e0e0e0"
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Product Cards ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "card_grid_gap",
+
+      "min": 8,
+
+      "max": 40,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Grid Gap",
+
+      "default": 20
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "card_height",
+
+      "min": 200,
+
+      "max": 600,
+
+      "step": 10,
+
+      "unit": "px",
+
+      "label": "Card Height",
+
+      "default": 380
+
+    },
+
+
+    {
+
+      "type": "color",
+
+      "id": "card_bg_color",
+
+      "label": "Card Background",
+
+      "default": "#ffffff"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "card_border_color",
+
+      "label": "Card Border",
+
+      "default": "#e0e0e0"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "card_border_width",
+
+      "min": 0,
+
+      "max": 4,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Card Border Width",
+
+      "default": 2
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "card_border_radius",
+
+      "min": 0,
+
+      "max": 30,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Card Corner Radius",
+
+      "default": 12
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "card_padding_side",
+
+      "min": 4,
+
+      "max": 24,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Card Inner Padding (sides)",
+
+      "default": 12
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "card_padding_bottom",
+
+      "min": 4,
+
+      "max": 24,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Card Inner Padding (bottom)",
+
+      "default": 8
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "card_image_bg",
+
+      "label": "Image Area Background",
+
+      "default": "#faf7f5"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "card_image_padding",
+
+      "min": 0,
+
+      "max": 32,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Image Area Padding",
+
+      "default": 12
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Card Display Title ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "card_display_title_size",
+
+      "min": 14,
+
+      "max": 48,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Font Size",
+
+      "default": 32
+
+    },
+
+    {
+
+      "type": "select",
+
+      "id": "card_display_title_weight",
+
+      "label": "Font Weight",
+
+      "options": [
+
+        { "value": "400", "label": "Regular" },
+
+        { "value": "500", "label": "Medium" },
+
+        { "value": "600", "label": "Semi-Bold" },
+
+        { "value": "700", "label": "Bold" }
+
+      ],
+
+      "default": "700"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "card_display_title_color",
+
+      "label": "Color",
+
+      "default": "#8B1551"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "card_display_title_padding_top",
+
+      "min": 4,
+
+      "max": 32,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Top Padding",
+
+      "default": 16
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Product Title ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "product_title_size",
+
+      "min": 10,
+
+      "max": 28,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Font Size",
+
+      "default": 18
+
+    },
+
+    {
+
+      "type": "select",
+
+      "id": "product_title_weight",
+
+      "label": "Font Weight",
+
+      "options": [
+
+        { "value": "400", "label": "Regular" },
+
+        { "value": "500", "label": "Medium" },
+
+        { "value": "600", "label": "Semi-Bold" },
+
+        { "value": "700", "label": "Bold" }
+
+      ],
+
+      "default": "500"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "product_title_color",
+
+      "label": "Color",
+
+      "default": "#1a1a1a"
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Product Price ??"
+
+    },
+
+    {
+
+      "type": "checkbox",
+
+      "id": "show_card_price",
+
+      "label": "Show Price on Cards",
+
+      "default": false,
+
+      "info": "Toggle price display below the product title on each card."
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "product_price_size",
+
+      "min": 10,
+
+      "max": 22,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Font Size",
+
+      "default": 13
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "product_price_color",
+
+      "label": "Color",
+
+      "default": "#8B1551"
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Add Button ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "add_btn_font_size",
+
+      "min": 10,
+
+      "max": 18,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Font Size",
+
+      "default": 12
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "add_btn_height",
+
+      "min": 28,
+
+      "max": 56,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Button Height",
+
+      "default": 36
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "add_btn_width",
+
+      "min": 120,
+
+      "max": 320,
+
+      "step": 10,
+
+      "unit": "px",
+
+      "label": "Button Max Width (Desktop)",
+
+      "default": 220
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "add_btn_width_mobile",
+
+      "min": 100,
+
+      "max": 320,
+
+      "step": 10,
+
+      "unit": "px",
+
+      "label": "Button Max Width (Mobile)",
+
+      "default": 220
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "add_btn_border_radius",
+
+      "min": 0,
+
+      "max": 50,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Corner Radius",
+
+      "default": 40
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "add_btn_bg",
+
+      "label": "Background",
+
+      "default": "#8B1551"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "add_btn_text_color",
+
+      "label": "Text Color",
+
+      "default": "#ffffff"
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Builder Panel ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "step_title_size",
+
+      "min": 18,
+
+      "max": 48,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Step Title Size",
+
+      "default": 32
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "step_number_size",
+
+      "min": 20,
+
+      "max": 40,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Step Number Circle Size",
+
+      "default": 30
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "step_number_font",
+
+      "min": 10,
+
+      "max": 20,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Step Number Font Size",
+
+      "default": 14
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Step Dividers ??"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "divider_color",
+
+      "label": "Divider Color",
+
+      "default": "#D7B6CA"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "divider_margin_top",
+
+      "min": 8,
+
+      "max": 60,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Space Above Divider (??)",
+
+      "default": 48
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "divider_margin_bottom",
+
+      "min": 0,
+
+      "max": 60,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Space Below Divider (??)",
+
+      "default": 48
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Panel Spacing ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "spacing_heading_to_content",
+
+      "min": 8,
+
+      "max": 40,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Heading ? Content (???)",
+
+      "default": 24
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "spacing_progress_to_slots",
+
+      "min": 8,
+
+      "max": 48,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Progress Bar ? Slots (?)",
+
+      "default": 32
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "spacing_radios_to_dropdown",
+
+      "min": 8,
+
+      "max": 40,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Radios ? Dropdown (?)",
+
+      "default": 24
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "spacing_dropdown_to_cta",
+
+      "min": 8,
+
+      "max": 40,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Dropdown ? CTA Button (?)",
+
+      "default": 24
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Bundle Pills ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "pill_font_size",
+
+      "min": 10,
+
+      "max": 16,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Font Size",
+
+      "default": 12
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "pill_width",
+
+      "min": 60,
+
+      "max": 140,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Button Width",
+
+      "default": 96
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "pill_height",
+
+      "min": 28,
+
+      "max": 50,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Button Height",
+
+      "default": 34
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "pill_border_radius",
+
+      "min": 0,
+
+      "max": 50,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Corner Radius",
+
+      "default": 40
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "pill_gap",
+
+      "min": 4,
+
+      "max": 20,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Gap Between Pills",
+
+      "default": 10
+
+    },
+
+    {
+
+      "type": "image_picker",
+
+      "id": "pill_badge_image_1",
+
+      "label": "Badge Image  Pill 1 (e.g. 2-Pack)",
+
+      "info": "Upload a custom badge icon (PNG with transparency). Overrides the CSS badge."
+
+    },
+
+    {
+
+      "type": "image_picker",
+
+      "id": "pill_badge_image_2",
+
+      "label": "Badge Image  Pill 2 (e.g. 3-Pack)",
+
+      "info": "Upload a custom badge icon (PNG with transparency). Overrides the CSS badge."
+
+    },
+
+    {
+
+      "type": "image_picker",
+
+      "id": "pill_badge_image_3",
+
+      "label": "Badge Image  Pill 3 (e.g. 4-Pack)",
+
+      "info": "Upload a custom badge icon (PNG with transparency). Overrides the CSS badge."
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "pill_badge_size",
+
+      "min": 30,
+
+      "max": 70,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Save Badge Size",
+
+      "default": 44
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "pill_badge_font_size",
+
+      "min": 6,
+
+      "max": 14,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Save Badge Font Size",
+
+      "default": 8
+
+    },
+    {
+      "type": "range",
+      "id": "pill_badge_size_mobile",
+      "min": 18,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Save Badge Size (Mobile)",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "pill_badge_font_size_mobile",
+      "min": 6,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "label": "Save Badge Font Size (Mobile)",
+      "default": 7
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "pill_badge_bg",
+
+      "label": "Save Badge Background",
+
+      "default": "#8B1551"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "pill_badge_text_color",
+
+      "label": "Save Badge Text Color",
+
+      "default": "#ffffff"
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Progress Bar ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "progress_track_height",
+
+      "min": 1,
+
+      "max": 6,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Unfilled Track Height (thin)",
+
+      "default": 2
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "progress_track_color",
+
+      "label": "Unfilled Track Color",
+
+      "default": "#e0d5db"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "progress_fill_height",
+
+      "min": 4,
+
+      "max": 12,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Filled Bar Height (thick)",
+
+      "default": 6
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "progress_fill_color",
+
+      "label": "Filled Bar Color",
+
+      "default": "#810050"
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Slot Boxes ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "slot_size",
+
+      "min": 60,
+
+      "max": 200,
+
+      "step": 5,
+
+      "unit": "px",
+
+      "label": "Box Size (width & height)",
+
+      "default": 100
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "slot_gap",
+
+      "min": 8,
+
+      "max": 32,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Gap Between Boxes",
+
+      "default": 16
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "slot_border_radius",
+
+      "min": 0,
+
+      "max": 24,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Box Corner Radius",
+
+      "default": 12
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "slot_remove_size",
+
+      "min": 18,
+
+      "max": 36,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Remove (?) Button Size",
+
+      "default": 24
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Frequency Select ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "frequency_select_radius",
+
+      "min": 0,
+
+      "max": 30,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Corner Radius",
+
+      "default": 8
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "radio_border_color",
+
+      "label": "Radio Button Border Color",
+
+      "default": "#c9b8c3"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "frequency_border_color",
+
+      "label": "Frequency Dropdown Border Color",
+
+      "default": "#c9b8c3"
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? CTA Button ??"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "cta_font_size",
+
+      "min": 10,
+
+      "max": 22,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Font Size",
+
+      "default": 13
+
+    },
+
+    {
+
+      "type": "select",
+
+      "id": "cta_font_weight",
+
+      "label": "Font Weight",
+
+      "options": [
+
+        { "value": "400", "label": "Regular (400)" },
+
+        { "value": "500", "label": "Medium (500)" },
+
+        { "value": "600", "label": "Semi-Bold (600)" },
+
+        { "value": "700", "label": "Bold (700)" }
+
+      ],
+
+      "default": "700"
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "cta_padding_y",
+
+      "min": 8,
+
+      "max": 24,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Vertical Padding",
+
+      "default": 14
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "cta_border_radius",
+
+      "min": 0,
+
+      "max": 30,
+
+      "step": 2,
+
+      "unit": "px",
+
+      "label": "Corner Radius",
+
+      "default": 8
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "CTA  Incomplete State"
+
+    },
+
+    {
+
+      "type": "text",
+
+      "id": "cta_incomplete_label",
+
+      "label": "Button Text (use {x} for remaining count)",
+
+      "default": "Add {x} More"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "cta_incomplete_bg",
+
+      "label": "Background",
+
+      "default": "#F3EEF2"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "cta_incomplete_text",
+
+      "label": "Text Color",
+
+      "default": "#810050"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "cta_incomplete_border",
+
+      "label": "Border Color",
+
+      "default": "#810050"
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "CTA  Complete State"
+
+    },
+
+    {
+
+      "type": "text",
+
+      "id": "cta_complete_label",
+
+      "label": "Button Text",
+
+      "default": "Add to Cart"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "cta_complete_bg",
+
+      "label": "Background",
+
+      "default": "#810050"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "cta_complete_text",
+
+      "label": "Text Color",
+
+      "default": "#ffffff"
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "cta_complete_border",
+
+      "label": "Border Color",
+
+      "default": "#810050"
+
+    },
+
+    {
+
+      "type": "header",
+
+      "content": "?? Guarantee Text ??"
+
+    },
+
+    {
+
+      "type": "text",
+
+      "id": "guarantee_text",
+
+      "label": "Guarantee Message",
+
+      "default": "Try risk-free. 100% happiness guaranteed. Free shipping on subscription."
+
+    },
+
+    {
+
+      "type": "range",
+
+      "id": "guarantee_font_size",
+
+      "min": 9,
+
+      "max": 16,
+
+      "step": 1,
+
+      "unit": "px",
+
+      "label": "Font Size",
+
+      "default": 11
+
+    },
+
+    {
+
+      "type": "color",
+
+      "id": "guarantee_text_color",
+
+      "label": "Text Color",
+
+      "default": "#810050"
+
+    },
+
+    {
+
+      "type": "select",
+
+      "id": "guarantee_font_weight",
+
+      "label": "Font Weight",
+
+      "options": [
+
+        { "value": "400", "label": "Regular (400)" },
+
+        { "value": "500", "label": "Medium (500)" },
+
+        { "value": "600", "label": "Semi-Bold (600)" },
+
+        { "value": "700", "label": "Bold (700)" }
+
+      ],
+
+      "default": "600"
+
+    },
+
+    {
+      "type": "header",
+      "content": "?Mobile"
+    },
+
+    {
+      "type": "header",
+      "content": "Mobile  Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_top",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Section Padding Top",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_bottom",
+      "min": 40,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Section Padding Bottom (leaves room for sticky bar)",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_side",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Section Padding Sides",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_layout_gap",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap Between Columns (stacked)",
+      "default": 16
+    },
+
+    {
+      "type": "header",
+      "content": "Mobile  Column Cards"
+    },
+    {
+      "type": "range",
+      "id": "mobile_col_padding_y",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Column Padding Top/Bottom",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_col_padding_x",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Column Padding Left/Right",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_col_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Column Corner Radius",
+      "default": 12
+    },
+
+    {
+      "type": "header",
+      "content": "Mobile  Product Card Grid"
+    },
+    {
+      "type": "select",
+      "id": "mobile_card_columns",
+      "label": "Cards Per Row",
+      "options": [
+        { "value": "1", "label": "1 Column" },
+        { "value": "2", "label": "2 Columns" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_gap",
+      "min": 8,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Card Gap",
+      "default": 16
+    },
+
+    {
+      "type": "header",
+      "content": "Mobile  Typography"
+    },
+    {
+      "type": "header",
+      "content": "Build Your Box Heading"
+    },
+    {
+      "type": "color",
+      "id": "mobile_heading_color",
+      "label": "Heading Color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Font Size",
+      "default": 32
+    },
+    {
+      "type": "select",
+      "id": "mobile_heading_weight",
+      "label": "Heading Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading Padding Top",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading Padding Bottom",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Step Titles"
+    },
+    {
+      "type": "range",
+      "id": "mobile_step_title_size",
+      "min": 14,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "label": "Step Title Font Size",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "mobile_step_title_weight",
+      "label": "Step Title Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "mobile_divider_margin",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Divider Margin Top",
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_hide_dividers",
+      "label": "Hide All Dividers on Mobile",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_progress_bar",
+      "label": "Show Progress Bar on Mobile",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "mobile_heading_font",
+      "label": "Page Heading Font",
+      "options": [
+        { "value": "body", "label": "Apercu Pro" },
+        { "value": "display", "label": "Bricolage Grotesque" }
+      ],
+      "default": "display"
+    },
+    {
+      "type": "select",
+      "id": "mobile_step_title_font",
+      "label": "Step Title Font",
+      "options": [
+        { "value": "body", "label": "Apercu Pro" },
+        { "value": "display", "label": "Bricolage Grotesque" }
+      ],
+      "default": "display"
+    },
+
+    {
+      "type": "header",
+      "content": "Mobile  Sticky Bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_sticky_bar_enabled",
+      "label": "Enable Sticky Add-to-Cart Bar",
+      "default": true,
+      "info": "Show the sticky bar at the bottom of the screen on mobile."
+    },
+    {
+      "type": "header",
+      "content": "Bar Text Content"
+    },
+    {
+      "type": "text",
+      "id": "mobile_bar_label_v2",
+      "label": "Middle Label Text",
+      "info": "Text shown in the center of the bar (e.g. PRODUCTS SELECTED.)"
+    },
+    {
+      "type": "text",
+      "id": "mobile_bar_cta_v2",
+      "label": "Right CTA Text",
+      "info": "Text shown on the right side before the arrow icon"
+    },
+    {
+      "type": "header",
+      "content": "Bar Appearance"
+    },
+    {
+      "type": "color",
+      "id": "mobile_slot_bg",
+      "label": "Slot Card Background",
+      "default": "#ffffff",
+      "info": "Background colour of filled slot cards in the sticky bar."
+    },
+    {
+      "type": "range",
+      "id": "mobile_slot_x_size",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Slot Remove Button Size",
+      "default": 13,
+      "info": "Diameter of the X circle button on filled slot cards."
+    },
+    {
+      "type": "range",
+      "id": "mobile_slot_x_icon_size",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Slot Remove Icon Size",
+      "default": 8,
+      "info": "Size of the X stroke inside the remove button."
+    },
+    {
+      "type": "color",
+      "id": "mobile_bar_bg",
+      "label": "Bar Background",
+      "default": "#8B1551"
+    },
+    {
+      "type": "color",
+      "id": "mobile_bar_text_color",
+      "label": "Bar Text Color",
+      "default": "#F3EEF2"
+    },
+    {
+      "type": "range",
+      "id": "mobile_bar_font_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Bar Font Size",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "mobile_bar_font_weight",
+      "label": "Bar Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "select",
+      "id": "mobile_bar_font_family",
+      "label": "Bar Font Family",
+      "options": [
+        { "value": "body", "label": "Apercu Pro" },
+        { "value": "display", "label": "Bricolage Grotesque" }
+      ],
+      "default": "display"
+    },
+    {
+      "type": "range",
+      "id": "mobile_bar_padding_y",
+      "min": 8,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "label": "Bar Padding Top/Bottom",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_bar_padding_x",
+      "min": 12,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Bar Padding Left/Right",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_bar_edge_spacing",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Bar Edge Spacing (sides)",
+      "info": "Gap between the sticky bar pill and the screen edges.",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_bar_bottom_spacing",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Bar Bottom Spacing (from viewport)",
+      "info": "How far the sticky bar sits from the bottom of the screen on mobile.",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_docked_panel_bottom_spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Docked Panel Bottom Spacing",
+      "info": "Gap between the slot card panel and the content below it (e.g. footer).",
+      "default": 32
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_panel_shadow",
+      "label": "Step 3 Dropdown Shadow",
+      "default": true,
+      "info": "Toggle the drop shadow on the step 3 panel when docked."
+    },
+
+    {
+      "type": "header",
+      "content": "Mobile  Bundle Size Pills"
+    },
+    {
+      "type": "header",
+      "content": "Outer Container"
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_container_height",
+      "min": 40,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Container Height",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_container_padding_y",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Container Padding Top/Bottom",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_container_padding_x",
+      "min": 4,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Container Padding Left/Right",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_container_border_width",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Container Border Width",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_container_radius",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Container Corner Radius",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_gap",
+      "min": 2,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap Between Pills",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Individual Pills"
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_width",
+      "min": 60,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "label": "Pill Width",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_height",
+      "min": 24,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Pill Height",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_padding_y",
+      "min": 2,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Pill Padding Top/Bottom",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_padding_x",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Pill Padding Left/Right",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_border_width",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Pill Border Width",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_border_radius",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Pill Corner Radius",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_pill_font_size",
+      "min": 9,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Pill Font Size",
+      "default": 11
+    }
+
+  ],
+
+  "blocks": [
+
+    {
+
+      "type": "product_card",
+
+      "name": "Product Card",
+
+      "settings": [
+
+        {
+
+          "type": "product",
+
+          "id": "product",
+
+          "label": "Product"
+
+        },
+
+        {
+
+          "type": "text",
+
+          "id": "display_title",
+
+          "label": "Display Title",
+
+          "info": "Large title shown at the top of the card (e.g. \"Liners\", \"Pads\"). Leave blank to hide."
+
+        }
+
+      ]
+
+    }
+
+  ],
+
+  "presets": [
+
+    {
+
+      "name": "Build a Box",
+
+      "blocks": [
+
+        { "type": "product_card" },
+
+        { "type": "product_card" },
+
+        { "type": "product_card" },
+
+        { "type": "product_card" }
+
+      ]
+
+    }
+
+  ]
+
+}
+{% endschema %}

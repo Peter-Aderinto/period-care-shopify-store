@@ -1,0 +1,2697 @@
+{% comment %}
+  PRODUCT CARD SLIDER - ENHANCED VERSION v3
+  - Added grid display mode with rows configuration
+  - Fixed arrow z-index to prevent overlap with header
+  - Added font family selectors for title, subtitle, and price
+  - Added grid gap controls for desktop, tablet, and mobile
+  - Improved tablet/iPad responsiveness for grid mode
+  - Preserved all existing functionality
+  - Added progress bar thickness controls for desktop and mobile
+  - v3 additions:
+    - Grid mode: toggle for second variant image hover swap
+    - Grid mode: full Shop Now button customization (text, width, colors, radius, font, size, weight)
+    - Slider mode: button hover background and hover text color controls
+    - Both modes: button font family (Apercu Pro / Bricolage Grotesque / System Default)
+    - Both modes: button text size and weight controls
+{% endcomment %}
+
+<div class="product-card-slider-section" data-section-id="{{ section.id }}">
+  <div class="slider-container">
+    {% if section.settings.section_heading != blank %}
+      <h2 class="section-heading">{{ section.settings.section_heading }}</h2>
+    {% endif %}
+
+    <div class="product-slider-wrapper">
+      {% if section.settings.show_scroll_arrow and section.settings.display_mode == 'slider' %}
+        <button class="slider-scroll-arrow" id="scroll-arrow-{{ section.id }}" type="button" aria-label="Scroll next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      {% endif %}
+      
+      <div class="product-slider {% if section.settings.display_mode == 'grid' %}grid-mode{% endif %}" id="slider-{{ section.id }}" data-slider data-display-mode="{{ section.settings.display_mode }}">
+        {% if section.blocks.size > 0 %}
+          {% for block in section.blocks %}
+            {% assign product = block.settings.product %}
+            {% if product != blank %}
+              <div class="product-card" data-product-id="{{ product.id }}" {{ block.shopify_attributes }}>
+                <div class="product-image-container">
+                  {% if product.images[0] %}
+                    <img 
+                      src="{{ product.images[0] | image_url: width: 600 }}" 
+                      alt="{{ product.images[0].alt | escape }}"
+                      width="600"
+                      height="600"
+                      class="product-image primary-image"
+                      loading="lazy"
+                    >
+                  {% endif %}
+                  
+                  {% if section.settings.enable_hover_swap %}
+                    {% assign hover_image = null %}
+                    {% if product.selected_or_first_available_variant.image %}
+                      {% assign hover_image = product.selected_or_first_available_variant.image %}
+                    {% elsif product.variants.size > 1 and product.variants[1].image %}
+                      {% assign hover_image = product.variants[1].image %}
+                    {% elsif product.images[1] %}
+                      {% assign hover_image = product.images[1] %}
+                    {% endif %}
+                    
+                    {% if hover_image %}
+                      <img 
+                        src="{{ hover_image | image_url: width: 600 }}" 
+                        alt="{{ hover_image.alt | escape }}"
+                        width="600"
+                        height="600"
+                        class="product-image secondary-image"
+                        loading="lazy"
+                      >
+                    {% endif %}
+                  {% endif %}
+
+                  {% if section.settings.display_mode == 'grid' and section.settings.grid_enable_hover_swap %}
+                    {% assign grid_hover_image = null %}
+                    {% if product.selected_or_first_available_variant.image %}
+                      {% assign grid_hover_image = product.selected_or_first_available_variant.image %}
+                    {% elsif product.variants.size > 1 and product.variants[1].image %}
+                      {% assign grid_hover_image = product.variants[1].image %}
+                    {% elsif product.images[1] %}
+                      {% assign grid_hover_image = product.images[1] %}
+                    {% endif %}
+                    
+                    {% if grid_hover_image and section.settings.enable_hover_swap == false %}
+                      <img 
+                        src="{{ grid_hover_image | image_url: width: 600 }}" 
+                        alt="{{ grid_hover_image.alt | escape }}"
+                        width="600"
+                        height="600"
+                        class="product-image secondary-image"
+                        loading="lazy"
+                      >
+                    {% endif %}
+                  {% endif %}
+
+                  <div class="card-overlay-top {% if block.settings.category_overlay %}category-overlay-enabled{% endif %}">
+                    {% if block.settings.category_title != blank %}
+                      <h3 class="category-title">{{ block.settings.category_title }}</h3>
+                    {% endif %}
+                  </div>
+
+                  <div class="card-overlay-bottom">
+                    <div class="product-info-left">
+                      <h4 class="product-title">{% if block.settings.custom_title != blank %}{{ block.settings.custom_title }}{% else %}{{ product.title }}{% endif %}</h4>
+                      {% if block.settings.product_subtitle != blank %}
+                        <p class="product-subtitle">{{ block.settings.product_subtitle }}</p>
+                      {% endif %}
+                    </div>
+
+                    <div class="product-price-right">
+                      {% if block.settings.current_price != blank %}
+                        {% comment %} Manual override: use whatever is typed in {% endcomment %}
+                        {% if block.settings.compare_at_price != blank %}
+                          <span class="price-compare">{{ block.settings.compare_at_price }}</span>
+                        {% endif %}
+                        <span class="price-current">{{ block.settings.current_price }}</span>
+                      {% else %}
+                        {% comment %} Auto mode: pull live prices directly from the product {% endcomment %}
+                        {% if product.compare_at_price > product.price %}
+                          <span class="price-compare">{{ product.compare_at_price | money }}</span>
+                          <span class="price-current">{{ product.price | money }}</span>
+                        {% else %}
+                          <span class="price-regular">{{ product.price | money }}</span>
+                        {% endif %}
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <div class="shop-now-overlay">
+                    <button 
+                      class="buy-now-btn" 
+                      data-product-url="{{ product.url }}"
+                      aria-label="Shop {{ product.title }}"
+                    >
+                      {{ section.settings.button_text }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% for i in (1..4) %}
+            <div class="product-card product-card-placeholder">
+              <div class="product-image-container">
+                {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                <div class="card-overlay-top">
+                  <h3 class="category-title">Category</h3>
+                </div>
+                <div class="card-overlay-bottom">
+                  <div class="product-info-left">
+                    <h4 class="product-title">Product Title</h4>
+                    <p class="product-subtitle">Product Description</p>
+                  </div>
+                  <div class="product-price-right">
+                    <span class="price-regular">$29.00</span>
+                  </div>
+                </div>
+                <div class="shop-now-overlay">
+                  <button class="buy-now-btn">{{ section.settings.button_text }}</button>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if section.settings.show_progress_tracker and section.settings.display_mode == 'slider' %}
+      <div class="progress-tracker-wrapper">
+        <div class="progress-bar">
+          <div class="progress-bar-fill" id="progress-{{ section.id }}"></div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .product-card-slider-section {
+    /* Desktop section padding â€“ fluid */
+    {%- assign _spt = section.settings.section_padding_top -%}
+    {%- assign _spr = section.settings.section_padding_right -%}
+    {%- assign _spb = section.settings.section_padding_bottom -%}
+    {%- assign _spl = section.settings.section_padding_left -%}
+    padding-top: clamp({{ _spt }}px, {{ _spt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spt | times: 1.35 | round: 1 }}px);
+    padding-right: clamp({{ _spr }}px, {{ _spr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spr | times: 1.35 | round: 1 }}px);
+    padding-bottom: clamp({{ _spb }}px, {{ _spb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spb | times: 1.35 | round: 1 }}px);
+    padding-left: clamp({{ _spl }}px, {{ _spl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spl | times: 1.35 | round: 1 }}px);
+
+    {% if section.settings.card_size_preset == 'portrait' %}
+      --card-width: 400px;
+      --card-height: 500px;
+    {% elsif section.settings.card_size_preset == 'landscape' %}
+      --card-width: 500px;
+      --card-height: 400px;
+    {% elsif section.settings.card_size_preset == 'square' %}
+      --card-width: 450px;
+      --card-height: 450px;
+    {% elsif section.settings.card_size_preset == 'custom' %}
+      --card-width: {{ section.settings.card_width }}px;
+      --card-height: {{ section.settings.card_height }}px;
+    {% endif %}
+
+    {% if section.settings.mobile_card_size_preset == 'portrait' %}
+      --mobile-card-width: 320px;
+      --mobile-card-height: 400px;
+    {% elsif section.settings.mobile_card_size_preset == 'landscape' %}
+      --mobile-card-width: 400px;
+      --mobile-card-height: 320px;
+    {% elsif section.settings.mobile_card_size_preset == 'square' %}
+      --mobile-card-width: 360px;
+      --mobile-card-height: 360px;
+    {% elsif section.settings.mobile_card_size_preset == 'custom' %}
+      --mobile-card-width: {{ section.settings.mobile_card_width }}px;
+      --mobile-card-height: {{ section.settings.mobile_card_height }}px;
+    {% endif %}
+
+    {% if section.settings.tablet_card_size_preset == 'portrait' %}
+      --tablet-card-width: 300px;
+      --tablet-card-height: 380px;
+    {% elsif section.settings.tablet_card_size_preset == 'landscape' %}
+      --tablet-card-width: 380px;
+      --tablet-card-height: 300px;
+    {% elsif section.settings.tablet_card_size_preset == 'square' %}
+      --tablet-card-width: 340px;
+      --tablet-card-height: 340px;
+    {% elsif section.settings.tablet_card_size_preset == 'custom' %}
+      --tablet-card-width: {{ section.settings.tablet_card_width }}px;
+      --tablet-card-height: {{ section.settings.tablet_card_height }}px;
+    {% else %}
+      --tablet-card-width: var(--card-width);
+      --tablet-card-height: var(--card-height);
+    {% endif %}
+    
+    {%- assign _cg = section.settings.card_gap -%}
+    --card-gap: clamp({{ _cg }}px, {{ _cg | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cg | times: 1.35 | round: 1 }}px);
+    --card-bg-color: {{ section.settings.card_bg_color }};
+    {%- assign _cr = section.settings.card_radius -%}
+    --card-radius: clamp({{ _cr }}px, {{ _cr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cr | times: 1.35 | round: 1 }}px);
+    --mobile-card-radius: {{ section.settings.mobile_card_radius }}px;
+    --cards-per-view-desktop: {{ section.settings.cards_per_view_desktop }};
+    --cards-per-view-mobile: {{ section.settings.cards_per_view_mobile }};
+    --grid-cards-per-row-desktop: {{ section.settings.grid_cards_per_row_desktop }};
+    --grid-cards-per-row-mobile: {{ section.settings.grid_cards_per_row_mobile }};
+    --grid-cards-per-row-tablet: {{ section.settings.grid_cards_per_row_tablet }};
+    --grid-rows-desktop: {{ section.settings.grid_rows_desktop }};
+    --grid-rows-mobile: {{ section.settings.grid_rows_mobile }};
+    --grid-rows-tablet: {{ section.settings.grid_rows_tablet }};
+    {%- assign _ggd = section.settings.grid_gap_desktop -%}
+    --grid-gap-desktop: clamp({{ _ggd }}px, {{ _ggd | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ggd | times: 1.35 | round: 1 }}px);
+    --grid-gap-mobile: {{ section.settings.grid_gap_mobile }}px;
+    --grid-gap-tablet: {{ section.settings.grid_gap_tablet }}px;
+    {%- assign _epl = section.settings.edge_padding_left -%}
+    {%- assign _epr = section.settings.edge_padding_right -%}
+    --edge-padding-left: clamp({{ _epl }}px, {{ _epl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _epl | times: 1.35 | round: 1 }}px);
+    --edge-padding-right: clamp({{ _epr }}px, {{ _epr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _epr | times: 1.35 | round: 1 }}px);
+    --mobile-edge-padding-left: {{ section.settings.mobile_edge_padding_left }}px;
+    --mobile-edge-padding-right: {{ section.settings.mobile_edge_padding_right }}px;
+    
+    {% if section.settings.category_font_family == 'apercu-pro' %}
+      --category-font-family: 'Apercu Pro', -apple-system, sans-serif;
+    {% elsif section.settings.category_font_family == 'bricolage-grotesque' %}
+      --category-font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+    {% else %}
+      --category-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endif %}
+    {%- assign _cfs = section.settings.category_font_size -%}
+    --category-font-size: clamp({{ _cfs }}px, {{ _cfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cfs | times: 1.35 | round: 1 }}px);
+    --category-font-weight: {{ section.settings.category_font_weight }};
+    --category-color: {{ section.settings.category_color }};
+    --category-bg-color: {{ section.settings.category_bg_color }};
+    --category-bg-opacity: {{ section.settings.category_bg_opacity | divided_by: 100.0 }};
+    --mobile-category-font-size: {{ section.settings.mobile_category_font_size }}px;
+    
+    /* Title Font Family */
+    {% if section.settings.title_font_family == 'apercu-pro' %}
+      --title-font-family: 'Apercu Pro', -apple-system, sans-serif;
+    {% elsif section.settings.title_font_family == 'bricolage-grotesque' %}
+      --title-font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+    {% else %}
+      --title-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endif %}
+    {% if section.settings.mobile_title_font_family == 'apercu-pro' %}
+      --mobile-title-font-family: 'Apercu Pro', -apple-system, sans-serif;
+    {% elsif section.settings.mobile_title_font_family == 'bricolage-grotesque' %}
+      --mobile-title-font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+    {% else %}
+      --mobile-title-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endif %}
+    
+    {%- assign _tfs = section.settings.title_font_size -%}
+    --title-font-size: clamp({{ _tfs }}px, {{ _tfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tfs | times: 1.35 | round: 1 }}px);
+    --title-font-weight: {{ section.settings.title_font_weight }};
+    --title-color: {{ section.settings.title_color }};
+    --mobile-title-font-size: {{ section.settings.mobile_title_font_size }}px;
+    --mobile-title-color: {{ section.settings.mobile_title_color }};
+    
+    /* Subtitle Font Family */
+    {% if section.settings.subtitle_font_family == 'apercu-pro' %}
+      --subtitle-font-family: 'Apercu Pro', -apple-system, sans-serif;
+    {% elsif section.settings.subtitle_font_family == 'bricolage-grotesque' %}
+      --subtitle-font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+    {% else %}
+      --subtitle-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endif %}
+    {% if section.settings.mobile_subtitle_font_family == 'apercu-pro' %}
+      --mobile-subtitle-font-family: 'Apercu Pro', -apple-system, sans-serif;
+    {% elsif section.settings.mobile_subtitle_font_family == 'bricolage-grotesque' %}
+      --mobile-subtitle-font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+    {% else %}
+      --mobile-subtitle-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endif %}
+    
+    {%- assign _stfs = section.settings.subtitle_font_size -%}
+    --subtitle-font-size: clamp({{ _stfs }}px, {{ _stfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _stfs | times: 1.35 | round: 1 }}px);
+    --subtitle-font-weight: {{ section.settings.subtitle_font_weight | default: '600' }};
+    --subtitle-line-height: {{ section.settings.subtitle_line_height | default: 150 }}%;
+    --subtitle-color: {{ section.settings.subtitle_color }};
+    --mobile-subtitle-font-size: {{ section.settings.mobile_subtitle_font_size }}px;
+    --mobile-subtitle-font-weight: {{ section.settings.mobile_subtitle_font_weight | default: '600' }};
+    --mobile-subtitle-line-height: {{ section.settings.mobile_subtitle_line_height | default: 150 }}%;
+    --mobile-subtitle-color: {{ section.settings.mobile_subtitle_color }};
+    
+    /* Price Font Family */
+    {% if section.settings.price_font_family == 'apercu-pro' %}
+      --price-font-family: 'Apercu Pro', -apple-system, sans-serif;
+    {% elsif section.settings.price_font_family == 'bricolage-grotesque' %}
+      --price-font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+    {% else %}
+      --price-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endif %}
+    {% if section.settings.mobile_price_font_family == 'apercu-pro' %}
+      --mobile-price-font-family: 'Apercu Pro', -apple-system, sans-serif;
+    {% elsif section.settings.mobile_price_font_family == 'bricolage-grotesque' %}
+      --mobile-price-font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+    {% else %}
+      --mobile-price-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endif %}
+    
+    {%- assign _pfs = section.settings.price_font_size -%}
+    --price-font-size: clamp({{ _pfs }}px, {{ _pfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _pfs | times: 1.35 | round: 1 }}px);
+    --price-color: {{ section.settings.price_color }};
+    --mobile-price-font-size: {{ section.settings.mobile_price_font_size }}px;
+    --mobile-price-color: {{ section.settings.mobile_price_color }};
+    {%- assign _cpfs = section.settings.compare_price_font_size -%}
+    --compare-price-font-size: clamp({{ _cpfs }}px, {{ _cpfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cpfs | times: 1.35 | round: 1 }}px);
+    --compare-price-color: {{ section.settings.compare_price_color }};
+    {%- assign _curpfs = section.settings.current_price_font_size -%}
+    --current-price-font-size: clamp({{ _curpfs }}px, {{ _curpfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _curpfs | times: 1.35 | round: 1 }}px);
+    --current-price-color: {{ section.settings.current_price_color }};
+
+    /* â”€â”€ SLIDER BUTTON â”€â”€ */
+    --button-bg-color: {{ section.settings.button_bg_color }};
+    --button-text-color: {{ section.settings.button_text_color }};
+    --button-hover-bg-color: {{ section.settings.button_hover_bg_color | default: 'transparent' }};
+    --button-hover-text-color: {{ section.settings.button_hover_text_color | default: section.settings.button_bg_color }};
+    {%- assign _btnr = section.settings.button_radius -%}
+    --button-radius: clamp({{ _btnr }}px, {{ _btnr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _btnr | times: 1.35 | round: 1 }}px);
+    {% if section.settings.button_font_family == 'apercu-pro' %}
+      --button-font-family: 'Apercu Pro', -apple-system, sans-serif;
+    {% elsif section.settings.button_font_family == 'bricolage-grotesque' %}
+      --button-font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+    {% else %}
+      --button-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endif %}
+    {%- assign _bfs = section.settings.button_font_size | default: 14 -%}
+    --button-font-size: clamp({{ _bfs }}px, {{ _bfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bfs | times: 1.35 | round: 1 }}px);
+    --button-font-weight: {{ section.settings.button_font_weight | default: '600' }};
+
+    /* â”€â”€ GRID BUTTON â”€â”€ */
+    --grid-button-bg-color: {{ section.settings.grid_button_bg_color | default: '#ffffff' }};
+    --grid-button-text-color: {{ section.settings.grid_button_text_color | default: '#000000' }};
+    --grid-button-hover-bg-color: {{ section.settings.grid_button_hover_bg_color | default: 'transparent' }};
+    --grid-button-hover-text-color: {{ section.settings.grid_button_hover_text_color | default: '#ffffff' }};
+    {%- assign _gbtnr = section.settings.grid_button_radius | default: 25 -%}
+    --grid-button-radius: clamp({{ _gbtnr }}px, {{ _gbtnr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _gbtnr | times: 1.35 | round: 1 }}px);
+    {% if section.settings.grid_button_font_family == 'apercu-pro' %}
+      --grid-button-font-family: 'Apercu Pro', -apple-system, sans-serif;
+    {% elsif section.settings.grid_button_font_family == 'bricolage-grotesque' %}
+      --grid-button-font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+    {% else %}
+      --grid-button-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endif %}
+    {%- assign _gbfs = section.settings.grid_button_font_size | default: 14 -%}
+    --grid-button-font-size: clamp({{ _gbfs }}px, {{ _gbfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _gbfs | times: 1.35 | round: 1 }}px);
+    --grid-button-font-weight: {{ section.settings.grid_button_font_weight | default: '600' }};
+
+    {%- assign _sw = section.settings.section_width -%}
+    --section-width: clamp({{ _sw }}px, {{ _sw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _sw | times: 1.35 | round: 1 }}px);
+    
+    /* NEW: Mobile overlay spacing controls */
+    --mobile-overlay-bottom-padding-top: {{ section.settings.mobile_overlay_bottom_padding_top }}px;
+    --mobile-overlay-bottom-padding-right: {{ section.settings.mobile_overlay_bottom_padding_right }}px;
+    --mobile-overlay-bottom-padding-bottom: {{ section.settings.mobile_overlay_bottom_padding_bottom }}px;
+    --mobile-overlay-bottom-padding-left: {{ section.settings.mobile_overlay_bottom_padding_left }}px;
+    --mobile-overlay-bottom-margin-top: {{ section.settings.mobile_overlay_bottom_margin_top }}px;
+    --mobile-overlay-bottom-margin-bottom: {{ section.settings.mobile_overlay_bottom_margin_bottom }}px;
+    --mobile-overlay-bottom-margin-left: {{ section.settings.mobile_overlay_bottom_margin_left }}px;
+    --mobile-overlay-bottom-margin-right: {{ section.settings.mobile_overlay_bottom_margin_right }}px;
+    
+    /* Progress bar thickness controls */
+    {%- assign _pbh = section.settings.progress_bar_height | default: 6 -%}
+    --progress-bar-height: {{ _pbh }}px;
+  }
+
+  .slider-container {
+    max-width: var(--section-width);
+    margin: 0 auto;
+  }
+
+  .section-heading {
+    text-align: center;
+    margin-bottom: clamp(40px, 2.7778vw, 54px);
+    font-size: clamp(32px, 2.2222vw, 43.2px);
+    font-weight: 600;
+  }
+
+  .product-slider-wrapper {
+    position: relative;
+    max-width: calc((var(--card-width) * var(--cards-per-view-desktop)) + (var(--card-gap) * (var(--cards-per-view-desktop) - 1)) + 40px);
+    margin: 0 auto;
+  }
+
+  /* SLIDER MODE */
+  .product-slider {
+    display: flex;
+    gap: var(--card-gap);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-left: var(--edge-padding-left);
+    padding-right: var(--edge-padding-right);
+    padding-bottom: 20px;
+  }
+
+  /* GRID MODE */
+  .product-slider.grid-mode {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-cards-per-row-desktop), 1fr);
+    grid-auto-rows: minmax(var(--card-height), auto);
+    gap: var(--grid-gap-desktop);
+    overflow-x: visible;
+    overflow-y: visible;
+    padding-bottom: 0;
+  }
+
+  .product-slider::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product-card {
+    flex: 0 0 var(--card-width);
+    width: var(--card-width);
+    height: var(--card-height);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+
+  /* Grid mode card sizing */
+  .product-slider.grid-mode .product-card {
+    flex: unset;
+    width: 100%;
+    height: 100%;
+  }
+
+  .product-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .product-image-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: var(--card-bg-color);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+  }
+
+  .product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.35s ease;
+  }
+
+  .secondary-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+  }
+
+  @media (min-width: 768px) {
+    .product-card.hovered .secondary-image { opacity: 1; }
+    .product-card.hovered .primary-image { opacity: 0; }
+  }
+
+  @media (max-width: 767px) {
+    .product-card.active .secondary-image { opacity: 1; }
+    .product-card.active .primary-image { opacity: 0; }
+  }
+
+  .card-overlay-top {
+    position: absolute;
+    top: clamp(20px, 1.3889vw, 27px);
+    left: clamp(20px, 1.3889vw, 27px);
+    z-index: 2;
+  }
+
+  .category-title {
+    font-family: var(--category-font-family);
+    font-size: var(--category-font-size);
+    font-weight: var(--category-font-weight);
+    color: var(--category-color);
+    margin: 0;
+    padding: clamp(8px, 0.5556vw, 10.8px) clamp(16px, 1.1111vw, 21.6px);
+    background-color: rgba(255, 255, 255, var(--category-bg-opacity));
+    border-radius: clamp(4px, 0.2778vw, 5.4px);
+    backdrop-filter: blur(10px);
+  }
+
+  .category-overlay-enabled .category-title {
+    background-color: transparent;
+    backdrop-filter: none;
+    padding: 4px 8px;
+  }
+
+  .card-overlay-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    {%- assign _cipt = section.settings.card_inner_padding_top | default: 24 -%}
+    {%- assign _cipr = section.settings.card_inner_padding_right | default: 24 -%}
+    {%- assign _cipb = section.settings.card_inner_padding_bottom | default: 24 -%}
+    {%- assign _cipl = section.settings.card_inner_padding_left | default: 24 -%}
+    padding: clamp({{ _cipt }}px, {{ _cipt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cipt | times: 1.35 | round: 1 }}px) clamp({{ _cipr }}px, {{ _cipr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cipr | times: 1.35 | round: 1 }}px) clamp({{ _cipb }}px, {{ _cipb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cipb | times: 1.35 | round: 1 }}px) clamp({{ _cipl }}px, {{ _cipl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cipl | times: 1.35 | round: 1 }}px);
+    {% if section.settings.enable_gradient %}
+      background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+    {% else %}
+      background: transparent;
+    {% endif %}
+    z-index: 2;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+  }
+
+  @media (min-width: 768px) {
+    .product-card.hovered .card-overlay-bottom { opacity: 0; }
+  }
+
+  @media (max-width: 767px) {
+    .product-card.active .card-overlay-bottom { opacity: 0; }
+  }
+
+  .product-info-left {
+    flex: 1;
+  }
+
+  .product-title {
+    font-family: var(--title-font-family);
+    font-size: var(--title-font-size);
+    font-weight: var(--title-font-weight);
+    color: var(--title-color);
+    margin: 0 0 4px 0;
+    line-height: 1.2;
+  }
+
+  .product-subtitle {
+    font-family: var(--subtitle-font-family);
+    font-size: var(--subtitle-font-size);
+    font-weight: var(--subtitle-font-weight);
+    line-height: var(--subtitle-line-height);
+    color: var(--subtitle-color);
+    margin: 0;
+  }
+
+  .product-price-right {
+    font-family: var(--price-font-family);
+    font-size: var(--price-font-size);
+    font-weight: 600;
+    color: var(--price-color);
+    white-space: nowrap;
+    margin-left: clamp(16px, 1.1111vw, 21.6px);
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 0.5556vw, 10.8px);
+  }
+
+  .price-compare {
+    text-decoration: line-through;
+    opacity: 0.7;
+    font-size: var(--compare-price-font-size);
+    color: var(--compare-price-color);
+  }
+
+  .price-current {
+    font-weight: 700;
+    font-size: var(--current-price-font-size);
+    color: var(--current-price-color);
+  }
+
+  .price-sale {
+    color: #ff4444;
+  }
+
+  .shop-now-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding: clamp(24px, 1.6667vw, 32.4px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 3;
+  }
+
+  /* â”€â”€ SLIDER MODE BUTTON â”€â”€ */
+  .product-slider:not(.grid-mode) .buy-now-btn {
+    font-family: var(--button-font-family);
+    font-size: var(--button-font-size);
+    font-weight: var(--button-font-weight);
+    padding: clamp(14px, 0.9722vw, 18.9px) clamp(24px, 1.6667vw, 32.4px);
+    background-color: var(--button-bg-color);
+    color: var(--button-text-color);
+    border: 2px solid var(--button-bg-color);
+    border-radius: var(--button-radius);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: clamp(1px, 0.0694vw, 1.35px);
+    {% if section.settings.button_width_style == 'full' %}
+      width: 100%;
+    {% elsif section.settings.button_width_style == 'custom' %}
+      width: {{ section.settings.button_custom_width }}%;
+    {% else %}
+      width: auto;
+    {% endif %}
+  }
+
+  .product-slider:not(.grid-mode) .buy-now-btn:hover {
+    background-color: var(--button-hover-bg-color);
+    color: var(--button-hover-text-color);
+    border-color: var(--button-bg-color);
+  }
+
+  /* â”€â”€ GRID MODE BUTTON â”€â”€ */
+  .product-slider.grid-mode .buy-now-btn {
+    font-family: var(--grid-button-font-family);
+    font-size: var(--grid-button-font-size);
+    font-weight: var(--grid-button-font-weight);
+    padding: clamp(14px, 0.9722vw, 18.9px) clamp(24px, 1.6667vw, 32.4px);
+    background-color: var(--grid-button-bg-color);
+    color: var(--grid-button-text-color);
+    border: 2px solid var(--grid-button-bg-color);
+    border-radius: var(--grid-button-radius);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: clamp(1px, 0.0694vw, 1.35px);
+    {% if section.settings.grid_button_width_style == 'full' %}
+      width: 100%;
+    {% elsif section.settings.grid_button_width_style == 'custom' %}
+      width: {{ section.settings.grid_button_custom_width }}%;
+    {% else %}
+      width: auto;
+    {% endif %}
+  }
+
+  .product-slider.grid-mode .buy-now-btn:hover {
+    background-color: var(--grid-button-hover-bg-color);
+    color: var(--grid-button-hover-text-color);
+    border-color: var(--grid-button-bg-color);
+  }
+
+  @media (min-width: 768px) {
+    .product-card.hovered .shop-now-overlay { opacity: 1; }
+  }
+
+  @media (max-width: 767px) {
+    .product-card.active .shop-now-overlay { opacity: 1; }
+  }
+
+  /* ====================================================================
+     SCROLL ARROW (circular, overlaid on slider) - FIXED Z-INDEX
+     ==================================================================== */
+  .slider-scroll-arrow {
+    position: absolute;
+    {%- assign _aor = section.settings.arrow_offset_right | default: 24 -%}
+    right: clamp({{ _aor }}px, {{ _aor | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _aor | times: 1.35 | round: 1 }}px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    {%- assign _as = section.settings.arrow_size | default: 44 -%}
+    width: clamp({{ _as }}px, {{ _as | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _as | times: 1.35 | round: 1 }}px);
+    height: clamp({{ _as }}px, {{ _as | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _as | times: 1.35 | round: 1 }}px);
+    border-radius: 50%;
+    border: {{ section.settings.arrow_border_width | default: 1.5 }}px solid {{ section.settings.arrow_border_color | default: '#810050' }};
+    background: {{ section.settings.arrow_bg_color | default: 'transparent' }};
+    color: {{ section.settings.arrow_icon_color | default: '#810050' }};
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .slider-scroll-arrow svg {
+    width: 50%;
+    height: 50%;
+    stroke: currentColor;
+    transition: transform 0.3s ease;
+  }
+
+  .slider-scroll-arrow.flipped svg {
+    transform: rotate(180deg);
+  }
+
+  .slider-scroll-arrow:hover {
+    background: {{ section.settings.arrow_icon_color | default: '#810050' }};
+    color: #ffffff;
+  }
+
+  @media (min-width: 768px) {
+    .slider-scroll-arrow {
+      display: {% if section.settings.show_arrow_desktop %}flex{% else %}none{% endif %};
+      top: {{ section.settings.desktop_arrow_offset_top | default: 50 }}%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .slider-scroll-arrow {
+      right: {{ section.settings.mobile_arrow_offset_right | default: 16 }}px;
+      top: {{ section.settings.mobile_arrow_offset_top | default: 50 }}%;
+    }
+  }
+
+  /* ====================================================================
+     PROGRESS BAR
+     ==================================================================== */
+  
+  .progress-tracker-wrapper {
+    {%- assign _ptmt = section.settings.progress_tracker_margin_top | default: 32 -%}
+    margin-top: clamp({{ _ptmt }}px, {{ _ptmt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ptmt | times: 1.35 | round: 1 }}px);
+    width: {{ section.settings.progress_tracker_width | default: 100 }}%;
+    margin-left: auto;
+    margin-right: auto;
+    padding: clamp(10px, 0.6944vw, 13.5px) 0;
+    min-height: 26px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: var(--progress-bar-height);
+    background-color: {{ section.settings.progress_bar_bg | default: '#e0e0e0' }};
+    border-radius: calc(var(--progress-bar-height) / 2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0%;
+    background-color: {{ section.settings.progress_bar_color | default: '#000000' }};
+    border-radius: calc(var(--progress-bar-height) / 2);
+    transition: width 0.2s ease-out;
+  }
+
+  /* ====================================================================
+     LARGE SCREEN SCALING (1441px+)
+     ==================================================================== */
+  @media (min-width: 1441px) {
+    .slider-container {
+      max-width: 100%;
+    }
+
+    .product-slider-wrapper {
+      max-width: 100%;
+    }
+
+    .product-slider:not(.grid-mode) .product-card {
+      flex: 0 0 calc((100vw - var(--edge-padding-left) - var(--edge-padding-right) - (var(--card-gap) * (var(--cards-per-view-desktop) - 1))) / var(--cards-per-view-desktop));
+      width: calc((100vw - var(--edge-padding-left) - var(--edge-padding-right) - (var(--card-gap) * (var(--cards-per-view-desktop) - 1))) / var(--cards-per-view-desktop));
+      height: auto;
+      aspect-ratio: var(--card-width) / var(--card-height);
+    }
+
+    .product-slider.grid-mode .product-card {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  /* ====================================================================
+     TABLET / iPAD RESPONSIVENESS (768px â€“ 1024px)
+     ==================================================================== */
+  @media screen and (min-width: 768px) and (max-width: 1024px) {
+    .product-card-slider-section {
+      {%- assign _spt = section.settings.section_padding_top -%}
+      {%- assign _spr = section.settings.section_padding_right -%}
+      {%- assign _spb = section.settings.section_padding_bottom -%}
+      {%- assign _spl = section.settings.section_padding_left -%}
+      padding-top: clamp({{ _spt | times: 0.75 | round: 1 }}px, {{ _spt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spt }}px);
+      padding-right: clamp({{ _spr | times: 0.75 | round: 1 }}px, {{ _spr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spr }}px);
+      padding-bottom: clamp({{ _spb | times: 0.75 | round: 1 }}px, {{ _spb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spb }}px);
+      padding-left: clamp({{ _spl | times: 0.75 | round: 1 }}px, {{ _spl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spl }}px);
+    }
+
+    .slider-container {
+      max-width: 100%;
+    }
+
+    .product-slider-wrapper {
+      max-width: 100%;
+    }
+
+    .product-slider.grid-mode {
+      grid-template-columns: repeat(var(--grid-cards-per-row-tablet), 1fr);
+      gap: var(--grid-gap-tablet);
+      padding-left: var(--edge-padding-left);
+      padding-right: var(--edge-padding-right);
+      grid-auto-rows: auto;
+    }
+
+    .product-slider.grid-mode .product-card {
+      width: 100%;
+      height: auto;
+      aspect-ratio: var(--tablet-card-width) / var(--tablet-card-height);
+      min-height: 420px;
+    }
+
+    .product-slider:not(.grid-mode) .product-card {
+      flex: 0 0 calc((100vw - var(--edge-padding-left) - var(--edge-padding-right) - (var(--card-gap) * (var(--cards-per-view-desktop) - 1))) / var(--cards-per-view-desktop));
+      width: calc((100vw - var(--edge-padding-left) - var(--edge-padding-right) - (var(--card-gap) * (var(--cards-per-view-desktop) - 1))) / var(--cards-per-view-desktop));
+      height: auto;
+      aspect-ratio: var(--tablet-card-width) / var(--tablet-card-height);
+      min-height: 420px;
+    }
+
+    .product-title {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .product-subtitle {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .product-price-right {
+      font-size: 17px;
+    }
+
+    .category-title {
+      font-size: 14px !important;
+      padding: 10px 18px !important;
+      font-weight: 600;
+    }
+
+    .card-overlay-top {
+      top: 18px;
+      left: 18px;
+    }
+
+    .card-overlay-bottom {
+      padding: 20px;
+    }
+
+    .buy-now-btn {
+      font-size: 15px;
+      padding: 14px 26px;
+    }
+  }
+
+  /* ====================================================================
+     MOBILE RESPONSIVENESS (max 767px)
+     ==================================================================== */
+  @media (max-width: 767px) {
+    .product-card-slider-section {
+      padding-top: {{ section.settings.mobile_section_padding_top }}px;
+      padding-right: {{ section.settings.mobile_section_padding_right }}px;
+      padding-bottom: {{ section.settings.mobile_section_padding_bottom }}px;
+      padding-left: {{ section.settings.mobile_section_padding_left }}px;
+      --card-gap: {{ section.settings.card_gap_mobile | default: 16 }}px;
+    }
+
+    .product-image-container {
+      border-radius: var(--mobile-card-radius);
+    }
+    
+    .product-slider-wrapper {
+      max-width: 100%;
+      overflow: hidden;
+    }
+    
+    .product-slider {
+      padding-left: var(--mobile-edge-padding-left);
+      padding-right: var(--mobile-edge-padding-right);
+      box-sizing: border-box;
+    }
+
+    .product-slider.grid-mode {
+      display: grid;
+      grid-template-columns: repeat(var(--grid-cards-per-row-mobile), 1fr);
+      grid-auto-rows: auto;
+      gap: var(--grid-gap-mobile);
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .product-slider.grid-mode .product-card {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      {% if section.settings.mobile_card_height_override > 0 %}
+        min-height: {{ section.settings.mobile_card_height_override }}px;
+        aspect-ratio: auto;
+      {% else %}
+        aspect-ratio: var(--mobile-card-width) / var(--mobile-card-height);
+      {% endif %}
+      box-sizing: border-box;
+    }
+    
+    .card-overlay-bottom {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 8px;
+      align-items: baseline;
+      padding: {{ section.settings.mobile_card_inner_padding_top | default: 16 }}px {{ section.settings.mobile_card_inner_padding_right | default: 16 }}px {{ section.settings.mobile_card_inner_padding_bottom | default: 16 }}px {{ section.settings.mobile_card_inner_padding_left | default: 16 }}px;
+      margin-top: var(--mobile-overlay-bottom-margin-top);
+      margin-bottom: var(--mobile-overlay-bottom-margin-bottom);
+      margin-left: var(--mobile-overlay-bottom-margin-left);
+      margin-right: var(--mobile-overlay-bottom-margin-right);
+    }
+
+    .product-info-left {
+      display: contents;
+    }
+
+    .product-title {
+      grid-column: 1;
+      grid-row: 1;
+      font-family: var(--mobile-title-font-family);
+      font-size: var(--mobile-title-font-size);
+      color: var(--mobile-title-color);
+    }
+
+    .product-price-right {
+      grid-column: 2;
+      grid-row: 1;
+      font-family: var(--mobile-price-font-family);
+      font-size: var(--mobile-price-font-size);
+      color: var(--mobile-price-color);
+      margin-left: 0;
+      align-self: baseline;
+      justify-self: {{ section.settings.mobile_price_alignment | default: 'end' }};
+    }
+
+    .product-subtitle {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      font-family: var(--mobile-subtitle-font-family);
+      font-size: var(--mobile-subtitle-font-size);
+      font-weight: var(--mobile-subtitle-font-weight);
+      line-height: var(--mobile-subtitle-line-height);
+      color: var(--mobile-subtitle-color);
+    }
+    
+    .category-title {
+      font-size: var(--mobile-category-font-size);
+    }
+    
+    .progress-tracker-wrapper {
+      margin-top: {{ section.settings.mobile_progress_tracker_margin_top | default: 24 }}px;
+      width: {{ section.settings.mobile_progress_tracker_width | default: 90 }}%;
+    }
+    
+    .progress-bar {
+      height: {{ section.settings.mobile_progress_bar_height | default: 3 }}px;
+      border-radius: calc({{ section.settings.mobile_progress_bar_height | default: 3 }}px / 2);
+    }
+    
+    .progress-bar-fill {
+      border-radius: calc({{ section.settings.mobile_progress_bar_height | default: 3 }}px / 2);
+    }
+
+    .product-slider:not(.grid-mode) .product-card {
+      flex: 0 0 calc((100vw - var(--mobile-edge-padding-left) - var(--mobile-edge-padding-right) - (var(--card-gap) * (var(--cards-per-view-mobile) - 1))) / var(--cards-per-view-mobile));
+      width: calc((100vw - var(--mobile-edge-padding-left) - var(--mobile-edge-padding-right) - (var(--card-gap) * (var(--cards-per-view-mobile) - 1))) / var(--cards-per-view-mobile));
+      {% if section.settings.mobile_card_height_override > 0 %}
+        height: {{ section.settings.mobile_card_height_override }}px;
+        aspect-ratio: auto;
+      {% else %}
+        height: auto;
+        aspect-ratio: var(--mobile-card-width) / var(--mobile-card-height);
+      {% endif %}
+      min-width: 280px;
+      box-sizing: border-box;
+    }
+
+    .section-heading {
+      font-size: 24px;
+    }
+  }
+
+  .product-card-placeholder .product-image-container {
+    background-color: #f5f5f5;
+  }
+
+  .placeholder-svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0.3;
+  }
+</style>
+
+<script>
+(function() {
+  var sectionId = '{{ section.id }}';
+  var slider = document.getElementById('slider-' + sectionId);
+  var progressBar = document.getElementById('progress-' + sectionId);
+  var displayMode = slider ? slider.getAttribute('data-display-mode') : 'slider';
+  var gridEnableHoverSwap = {{ section.settings.grid_enable_hover_swap | default: false }};
+  
+  console.log('Display mode:', displayMode);
+  console.log('Slider element:', slider);
+  console.log('Progress bar element:', progressBar);
+  
+  // Skip slider functionality in grid mode
+  if (displayMode === 'grid') {
+    console.log('Grid mode active - skipping slider functionality');
+    
+    var cards = slider.querySelectorAll('.product-card');
+    cards.forEach(function(card) {
+      var btn = card.querySelector('.buy-now-btn');
+      var url = btn ? btn.getAttribute('data-product-url') : null;
+
+      // Grid mode hover swap â€“ only if enabled in settings
+      if (gridEnableHoverSwap) {
+        card.addEventListener('mouseenter', function() { card.classList.add('hovered'); });
+        card.addEventListener('mouseleave', function() { card.classList.remove('hovered'); });
+      }
+
+      if (btn && url) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          window.location.href = url;
+        });
+      }
+    });
+    
+    return; // Exit early for grid mode
+  }
+  
+  if (!slider || !progressBar) {
+    console.error('Slider or progress bar not found!');
+    return;
+  }
+
+  var cards = slider.querySelectorAll('.product-card');
+  var isMobile = window.matchMedia('(max-width: 767px)').matches;
+
+  console.log('Total cards found:', cards.length);
+
+  // Card interactions
+  cards.forEach(function(card) {
+    var btn = card.querySelector('.buy-now-btn');
+    var url = btn ? btn.getAttribute('data-product-url') : null;
+
+    if (isMobile) {
+      card.addEventListener('click', function(e) {
+        if (!card.classList.contains('active') && !e.target.closest('.buy-now-btn')) {
+          cards.forEach(function(c) { c.classList.remove('active'); });
+          card.classList.add('active');
+        }
+      });
+    } else {
+      card.addEventListener('mouseenter', function() { card.classList.add('hovered'); });
+      card.addEventListener('mouseleave', function() { card.classList.remove('hovered'); });
+    }
+
+    if (btn && url) {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        window.location.href = url;
+      });
+    }
+  });
+
+  // Desktop drag
+  if (!isMobile) {
+    var isDown = false;
+    var startX, scrollLeft;
+
+    slider.addEventListener('mousedown', function(e) {
+      if (e.target.closest('.buy-now-btn')) return;
+      isDown = true;
+      startX = e.pageX - slider.offsetLeft;
+      scrollLeft = slider.scrollLeft;
+    });
+
+    slider.addEventListener('mouseleave', function() {
+      isDown = false;
+    });
+
+    slider.addEventListener('mouseup', function() {
+      isDown = false;
+    });
+
+    slider.addEventListener('mousemove', function(e) {
+      if (!isDown) return;
+      e.preventDefault();
+      var x = e.pageX - slider.offsetLeft;
+      var walk = (x - startX) * 2;
+      slider.scrollLeft = scrollLeft - walk;
+    });
+  }
+
+  // Scroll arrow with direction flip
+  var scrollArrow = document.getElementById('scroll-arrow-' + sectionId);
+  if (scrollArrow) {
+    var arrowDirection = 1;
+
+    function getScrollStep() {
+      var firstCard = slider.querySelector('.product-card');
+      return firstCard ? firstCard.offsetWidth + parseInt(getComputedStyle(slider).gap || '20', 10) : slider.clientWidth * 0.7;
+    }
+
+    function updateArrowDirection() {
+      var maxScroll = slider.scrollWidth - slider.clientWidth;
+      if (maxScroll <= 0) return;
+
+      if (arrowDirection === 1 && slider.scrollLeft >= maxScroll - 2) {
+        arrowDirection = -1;
+        scrollArrow.classList.add('flipped');
+      } else if (arrowDirection === -1 && slider.scrollLeft <= 2) {
+        arrowDirection = 1;
+        scrollArrow.classList.remove('flipped');
+      }
+    }
+
+    scrollArrow.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var step = getScrollStep();
+      slider.scrollBy({ left: step * arrowDirection, behavior: 'smooth' });
+    });
+
+    slider.addEventListener('scroll', function() {
+      requestAnimationFrame(updateArrowDirection);
+    }, { passive: true });
+  }
+
+  // CARD-BASED PROGRESS BAR
+  function updateProgress() {
+    console.log('=== UPDATE PROGRESS CALLED ===');
+    
+    var totalCards = cards.length;
+    console.log('Total cards:', totalCards);
+    
+    if (totalCards === 0) {
+      progressBar.style.width = '100%';
+      return;
+    }
+    
+    var scrollLeft = slider.scrollLeft;
+    var scrollWidth = slider.scrollWidth;
+    var clientWidth = slider.clientWidth;
+    var maxScroll = scrollWidth - clientWidth;
+    
+    if (maxScroll <= 0) {
+      progressBar.style.width = '100%';
+      return;
+    }
+    
+    var visibleCards = 0;
+    var firstVisibleIndex = -1;
+    
+    cards.forEach(function(card, index) {
+      var cardLeft = card.offsetLeft;
+      var cardRight = cardLeft + card.offsetWidth;
+      var sliderLeft = slider.scrollLeft;
+      var sliderRight = sliderLeft + slider.clientWidth;
+      var isVisible = (cardRight > sliderLeft && cardLeft < sliderRight);
+
+      if (isVisible) {
+        visibleCards++;
+        if (firstVisibleIndex === -1) {
+          firstVisibleIndex = index;
+        }
+      }
+    });
+    
+    var cardsPassed = firstVisibleIndex >= 0 ? firstVisibleIndex : 0;
+    var scrollRatio = maxScroll > 0 ? (scrollLeft / maxScroll) : 0;
+    
+    if (scrollLeft === 0 && visibleCards < totalCards) {
+      var progressPercent = (visibleCards / totalCards) * 100;
+    } else {
+      var baseProgress = (visibleCards / totalCards) * 100;
+      var additionalProgress = (cardsPassed / totalCards) * 100 * scrollRatio;
+      var progressPercent = baseProgress + additionalProgress;
+      
+      if (scrollLeft >= maxScroll - 1) {
+        progressPercent = 100;
+      }
+      
+      progressPercent = Math.min(100, Math.max(baseProgress, progressPercent));
+    }
+    
+    progressBar.style.width = progressPercent + '%';
+    progressBar.style.backgroundColor = '{{ section.settings.progress_bar_color | default: "#000000" }}';
+    progressBar.style.display = 'block';
+    progressBar.style.opacity = '1';
+  }
+  
+  slider.addEventListener('scroll', function() {
+    updateProgress();
+  });
+  
+  window.addEventListener('resize', function() {
+    updateProgress();
+  });
+  
+  updateProgress();
+  
+  var images = slider.querySelectorAll('img');
+  var loadedCount = 0;
+  
+  images.forEach(function(img) {
+    function onLoad() {
+      loadedCount++;
+      if (loadedCount === images.length) {
+        updateProgress();
+      }
+    }
+    
+    if (img.complete) {
+      onLoad();
+    } else {
+      img.addEventListener('load', onLoad);
+      img.addEventListener('error', onLoad);
+    }
+  });
+  
+  setTimeout(function() { updateProgress(); }, 100);
+  setTimeout(function() { updateProgress(); }, 500);
+  setTimeout(function() { updateProgress(); }, 1000);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Product Card Slider",
+  "class": "custom-product-card-slider",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Display Mode"
+    },
+    {
+      "type": "select",
+      "id": "display_mode",
+      "label": "Display Mode",
+      "options": [
+        { "value": "slider", "label": "Slider (Horizontal Scroll)" },
+        { "value": "grid", "label": "Grid (Show All Products)" }
+      ],
+      "default": "slider",
+      "info": "Choose between scrollable slider or static grid layout"
+    },
+    {
+      "type": "header",
+      "content": "Grid Settings (Grid Mode Only)"
+    },
+    {
+      "type": "paragraph",
+      "content": "These settings only apply when Display Mode is set to Grid"
+    },
+    {
+      "type": "checkbox",
+      "id": "grid_enable_hover_swap",
+      "label": "Enable Image Swap on Hover (Grid)",
+      "default": true,
+      "info": "When enabled, hovering a card in grid mode will reveal the second product image"
+    },
+    {
+      "type": "range",
+      "id": "grid_cards_per_row_desktop",
+      "label": "Cards Per Row (Desktop)",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "info": "Number of product cards to show per row on desktop"
+    },
+    {
+      "type": "range",
+      "id": "grid_rows_desktop",
+      "label": "Number of Rows (Desktop)",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 2,
+      "info": "Maximum number of rows to display on desktop"
+    },
+    {
+      "type": "range",
+      "id": "grid_cards_per_row_tablet",
+      "label": "Cards Per Row (Tablet/iPad)",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "info": "Number of product cards per row on tablets (768px-1024px)"
+    },
+    {
+      "type": "range",
+      "id": "grid_rows_tablet",
+      "label": "Number of Rows (Tablet/iPad)",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 2,
+      "info": "Maximum number of rows on tablets"
+    },
+    {
+      "type": "range",
+      "id": "grid_cards_per_row_mobile",
+      "label": "Cards Per Row (Mobile)",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2,
+      "info": "Number of product cards to show per row on mobile"
+    },
+    {
+      "type": "range",
+      "id": "grid_rows_mobile",
+      "label": "Number of Rows (Mobile)",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 3,
+      "info": "Maximum number of rows to display on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Grid Spacing (Grid Mode Only)"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_desktop",
+      "label": "Gap Between Cards (Desktop)",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 20,
+      "unit": "px",
+      "info": "Space between grid cards on desktop"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_tablet",
+      "label": "Gap Between Cards (Tablet/iPad)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 16,
+      "unit": "px",
+      "info": "Space between grid cards on tablets"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_mobile",
+      "label": "Gap Between Cards (Mobile)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 12,
+      "unit": "px",
+      "info": "Space between grid cards on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Grid Button"
+    },
+    {
+      "type": "paragraph",
+      "content": "These settings control the Shop Now button in Grid mode"
+    },
+    {
+      "type": "select",
+      "id": "grid_button_width_style",
+      "label": "Button Width",
+      "options": [
+        { "value": "full", "label": "Full Width" },
+        { "value": "custom", "label": "Custom Width" },
+        { "value": "auto", "label": "Auto Width" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "range",
+      "id": "grid_button_custom_width",
+      "label": "Custom Width %",
+      "min": 30,
+      "max": 100,
+      "step": 5,
+      "default": 80
+    },
+    {
+      "type": "color",
+      "id": "grid_button_bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "grid_button_text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "grid_button_hover_bg_color",
+      "label": "Hover Background Color",
+      "default": "#000000",
+      "info": "Background color when cursor hovers the button"
+    },
+    {
+      "type": "color",
+      "id": "grid_button_hover_text_color",
+      "label": "Hover Text Color",
+      "default": "#ffffff",
+      "info": "Text color when cursor hovers the button"
+    },
+    {
+      "type": "range",
+      "id": "grid_button_radius",
+      "label": "Border Radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "grid_button_font_family",
+      "label": "Font Family",
+      "options": [
+        { "value": "apercu-pro", "label": "Apercu Pro" },
+        { "value": "bricolage-grotesque", "label": "Bricolage Grotesque" },
+        { "value": "system-default", "label": "System Default" }
+      ],
+      "default": "system-default"
+    },
+    {
+      "type": "range",
+      "id": "grid_button_font_size",
+      "label": "Font Size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "grid_button_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" },
+        { "value": "800", "label": "Extra Bold (800)" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Outer Padding (White)"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_left",
+      "label": "Left",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "section_padding_right",
+      "label": "Right",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Mobile Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_top",
+      "label": "Top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_right",
+      "label": "Right",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_bottom",
+      "label": "Bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_left",
+      "label": "Left",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Desktop Card Inner Padding"
+    },
+    {
+      "type": "range",
+      "id": "card_inner_padding_top",
+      "label": "Top",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_inner_padding_bottom",
+      "label": "Bottom",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_inner_padding_left",
+      "label": "Left",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_inner_padding_right",
+      "label": "Right",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Mobile Card Inner Padding"
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_inner_padding_top",
+      "label": "Top",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_inner_padding_bottom",
+      "label": "Bottom",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_inner_padding_left",
+      "label": "Left",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_inner_padding_right",
+      "label": "Right",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Edge Padding (Card Position)"
+    },
+    {
+      "type": "paragraph",
+      "content": "Control how far cards are from the edge. Set to 0 to remove white space on sides."
+    },
+    {
+      "type": "range",
+      "id": "edge_padding_left",
+      "label": "Desktop Left Edge",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 20,
+      "info": "Distance from left edge"
+    },
+    {
+      "type": "range",
+      "id": "edge_padding_right",
+      "label": "Desktop Right Edge",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 20,
+      "info": "Distance from right edge"
+    },
+    {
+      "type": "range",
+      "id": "mobile_edge_padding_left",
+      "label": "Mobile Left Edge",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 16,
+      "info": "Distance from left edge on mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_edge_padding_right",
+      "label": "Mobile Right Edge",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 16,
+      "info": "Distance from right edge on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Overlay Spacing"
+    },
+    {
+      "type": "paragraph",
+      "content": "Control the exact position of text overlay on mobile. Use padding to push content away from edges, use margin to move the entire overlay box."
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_bottom_padding_top",
+      "label": "Overlay Padding Top",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 24,
+      "info": "Space above title/price (pushes content down)"
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_bottom_padding_right",
+      "label": "Overlay Padding Right",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 24,
+      "info": "Space on right side (pushes content left)"
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_bottom_padding_bottom",
+      "label": "Overlay Padding Bottom",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 24,
+      "info": "Space below price (pushes content up)"
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_bottom_padding_left",
+      "label": "Overlay Padding Left",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 24,
+      "info": "Space on left side (pushes content right)"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Overlay Position (Margin)"
+    },
+    {
+      "type": "paragraph",
+      "content": "Use these to move the entire overlay box up/down or left/right."
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_bottom_margin_top",
+      "label": "Overlay Margin Top",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "info": "Push entire overlay down from top (increase to push down)"
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_bottom_margin_bottom",
+      "label": "Overlay Margin Bottom",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "info": "Move entire overlay up (increase value) or leave at bottom (0)"
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_bottom_margin_left",
+      "label": "Overlay Margin Left",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 0,
+      "info": "Push entire overlay from left edge"
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_bottom_margin_right",
+      "label": "Overlay Margin Right",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 0,
+      "info": "Push entire overlay from right edge"
+    },
+    {
+      "type": "text",
+      "id": "section_heading",
+      "label": "Section Heading",
+      "default": "Shop Our Collection"
+    },
+    {
+      "type": "header",
+      "content": "Card Display Settings (Slider Mode)"
+    },
+    {
+      "type": "range",
+      "id": "cards_per_view_desktop",
+      "label": "Cards Per View - Desktop",
+      "min": 1,
+      "max": 6,
+      "step": 0.5,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "cards_per_view_mobile",
+      "label": "Cards Per View - Mobile",
+      "min": 1,
+      "max": 3,
+      "step": 0.5,
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Desktop Card Size"
+    },
+    {
+      "type": "select",
+      "id": "card_size_preset",
+      "label": "Desktop Preset",
+      "options": [
+        { "value": "portrait", "label": "Portrait (400x500px)" },
+        { "value": "landscape", "label": "Landscape (500x400px)" },
+        { "value": "square", "label": "Square (450x450px)" },
+        { "value": "custom", "label": "Custom Size" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "Custom Width (px)",
+      "min": 280,
+      "max": 600,
+      "step": 4,
+      "default": 432
+    },
+    {
+      "type": "range",
+      "id": "card_height",
+      "label": "Custom Height (px)",
+      "min": 400,
+      "max": 700,
+      "step": 4,
+      "default": 524
+    },
+    {
+      "type": "header",
+      "content": "Mobile Card Size"
+    },
+    {
+      "type": "select",
+      "id": "mobile_card_size_preset",
+      "label": "Mobile Preset",
+      "options": [
+        { "value": "portrait", "label": "Portrait (320x400px)" },
+        { "value": "landscape", "label": "Landscape (400x320px)" },
+        { "value": "square", "label": "Square (360x360px)" },
+        { "value": "custom", "label": "Custom Size" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_width",
+      "label": "Custom Mobile Width (px)",
+      "min": 280,
+      "max": 500,
+      "step": 4,
+      "default": 320
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_height",
+      "label": "Custom Mobile Height (px)",
+      "min": 300,
+      "max": 600,
+      "step": 4,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_height_override",
+      "label": "Mobile Card Height (direct)",
+      "info": "Sets an exact pixel height on mobile, overriding presets. Set to 0 to use preset/aspect-ratio instead.",
+      "min": 0,
+      "max": 700,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Tablet/iPad Card Size"
+    },
+    {
+      "type": "select",
+      "id": "tablet_card_size_preset",
+      "label": "Tablet Preset",
+      "options": [
+        { "value": "use_desktop", "label": "Use Desktop Settings" },
+        { "value": "portrait", "label": "Portrait (300x380px)" },
+        { "value": "landscape", "label": "Landscape (380x300px)" },
+        { "value": "square", "label": "Square (340x340px)" },
+        { "value": "custom", "label": "Custom Size" }
+      ],
+      "default": "use_desktop",
+      "info": "Controls card proportions on iPad (768px-1024px)"
+    },
+    {
+      "type": "range",
+      "id": "tablet_card_width",
+      "label": "Custom Tablet Width (px)",
+      "min": 280,
+      "max": 500,
+      "step": 4,
+      "default": 340
+    },
+    {
+      "type": "range",
+      "id": "tablet_card_height",
+      "label": "Custom Tablet Height (px)",
+      "min": 300,
+      "max": 600,
+      "step": 4,
+      "default": 380
+    },
+    {
+      "type": "header",
+      "content": "Card Spacing"
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Desktop Card Spacing",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_gap_mobile",
+      "label": "Mobile Card Spacing",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "section_width",
+      "label": "Section Width",
+      "min": 1200,
+      "max": 1920,
+      "step": 8,
+      "default": 1360
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card Background",
+      "default": "#f5f0f0"
+    },
+    {
+      "type": "header",
+      "content": "Card Border Radius"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Desktop Card Radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 8,
+      "unit": "px",
+      "info": "Border radius for card corners on desktop"
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_radius",
+      "label": "Mobile Card Radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 8,
+      "unit": "px",
+      "info": "Border radius for card corners on mobile"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_gradient",
+      "label": "Enable Bottom Gradient",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Category Title"
+    },
+    {
+      "type": "select",
+      "id": "category_font_family",
+      "label": "Font Family",
+      "options": [
+        { "value": "apercu-pro", "label": "Apercu Pro" },
+        { "value": "bricolage-grotesque", "label": "Bricolage Grotesque" },
+        { "value": "system-default", "label": "System Default" }
+      ],
+      "default": "apercu-pro"
+    },
+    {
+      "type": "range",
+      "id": "category_font_size",
+      "label": "Font Size",
+      "min": 12,
+      "max": 100,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "category_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" },
+        { "value": "800", "label": "Extra Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "category_color",
+      "label": "Text Color",
+      "default": "#8B4789"
+    },
+    {
+      "type": "color",
+      "id": "category_bg_color",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "category_bg_opacity",
+      "label": "Background Opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 95,
+      "unit": "%"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Category Title"
+    },
+    {
+      "type": "range",
+      "id": "mobile_category_font_size",
+      "label": "Mobile Font Size",
+      "min": 12,
+      "max": 100,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Product Title Font (Desktop)"
+    },
+    {
+      "type": "select",
+      "id": "title_font_family",
+      "label": "Font Family",
+      "options": [
+        { "value": "apercu-pro", "label": "Apercu Pro" },
+        { "value": "bricolage-grotesque", "label": "Bricolage Grotesque" },
+        { "value": "system-default", "label": "System Default" }
+      ],
+      "default": "system-default"
+    },
+    {
+      "type": "range",
+      "id": "title_font_size",
+      "label": "Font Size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "title_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Product Title Font (Mobile)"
+    },
+    {
+      "type": "select",
+      "id": "mobile_title_font_family",
+      "label": "Mobile Font Family",
+      "options": [
+        { "value": "apercu-pro", "label": "Apercu Pro" },
+        { "value": "bricolage-grotesque", "label": "Bricolage Grotesque" },
+        { "value": "system-default", "label": "System Default" }
+      ],
+      "default": "system-default"
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_font_size",
+      "label": "Mobile Font Size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "mobile_title_color",
+      "label": "Mobile Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Product Subtitle Font (Desktop)"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font_family",
+      "label": "Font Family",
+      "options": [
+        { "value": "apercu-pro", "label": "Apercu Pro" },
+        { "value": "bricolage-grotesque", "label": "Bricolage Grotesque" },
+        { "value": "system-default", "label": "System Default" }
+      ],
+      "default": "system-default"
+    },
+    {
+      "type": "range",
+      "id": "subtitle_font_size",
+      "label": "Font Size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "subtitle_line_height",
+      "label": "Line Height",
+      "min": 100,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "default": 150
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Product Subtitle Font (Mobile)"
+    },
+    {
+      "type": "select",
+      "id": "mobile_subtitle_font_family",
+      "label": "Mobile Font Family",
+      "options": [
+        { "value": "apercu-pro", "label": "Apercu Pro" },
+        { "value": "bricolage-grotesque", "label": "Bricolage Grotesque" },
+        { "value": "system-default", "label": "System Default" }
+      ],
+      "default": "system-default"
+    },
+    {
+      "type": "range",
+      "id": "mobile_subtitle_font_size",
+      "label": "Mobile Font Size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "mobile_subtitle_font_weight",
+      "label": "Mobile Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "mobile_subtitle_line_height",
+      "label": "Mobile Line Height",
+      "min": 100,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "default": 150
+    },
+    {
+      "type": "color",
+      "id": "mobile_subtitle_color",
+      "label": "Mobile Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Price Font (Desktop)"
+    },
+    {
+      "type": "select",
+      "id": "price_font_family",
+      "label": "Font Family",
+      "options": [
+        { "value": "apercu-pro", "label": "Apercu Pro" },
+        { "value": "bricolage-grotesque", "label": "Bricolage Grotesque" },
+        { "value": "system-default", "label": "System Default" }
+      ],
+      "default": "system-default"
+    },
+    {
+      "type": "range",
+      "id": "price_font_size",
+      "label": "Font Size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Price Font (Mobile)"
+    },
+    {
+      "type": "select",
+      "id": "mobile_price_font_family",
+      "label": "Mobile Font Family",
+      "options": [
+        { "value": "apercu-pro", "label": "Apercu Pro" },
+        { "value": "bricolage-grotesque", "label": "Bricolage Grotesque" },
+        { "value": "system-default", "label": "System Default" }
+      ],
+      "default": "system-default"
+    },
+    {
+      "type": "range",
+      "id": "mobile_price_font_size",
+      "label": "Mobile Font Size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "mobile_price_color",
+      "label": "Mobile Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "mobile_price_alignment",
+      "label": "Mobile Price Alignment",
+      "options": [
+        { "value": "start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "end", "label": "Right" }
+      ],
+      "default": "end"
+    },
+    {
+      "type": "range",
+      "id": "compare_price_font_size",
+      "label": "Compare Price Size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "compare_price_color",
+      "label": "Compare Price Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "current_price_font_size",
+      "label": "Current Price Size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "current_price_color",
+      "label": "Current Price Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Slider Button"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "select",
+      "id": "button_width_style",
+      "label": "Button Width",
+      "options": [
+        { "value": "full", "label": "Full Width" },
+        { "value": "custom", "label": "Custom Width" },
+        { "value": "auto", "label": "Auto Width" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "range",
+      "id": "button_custom_width",
+      "label": "Custom Width %",
+      "min": 30,
+      "max": 100,
+      "step": 5,
+      "default": 80
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Hover Background Color",
+      "default": "#000000",
+      "info": "Background color when cursor hovers the button"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Hover Text Color",
+      "default": "#ffffff",
+      "info": "Text color when cursor hovers the button"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Border Radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "button_font_family",
+      "label": "Font Family",
+      "options": [
+        { "value": "apercu-pro", "label": "Apercu Pro" },
+        { "value": "bricolage-grotesque", "label": "Bricolage Grotesque" },
+        { "value": "system-default", "label": "System Default" }
+      ],
+      "default": "system-default"
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Font Size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "button_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" },
+        { "value": "800", "label": "Extra Bold (800)" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "header",
+      "content": "Progress Tracker (Slider Mode Only)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_tracker",
+      "label": "Show Progress Tracker",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "progress_tracker_width",
+      "label": "Width %",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "progress_tracker_margin_top",
+      "label": "Cards to Progress Bar Spacing (Desktop)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "progress_bar_height",
+      "label": "Progress Bar Thickness (Desktop)",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 6,
+      "unit": "px",
+      "info": "Control the thickness of the progress bar on desktop"
+    },
+    {
+      "type": "range",
+      "id": "mobile_progress_tracker_width",
+      "label": "Mobile Width %",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "mobile_progress_tracker_margin_top",
+      "label": "Cards to Progress Bar Spacing (Mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_progress_bar_height",
+      "label": "Progress Bar Thickness (Mobile)",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 3,
+      "unit": "px",
+      "info": "Control the thickness of the progress bar on mobile"
+    },
+    {
+      "type": "color",
+      "id": "progress_bar_color",
+      "label": "Fill Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "progress_bar_bg",
+      "label": "Background Color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_hover_swap",
+      "label": "Enable Hover Image Swap (Slider)",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Scroll Arrow (Slider Mode Only)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_scroll_arrow",
+      "label": "Show Scroll Arrow",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow_desktop",
+      "label": "Show on Desktop",
+      "default": true,
+      "info": "Arrow always shows on mobile when enabled"
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Arrow Size",
+      "min": 28,
+      "max": 60,
+      "step": 2,
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "arrow_offset_right",
+      "label": "Desktop Horizontal Position (from right)",
+      "min": -60,
+      "max": 100,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "desktop_arrow_offset_top",
+      "label": "Desktop Vertical Position (%)",
+      "min": 10,
+      "max": 90,
+      "step": 2,
+      "default": 50,
+      "unit": "%",
+      "info": "50% = centered vertically on cards"
+    },
+    {
+      "type": "range",
+      "id": "mobile_arrow_offset_right",
+      "label": "Mobile Horizontal Position (from right)",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_arrow_offset_top",
+      "label": "Mobile Vertical Position (%)",
+      "min": 10,
+      "max": 90,
+      "step": 2,
+      "default": 50,
+      "info": "50% = centered vertically on cards"
+    },
+    {
+      "type": "range",
+      "id": "arrow_border_width",
+      "label": "Border Width",
+      "min": 0,
+      "max": 4,
+      "step": 0.5,
+      "default": 1.5
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "Border Color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg_color",
+      "label": "Background Color"
+    },
+    {
+      "type": "color",
+      "id": "arrow_icon_color",
+      "label": "Icon Color",
+      "default": "#810050"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Custom Product Title",
+          "info": "Leave blank to use the product title from the store"
+        },
+        {
+          "type": "text",
+          "id": "category_title",
+          "label": "Category Title",
+          "default": "Category"
+        },
+        {
+          "type": "checkbox",
+          "id": "category_overlay",
+          "label": "Category as Overlay",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "product_subtitle",
+          "label": "Product Subtitle"
+        },
+        {
+          "type": "text",
+          "id": "compare_at_price",
+          "label": "Compare At Price (Manual Override)",
+          "info": "Leave blank to auto-use the product's compare-at price from Shopify. Only fill in to override with a custom value."
+        },
+        {
+          "type": "text",
+          "id": "current_price",
+          "label": "Current Price (Manual Override)",
+          "info": "Leave blank to auto-use the product's live price from Shopify. Only fill in to override with a custom value."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Card Slider",
+      "blocks": [
+        { "type": "product", "settings": { "category_title": "Liners" } },
+        { "type": "product", "settings": { "category_title": "Pads" } },
+        { "type": "product", "settings": { "category_title": "Tampons" } },
+        { "type": "product", "settings": { "category_title": "Super" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

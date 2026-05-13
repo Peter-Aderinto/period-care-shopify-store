@@ -1,0 +1,1448 @@
+{% comment %}
+  INSTAGRAM CAROUSEL
+  - Rounded card on a white outer wrapper
+  - Header with title, subtitle, and outlined pill button
+  - Horizontal carousel powered by CSS scroll-snap
+  - Supports Shopify app blocks (e.g. Instafeed by Mintt Studio)
+  - Prev/Next arrows + progress indicator
+  - Fully customizable via theme editor
+  - Fluid scaling on large desktops via clamp()
+{% endcomment %}
+
+{%- assign s = section.settings -%}
+{%- assign sid = section.id -%}
+
+{%- comment -%} Compute card widths {%- endcomment -%}
+{%- assign items_d = s.desktop_items | times: 1.0 -%}
+{%- assign gaps_d = items_d | ceil | minus: 1 -%}
+{%- assign items_m = s.mobile_items | times: 1.0 -%}
+{%- assign gaps_m = items_m | ceil | minus: 1 -%}
+
+<style>
+  /* =============================================
+     OUTER WRAPPER (white padding)
+     ============================================= */
+  .insta-outer-{{ sid }} {
+    width: 100%;
+    background: #ffffff;
+    padding: clamp({{ s.outer_padding_top_desktop }}px, {{ s.outer_padding_top_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.outer_padding_top_desktop | times: 1.35 | round: 1 }}px) clamp({{ s.outer_padding_right_desktop }}px, {{ s.outer_padding_right_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.outer_padding_right_desktop | times: 1.35 | round: 1 }}px) clamp({{ s.outer_padding_bottom_desktop }}px, {{ s.outer_padding_bottom_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.outer_padding_bottom_desktop | times: 1.35 | round: 1 }}px) clamp({{ s.outer_padding_left_desktop }}px, {{ s.outer_padding_left_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.outer_padding_left_desktop | times: 1.35 | round: 1 }}px);
+    box-sizing: border-box;
+  }
+
+  .insta-outer-{{ sid }} *,
+  .insta-outer-{{ sid }} *::before,
+  .insta-outer-{{ sid }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* =============================================
+     CARD (colored background)
+     ============================================= */
+  .insta-card-{{ sid }} {
+    background-color: {{ s.bg_color }};
+    border-radius: clamp({{ s.card_radius_desktop }}px, {{ s.card_radius_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.card_radius_desktop | times: 1.35 | round: 1 }}px);
+    padding: clamp({{ s.inner_padding_top_desktop }}px, {{ s.inner_padding_top_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.inner_padding_top_desktop | times: 1.35 | round: 1 }}px) clamp({{ s.inner_padding_right_desktop }}px, {{ s.inner_padding_right_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.inner_padding_right_desktop | times: 1.35 | round: 1 }}px) clamp({{ s.inner_padding_bottom_desktop }}px, {{ s.inner_padding_bottom_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.inner_padding_bottom_desktop | times: 1.35 | round: 1 }}px) clamp({{ s.inner_padding_left_desktop }}px, {{ s.inner_padding_left_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.inner_padding_left_desktop | times: 1.35 | round: 1 }}px);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* =============================================
+     HEADER ROW
+     ============================================= */
+  .insta-header-{{ sid }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: clamp({{ s.header_margin_bottom_desktop }}px, {{ s.header_margin_bottom_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.header_margin_bottom_desktop | times: 1.35 | round: 1 }}px);
+  }
+
+  .insta-header-text-{{ sid }} {
+    display: flex;
+    flex-direction: column;
+    gap: clamp({{ s.heading_gap }}px, {{ s.heading_gap | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.heading_gap | times: 1.35 | round: 1 }}px);
+  }
+
+  .insta-heading-{{ sid }} {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-style: normal;
+    font-weight: {{ s.heading_weight }};
+    font-size: clamp({{ s.heading_size_desktop }}px, {{ s.heading_size_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.heading_size_desktop | times: 1.35 | round: 1 }}px);
+    line-height: 1.2;
+    color: {{ s.heading_color }};
+    margin: 0;
+  }
+
+  .insta-subheading-{{ sid }} {
+    font-family: "Apercu Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-style: normal;
+    font-weight: {{ s.subheading_weight }};
+    font-size: clamp({{ s.subheading_size_desktop }}px, {{ s.subheading_size_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.subheading_size_desktop | times: 1.35 | round: 1 }}px);
+    line-height: 1.4;
+    color: {{ s.subheading_color }};
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: clamp(0.5px, 0.0347vw, 0.7px);
+  }
+
+  /* =============================================
+     PILL BUTTON (outlined)
+     ============================================= */
+  .insta-pill-btn-{{ sid }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: clamp({{ s.button_border_width }}px, {{ s.button_border_width | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.button_border_width | times: 1.35 | round: 1 }}px) solid {{ s.button_border_color }};
+    border-radius: 999px;
+    background: transparent;
+    color: {{ s.button_text_color }};
+    font-family: "Apercu Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: clamp({{ s.button_font_size_desktop }}px, {{ s.button_font_size_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.button_font_size_desktop | times: 1.35 | round: 1 }}px);
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    padding: clamp({{ s.button_padding_vertical }}px, {{ s.button_padding_vertical | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.button_padding_vertical | times: 1.35 | round: 1 }}px) clamp({{ s.button_padding_horizontal }}px, {{ s.button_padding_horizontal | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.button_padding_horizontal | times: 1.35 | round: 1 }}px);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .insta-pill-btn-{{ sid }}:hover {
+    background-color: {{ s.button_border_color }};
+    color: #ffffff;
+  }
+
+  /* Desktop button in header */
+  .insta-header-btn-{{ sid }} {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  /* Mobile button below carousel */
+  .insta-mobile-btn-{{ sid }} {
+    display: none;
+  }
+
+  /* =============================================
+     CAROUSEL TRACK (matches working rhode gallery pattern)
+     ============================================= */
+  #insta-track-{{ sid }} {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    gap: clamp({{ s.card_gap_desktop }}px, {{ s.card_gap_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.card_gap_desktop | times: 1.35 | round: 1 }}px);
+  }
+
+  #insta-track-{{ sid }}::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* =============================================
+     CARD + PLACEHOLDER — CSS guarantees overflow
+     Each card is ~30% of container. With 5 cards
+     that's 150%+ = always overflows.
+     JS will refine the exact widths later.
+     ============================================= */
+  .insta-card-item-{{ sid }},
+  .insta-placeholder-{{ sid }} {
+    flex: 0 0 30%;
+    min-width: clamp(200px, 13.8889vw, 270px);
+    height: clamp({{ s.card_height_desktop }}px, {{ s.card_height_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.card_height_desktop | times: 1.35 | round: 1 }}px);
+    border-radius: clamp({{ s.card_border_radius }}px, {{ s.card_border_radius | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.card_border_radius | times: 1.35 | round: 1 }}px);
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .insta-card-item-{{ sid }} img,
+  .insta-card-item-{{ sid }} video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+
+  .insta-placeholder-{{ sid }} {
+    background: {{ s.bg_color }};
+    border: 2px dashed {{ s.heading_color }};
+    opacity: 0.3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .insta-placeholder-{{ sid }} svg {
+    width: clamp(48px, 3.3333vw, 64.8px);
+    height: clamp(48px, 3.3333vw, 64.8px);
+    opacity: 0.5;
+  }
+
+  /* =============================================
+     BOTTOM CONTROLS ROW
+     ============================================= */
+  .insta-controls-{{ sid }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: clamp({{ s.controls_margin_top_desktop }}px, {{ s.controls_margin_top_desktop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.controls_margin_top_desktop | times: 1.35 | round: 1 }}px);
+    padding-top: clamp({{ s.progress_padding }}px, {{ s.progress_padding | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.progress_padding | times: 1.35 | round: 1 }}px);
+  }
+
+  /* --- Progress indicator --- */
+  .insta-progress-{{ sid }} {
+    flex: 1 1 0%;
+    min-width: 0;
+    margin-right: clamp(20px, 1.3889vw, 27px);
+  }
+
+  /* Fill bar styles are ALL inline on the HTML element.
+     No CSS rules here that could conflict or override. */
+
+  /* --- Arrow buttons --- */
+  .insta-arrows-{{ sid }} {
+    display: {% if s.show_arrows %}flex{% else %}none{% endif %};
+    align-items: center;
+    gap: clamp(8px, 0.5556vw, 10.8px);
+  }
+
+  .insta-arrow-{{ sid }} {
+    width: clamp({{ s.arrow_size }}px, {{ s.arrow_size | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.arrow_size | times: 1.35 | round: 1 }}px);
+    height: clamp({{ s.arrow_size }}px, {{ s.arrow_size | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.arrow_size | times: 1.35 | round: 1 }}px);
+    border-radius: 50%;
+    border: clamp({{ s.arrow_border_width }}px, {{ s.arrow_border_width | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ s.arrow_border_width | times: 1.35 | round: 1 }}px) solid {{ s.arrow_border_color }};
+    background: transparent;
+    color: {{ s.arrow_icon_color }};
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .insta-arrow-{{ sid }}:hover {
+    background-color: {{ s.arrow_border_color }};
+    color: #ffffff;
+  }
+
+  .insta-arrow-{{ sid }} svg {
+    width: 40%;
+    height: 40%;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* =============================================
+     TABLET / iPAD (750px – 1024px)
+     ============================================= */
+  @media screen and (min-width: 750px) and (max-width: 1024px) {
+    .insta-heading-{{ sid }} {
+      {%- assign _ths = s.heading_size_desktop | default: 32 -%}
+      font-size: clamp({{ _ths | times: 0.8 | round: 1 }}px, {{ _ths | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _ths }}px);
+    }
+
+    .insta-subheading-{{ sid }} {
+      {%- assign _tss = s.subheading_size_desktop | default: 16 -%}
+      font-size: clamp({{ _tss | times: 0.8 | round: 1 }}px, {{ _tss | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _tss }}px);
+    }
+
+    .insta-pill-btn-{{ sid }} {
+      {%- assign _tbs = s.button_font_size_desktop | default: 14 -%}
+      font-size: clamp({{ _tbs | times: 0.85 | round: 1 }}px, {{ _tbs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _tbs }}px);
+      {%- assign _tbpv = s.button_padding_vertical | default: 10 -%}
+      {%- assign _tbph = s.button_padding_horizontal | default: 24 -%}
+      padding: clamp({{ _tbpv | times: 0.85 | round: 1 }}px, {{ _tbpv | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _tbpv }}px) clamp({{ _tbph | times: 0.85 | round: 1 }}px, {{ _tbph | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _tbph }}px);
+    }
+
+    .insta-arrow-{{ sid }} {
+      {%- assign _tas = s.arrow_size | default: 40 -%}
+      width: clamp({{ _tas | times: 0.85 | round: 1 }}px, {{ _tas | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _tas }}px);
+      height: clamp({{ _tas | times: 0.85 | round: 1 }}px, {{ _tas | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _tas }}px);
+    }
+
+    .insta-header-{{ sid }} {
+      {%- assign _thm = s.header_margin_bottom_desktop | default: 24 -%}
+      margin-bottom: clamp({{ _thm | times: 0.8 | round: 1 }}px, {{ _thm | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _thm }}px);
+    }
+
+    .insta-controls-{{ sid }} {
+      {%- assign _tcm = s.controls_margin_top_desktop | default: 24 -%}
+      margin-top: clamp({{ _tcm | times: 0.8 | round: 1 }}px, {{ _tcm | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _tcm }}px);
+    }
+  }
+
+  /* =============================================
+     MOBILE
+     ============================================= */
+  @media screen and (max-width: 749px) {
+    .insta-outer-{{ sid }} {
+      padding: {{ s.outer_padding_top_mobile }}px {{ s.outer_padding_right_mobile }}px {{ s.outer_padding_bottom_mobile }}px {{ s.outer_padding_left_mobile }}px;
+    }
+
+    .insta-card-{{ sid }} {
+      border-radius: {{ s.card_radius_mobile }}px;
+      padding: {{ s.inner_padding_top_mobile }}px {{ s.inner_padding_right_mobile }}px {{ s.inner_padding_bottom_mobile }}px {{ s.inner_padding_left_mobile }}px;
+    }
+
+    .insta-header-{{ sid }} {
+      margin-bottom: {{ s.header_margin_bottom_mobile }}px;
+    }
+
+    .insta-header-text-{{ sid }} {
+      gap: {{ s.heading_gap_mobile }}px;
+    }
+
+    .insta-heading-{{ sid }} {
+      font-size: {{ s.heading_size_mobile }}px;
+    }
+
+    .insta-subheading-{{ sid }} {
+      font-size: {{ s.subheading_size_mobile }}px;
+    }
+
+    .insta-pill-btn-{{ sid }} {
+      font-size: {{ s.button_font_size_mobile }}px;
+    }
+
+    /* Hide desktop button, show mobile button */
+    .insta-header-btn-{{ sid }} {
+      display: none;
+    }
+
+    .insta-mobile-btn-{{ sid }} {
+      display: block;
+      margin-top: {{ s.controls_margin_top_mobile }}px;
+      text-align: {{ s.mobile_button_alignment | default: 'center' }};
+    }
+
+    #insta-track-{{ sid }} {
+      gap: {{ s.card_gap_mobile }}px;
+    }
+
+    .insta-card-item-{{ sid }},
+    .insta-placeholder-{{ sid }} {
+      flex: 0 0 80%;
+      min-width: 200px;
+      height: {{ s.card_height_mobile }}px;
+      border-radius: {{ s.card_border_radius_mobile }}px;
+    }
+
+    .insta-progress-{{ sid }} {
+      flex: 1 1 0%;
+      min-width: 0;
+      margin-right: 16px;
+    }
+
+    .insta-controls-{{ sid }} {
+      margin-top: {{ s.controls_margin_top_mobile }}px;
+      padding-top: {{ s.progress_padding_mobile }}px;
+    }
+
+    .insta-arrow-{{ sid }} {
+      width: {{ s.arrow_size_mobile }}px;
+      height: {{ s.arrow_size_mobile }}px;
+    }
+  }
+</style>
+
+<!-- ========== HTML ========== -->
+<section class="insta-outer-{{ sid }}">
+  <div id="insta-{{ sid }}" class="insta-card-{{ sid }}" data-insta-section>
+
+    <!-- HEADER -->
+    <div class="insta-header-{{ sid }}">
+      <div class="insta-header-text-{{ sid }}">
+        {%- if s.heading_text != blank -%}
+          <h2 class="insta-heading-{{ sid }}">{{ s.heading_text }}</h2>
+        {%- endif -%}
+        {%- if s.subheading_text != blank -%}
+          <p class="insta-subheading-{{ sid }}">{{ s.subheading_text }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if s.button_label != blank -%}
+        <div class="insta-header-btn-{{ sid }}">
+          <a
+            href="{{ s.button_url | default: '#' }}"
+            class="insta-pill-btn-{{ sid }}"
+            {% if s.button_url contains 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
+          >
+            {{ s.button_label }}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <!-- CAROUSEL TRACK -->
+    <div id="insta-track-{{ sid }}" class="insta-track-{{ sid }}"
+         data-insta-track
+         data-desktop-items="{{ s.desktop_items }}"
+         data-mobile-items="{{ s.mobile_items }}"
+         data-gap-desktop="{{ s.card_gap_desktop }}"
+         data-gap-mobile="{{ s.card_gap_mobile }}"
+         data-height-desktop="{{ s.card_height_desktop }}"
+         data-height-mobile="{{ s.card_height_mobile }}"
+         data-width-desktop="{{ s.card_width_desktop | default: 0 }}"
+         data-width-mobile="{{ s.card_width_mobile | default: 0 }}"
+         data-radius="{{ s.card_border_radius }}"
+         data-radius-mobile="{{ s.card_border_radius_mobile }}"
+         data-max="{{ s.max_cards | default: 5 }}"
+    >
+      {%- if section.blocks.size > 0 -%}
+        {%- for block in section.blocks -%}
+          {% render block %}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..6) -%}
+          <div class="insta-placeholder-{{ sid }}"
+               style="flex:0 0 400px;min-width:400px;width:400px;height:{{ s.card_height_desktop | default: 300 }}px;border-radius:{{ s.card_border_radius | default: 16 }}px">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="2" width="20" height="20" rx="5"/>
+              <circle cx="12" cy="12" r="5"/>
+              <circle cx="17.5" cy="6.5" r="1.5"/>
+            </svg>
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+
+    <!-- BOTTOM CONTROLS -->
+    <div class="insta-controls-{{ sid }}">
+      <div class="insta-progress-{{ sid }}" id="insta-progress-track-{{ sid }}"
+           style="position:relative;overflow:hidden;background-color:#d4c4d0;border-radius:3px;height:{{ s.progress_height | default: 6 }}px;min-height:{{ s.progress_height | default: 6 }}px;">
+        <div id="insta-fill-{{ sid }}"
+             style="position:absolute;top:0;left:0;height:100%;width:0%;background-color:#810050;border-radius:3px;display:block;z-index:2;transition:width 0.15s ease-out;">
+        </div>
+      </div>
+      <div class="insta-arrows-{{ sid }}">
+        <button class="insta-arrow-{{ sid }} insta-arrow-prev-{{ sid }}" type="button" aria-label="Previous">
+          <svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button class="insta-arrow-{{ sid }} insta-arrow-next-{{ sid }}" type="button" aria-label="Next">
+          <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- MOBILE BUTTON (below carousel) -->
+    {%- if s.button_label != blank -%}
+      <div class="insta-mobile-btn-{{ sid }}">
+        <a
+          href="{{ s.button_url | default: '#' }}"
+          class="insta-pill-btn-{{ sid }}"
+          {% if s.button_url contains 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
+        >
+          {{ s.button_label }}
+        </a>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script>
+(function() {
+  var sectionId = '{{ section.id }}';
+  var track = document.getElementById('insta-track-' + sectionId);
+  var fill  = document.getElementById('insta-fill-' + sectionId);
+  var prevBtn = document.querySelector('.insta-arrow-prev-' + sectionId);
+  var nextBtn = document.querySelector('.insta-arrow-next-' + sectionId);
+
+  /* HARD STOP: if track doesn't exist, bail */
+  if (!track) { console.error('[INSTA] Track not found: insta-track-' + sectionId); return; }
+  if (!fill)  { console.error('[INSTA] Fill not found: insta-fill-' + sectionId); return; }
+
+  console.log('[INSTA] ✓ Track found:', track);
+  console.log('[INSTA] ✓ Fill found:', fill);
+
+  var MAX = parseInt(track.getAttribute('data-max'), 10) || 5;
+
+  /* ── Hide extra placeholders ── */
+  var phs = track.querySelectorAll('[class*="insta-placeholder"]');
+  for (var i = MAX; i < phs.length; i++) phs[i].style.display = 'none';
+
+  /* ══════════════════════════════════════════════════
+     SIZE CARDS — compute widths from data attributes
+     ══════════════════════════════════════════════════ */
+  function fluidScale(base) {
+    var vwVal = base * window.innerWidth / 1440;
+    var maxVal = base * 1.35;
+    return Math.round(Math.max(base, Math.min(vwVal, maxVal)));
+  }
+
+  function sizeCards() {
+    var isMobile = window.innerWidth <= 749;
+    var vis = parseFloat(track.getAttribute(isMobile ? 'data-mobile-items' : 'data-desktop-items')) || 3.5;
+    var gap = parseInt(track.getAttribute(isMobile ? 'data-gap-mobile' : 'data-gap-desktop'), 10) || 16;
+    var h   = parseInt(track.getAttribute(isMobile ? 'data-height-mobile' : 'data-height-desktop'), 10) || 300;
+    var r   = parseInt(track.getAttribute(isMobile ? 'data-radius-mobile' : 'data-radius'), 10) || 16;
+    var customW = parseInt(track.getAttribute(isMobile ? 'data-width-mobile' : 'data-width-desktop'), 10) || 0;
+    var tw  = track.clientWidth;
+    if (tw < 50) return;
+
+    if (!isMobile) {
+      h   = fluidScale(h);
+      r   = fluidScale(r);
+      gap = fluidScale(gap);
+      if (customW > 0) customW = fluidScale(customW);
+    }
+
+    var cardW;
+    if (customW > 0) {
+      cardW = customW;
+    } else {
+      var numGaps = Math.ceil(vis) - 1;
+      cardW = Math.floor((tw - numGaps * gap) / vis);
+    }
+    if (cardW < 40) return;
+
+    track.style.gap = gap + 'px';
+
+    var children = track.children;
+    for (var c = 0; c < children.length; c++) {
+      var el = children[c];
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'LINK') continue;
+      if (el.style.display === 'none') continue;
+      el.style.flex = '0 0 ' + cardW + 'px';
+      el.style.width = cardW + 'px';
+      el.style.minWidth = cardW + 'px';
+      el.style.maxWidth = cardW + 'px';
+      el.style.height = h + 'px';
+      el.style.borderRadius = r + 'px';
+      el.style.overflow = 'hidden';
+      el.style.scrollSnapAlign = 'start';
+      el.style.boxSizing = 'border-box';
+    }
+  }
+
+  /* ══════════════════════════════════════════════════
+     ARROW NAVIGATION
+     ══════════════════════════════════════════════════ */
+  function getStep() {
+    var first = track.children[0];
+    if (first && first.offsetWidth > 0) {
+      return first.offsetWidth + (parseInt(getComputedStyle(track).gap, 10) || 16);
+    }
+    return Math.round(track.clientWidth * 0.7);
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', function() {
+    track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+  });
+  if (nextBtn) nextBtn.addEventListener('click', function() {
+    track.scrollBy({ left: getStep(), behavior: 'smooth' });
+  });
+
+  /* ══════════════════════════════════════════════════════════════
+     PROGRESS BAR — HARDCODED, POLLING-BASED, ZERO DEPENDENCIES
+     Pure math: (clientWidth / scrollWidth) as base,
+     then linear interpolation to 100% as scrollLeft → maxScroll.
+     POLLING every 60ms guarantees updates even if scroll
+     events don't fire (Shopify editor, iframes, etc.)
+     ══════════════════════════════════════════════════════════════ */
+  var lastPct = -1; /* track last value to avoid redundant DOM writes */
+
+  function updateProgress() {
+    var scrollLeft  = track.scrollLeft;
+    var scrollWidth = track.scrollWidth;
+    var clientWidth = track.clientWidth;
+    var maxScroll   = scrollWidth - clientWidth;
+
+    var pct;
+
+    if (maxScroll <= 1) {
+      /* Everything fits on screen */
+      pct = 100;
+    } else {
+      /* Base = visible portion */
+      var basePct = (clientWidth / scrollWidth) * 100;
+      /* How far through the scrollable area */
+      var ratio = scrollLeft / maxScroll;
+      /* Interpolate: basePct at start → 100% at end */
+      pct = basePct + ratio * (100 - basePct);
+      /* Snap to 100% when nearly at end */
+      if (scrollLeft >= maxScroll - 2) pct = 100;
+    }
+
+    /* Clamp 0–100 */
+    if (pct < 0)   pct = 0;
+    if (pct > 100) pct = 100;
+
+    /* Round to 1 decimal to reduce jitter */
+    pct = Math.round(pct * 10) / 10;
+
+    /* Only write to DOM if value changed */
+    if (pct !== lastPct) {
+      lastPct = pct;
+      fill.style.width           = pct + '%';
+      fill.style.backgroundColor = '#810050';
+      fill.style.display         = 'block';
+      fill.style.opacity         = '1';
+      fill.style.height          = '100%';
+      fill.style.position        = 'absolute';
+      console.log('[INSTA] Progress → ' + pct + '%  (scrollLeft=' + scrollLeft + ', maxScroll=' + maxScroll + ')');
+    }
+  }
+
+  /* ── METHOD 1: Scroll event listener ── */
+  track.addEventListener('scroll', function() {
+    requestAnimationFrame(updateProgress);
+  }, { passive: true });
+
+  /* ── METHOD 2: Polling every 60ms for first 8 seconds (BULLETPROOF) ── */
+  var pollCount = 0;
+  var pollMax = 130; /* ~8 seconds at 60ms */
+  var pollTimer = setInterval(function() {
+    updateProgress();
+    pollCount++;
+    if (pollCount >= pollMax) {
+      clearInterval(pollTimer);
+      console.log('[INSTA] Polling ended, relying on scroll events now');
+    }
+  }, 60);
+
+  /* ── METHOD 3: Also poll on arrow clicks (smooth scroll fires many scroll events but just in case) ── */
+  if (prevBtn) prevBtn.addEventListener('click', function() {
+    var i = 0;
+    var id = setInterval(function() { updateProgress(); if (++i > 15) clearInterval(id); }, 50);
+  });
+  if (nextBtn) nextBtn.addEventListener('click', function() {
+    var i = 0;
+    var id = setInterval(function() { updateProgress(); if (++i > 15) clearInterval(id); }, 50);
+  });
+
+  /* ── Resize ── */
+  window.addEventListener('resize', function() {
+    sizeCards();
+    updateProgress();
+  });
+
+  /* ── Initial setup ── */
+  sizeCards();
+  updateProgress();
+
+  /* ══════════════════════════════════════════════════
+     APP BLOCK ENHANCEMENT (Instafeed etc.)
+     ══════════════════════════════════════════════════ */
+  var appDone = false;
+  function enhanceAppBlocks() {
+    if (appDone) return;
+    var best = null, bestN = 1;
+    function walk(n) {
+      var ch = n.children;
+      if (!ch) return;
+      var cnt = 0;
+      for (var k = 0; k < ch.length; k++) {
+        if (ch[k].querySelector && (ch[k].querySelector('img,video,picture') || ch[k].tagName === 'IMG')) cnt++;
+      }
+      if (cnt > bestN) { bestN = cnt; best = n; }
+      for (var k = 0; k < ch.length; k++) walk(ch[k]);
+    }
+    walk(track);
+    if (!best) return;
+    appDone = true;
+
+    var wrapper = best;
+    while (wrapper && wrapper !== track) {
+      wrapper.style.display = 'contents';
+      wrapper = wrapper.parentElement;
+    }
+
+    var count = 0;
+    for (var k = 0; k < best.children.length; k++) {
+      var childTag = best.children[k].tagName;
+      if (childTag === 'STYLE' || childTag === 'SCRIPT' || childTag === 'LINK') continue;
+      if (count >= MAX) { best.children[k].style.display = 'none'; continue; }
+      count++;
+    }
+    sizeCards();
+    updateProgress();
+  }
+
+  var hasPlaceholders = track.querySelector('[class*="insta-placeholder"]');
+  if (!hasPlaceholders) {
+    var att = 0;
+    function retry() {
+      if (appDone || att++ > 40) return;
+      enhanceAppBlocks();
+      if (!appDone) setTimeout(retry, 250);
+    }
+    setTimeout(retry, 100);
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function() {
+        if (!appDone) enhanceAppBlocks();
+      }).observe(track, { childList: true, subtree: true });
+    }
+  }
+
+  /* ── Shopify editor reload ── */
+  if (typeof Shopify !== 'undefined' && Shopify.designMode) {
+    document.addEventListener('shopify:section:load', function(e) {
+      if (e.target && e.target.querySelector('#insta-track-' + sectionId)) {
+        sizeCards();
+        updateProgress();
+      }
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Instagram Carousel",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading_text",
+      "label": "Heading",
+      "default": "Our Community"
+    },
+    {
+      "type": "text",
+      "id": "subheading_text",
+      "label": "Subheading",
+      "default": "BAM + YOU"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Find us on socials"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section background",
+      "default": "#F3EEF2"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Button border color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "Arrow border color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "arrow_icon_color",
+      "label": "Arrow icon color",
+      "default": "#810050"
+    },
+
+    {
+      "type": "header",
+      "content": "Typography — Heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 20,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading size (desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading size (mobile)",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+
+    {
+      "type": "header",
+      "content": "Typography — Subheading"
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_desktop",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Subheading size (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_mobile",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Subheading size (mobile)",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "subheading_weight",
+      "label": "Subheading weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "heading_gap",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading / subheading gap (desktop)",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "heading_gap_mobile",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading / subheading gap (mobile)",
+      "default": 4
+    },
+
+    {
+      "type": "header",
+      "content": "Typography — Button"
+    },
+    {
+      "type": "range",
+      "id": "button_font_size_desktop",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Button font size (desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_font_size_mobile",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Button font size (mobile)",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "mobile_button_alignment",
+      "label": "Button alignment (mobile)",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Button border width",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "button_padding_vertical",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Button vertical padding",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "button_padding_horizontal",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Button horizontal padding",
+      "default": 24
+    },
+
+    {
+      "type": "header",
+      "content": "Section Card"
+    },
+    {
+      "type": "range",
+      "id": "card_radius_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card radius (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card radius (mobile)",
+      "default": 12
+    },
+
+    {
+      "type": "header",
+      "content": "Outer Padding — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_top_desktop",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_right_desktop",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_desktop",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_left_desktop",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 32
+    },
+
+    {
+      "type": "header",
+      "content": "Outer Padding — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_top_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_right_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_left_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 16
+    },
+
+    {
+      "type": "header",
+      "content": "Inner Padding — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_top_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_bottom_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 40
+    },
+
+    {
+      "type": "header",
+      "content": "Inner Padding — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_top_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_right_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_bottom_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_left_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 20
+    },
+
+    {
+      "type": "header",
+      "content": "Carousel — Cards"
+    },
+    {
+      "type": "select",
+      "id": "desktop_items",
+      "label": "Cards visible (desktop)",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "3.5", "label": "3.5 (peek)" },
+        { "value": "4", "label": "4" },
+        { "value": "4.5", "label": "4.5 (peek)" },
+        { "value": "5", "label": "5" },
+        { "value": "6", "label": "6" }
+      ],
+      "default": "3.5"
+    },
+    {
+      "type": "select",
+      "id": "mobile_items",
+      "label": "Cards visible (mobile)",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "1.2", "label": "1.2 (peek)" },
+        { "value": "1.5", "label": "1.5" },
+        { "value": "2", "label": "2" },
+        { "value": "2.5", "label": "2.5" }
+      ],
+      "default": "1.2"
+    },
+    {
+      "type": "range",
+      "id": "card_gap_desktop",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Card gap (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_gap_mobile",
+      "min": 0,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Card gap (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card border radius (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card border radius (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "card_height_desktop",
+      "min": 200,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "label": "Card height (desktop)",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "card_height_mobile",
+      "min": 200,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "label": "Card height (mobile)",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "card_width_desktop",
+      "min": 0,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "label": "Card width (desktop)",
+      "default": 0,
+      "info": "0 = auto (calculated from visible cards)"
+    },
+    {
+      "type": "range",
+      "id": "card_width_mobile",
+      "min": 0,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "label": "Card width (mobile)",
+      "default": 0,
+      "info": "0 = auto (calculated from visible cards)"
+    },
+    {
+      "type": "range",
+      "id": "max_cards",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "label": "Total cards in carousel",
+      "default": 5
+    },
+
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "header_margin_bottom_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Header bottom spacing (desktop)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "header_margin_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Header bottom spacing (mobile)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "controls_margin_top_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Controls top spacing (desktop)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "controls_margin_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Controls top spacing (mobile)",
+      "default": 16
+    },
+
+    {
+      "type": "header",
+      "content": "Arrows"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "min": 28,
+      "max": 56,
+      "step": 4,
+      "unit": "px",
+      "label": "Arrow size (desktop)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "arrow_size_mobile",
+      "min": 28,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Arrow size (mobile)",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "arrow_border_width",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "label": "Arrow border width",
+      "default": 1
+    },
+
+    {
+      "type": "header",
+      "content": "Progress Indicator"
+    },
+    {
+      "type": "range",
+      "id": "progress_height",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "label": "Height",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "progress_radius",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "progress_max_width",
+      "min": 100,
+      "max": 400,
+      "step": 20,
+      "unit": "px",
+      "label": "Track width (desktop)",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "progress_max_width_mobile",
+      "min": 60,
+      "max": 200,
+      "step": 20,
+      "unit": "px",
+      "label": "Track width (mobile)",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "progress_padding",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding (desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "progress_padding_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding (mobile)",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "progress_track_color",
+      "label": "Track color",
+      "default": "#d4c4d0"
+    },
+    {
+      "type": "color",
+      "id": "progress_bar_color",
+      "label": "Bar color",
+      "default": "#810050"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram Carousel",
+      "settings": {
+        "heading_text": "Our Community",
+        "subheading_text": "BAM + YOU",
+        "button_label": "Find us on socials"
+      }
+    }
+  ]
+}
+{% endschema %}

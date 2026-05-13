@@ -1,0 +1,1078 @@
+{% comment %}
+  CUSTOM REVIEW CAROUSEL
+  - Horizontal carousel of review text blocks with star ratings
+  - CSS scroll-snap, smooth arrow navigation
+  - Fully customizable via theme editor
+{% endcomment %}
+
+{%- assign s = section.settings -%}
+{%- assign sid = section.id -%}
+
+<style>
+  /* =============================================
+     OUTER WRAPPER (white padding)
+     ============================================= */
+  .review-outer-{{ sid }} {
+    width: 100%;
+    background: #ffffff;
+    padding: {{ s.outer_padding_top_desktop }}px {{ s.outer_padding_right_desktop }}px {{ s.outer_padding_bottom_desktop }}px {{ s.outer_padding_left_desktop }}px;
+    box-sizing: border-box;
+  }
+
+  .review-outer-{{ sid }} *,
+  .review-outer-{{ sid }} *::before,
+  .review-outer-{{ sid }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* =============================================
+     MAIN CARD (colored background)
+     ============================================= */
+  .review-card-{{ sid }} {
+    background-color: {{ s.bg_color }};
+    border-radius: {{ s.border_radius_desktop }}px;
+    overflow: hidden;
+    position: relative;
+    height: {{ s.section_height_desktop }}px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* =============================================
+     CAROUSEL TRACK
+     ============================================= */
+  .review-track-{{ sid }} {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    width: 100%;
+    height: 100%;
+  }
+
+  .review-track-{{ sid }}::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* =============================================
+     INDIVIDUAL SLIDE
+     ============================================= */
+  .review-slide-{{ sid }} {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: {{ s.inner_padding_top_desktop }}px {{ s.inner_padding_right_desktop }}px {{ s.inner_padding_bottom_desktop }}px {{ s.inner_padding_left_desktop }}px;
+    text-align: {{ s.text_align }};
+  }
+
+  /* =============================================
+     REVIEW TEXT
+     ============================================= */
+  .review-text-{{ sid }} {
+    font-family: "Apercu Pro", "apercu-pro", sans-serif;
+    font-size: {{ s.font_size_desktop }}px;
+    font-style: normal;
+    font-weight: {{ s.font_weight }};
+    line-height: {{ s.line_height_desktop }};
+    color: {{ s.text_color }};
+    margin: 0;
+    max-width: 100%;
+  }
+
+  /* =============================================
+     STAR RATING
+     ============================================= */
+  .review-stars-{{ sid }} {
+    display: flex;
+    align-items: center;
+    justify-content: {{ s.text_align }};
+    gap: {{ s.star_gap }}px;
+    margin-top: {{ s.star_text_gap_desktop }}px;
+  }
+
+  .review-stars-{{ sid }} svg {
+    width: {{ s.star_size_desktop }}px;
+    height: {{ s.star_size_desktop }}px;
+    fill: {{ s.star_color }};
+    flex-shrink: 0;
+  }
+
+  /* =============================================
+     AUTHOR NAME
+     ============================================= */
+  .review-author-{{ sid }} {
+    font-family: "Apercu Pro", "apercu-pro", sans-serif;
+    font-size: {{ s.author_size_desktop }}px;
+    font-style: normal;
+    font-weight: {{ s.author_weight_desktop }};
+    line-height: {{ s.author_line_height_desktop | divided_by: 100.0 }};
+    color: {{ s.author_color | default: s.text_color }};
+    margin: {{ s.author_gap_desktop }}px 0 0 0;
+  }
+
+  /* =============================================
+     ARROW BUTTONS
+     ============================================= */
+  .review-arrows-{{ sid }} {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    transform: translateY(-50%);
+    display: {% if s.show_arrows %}flex{% else %}none{% endif %};
+    justify-content: space-between;
+    pointer-events: none;
+    padding: 0 {{ s.arrow_edge_gap_desktop }}px;
+    z-index: 5;
+  }
+
+  .review-arrow-{{ sid }} {
+    width: {{ s.arrow_size_desktop }}px;
+    height: {{ s.arrow_size_desktop }}px;
+    border-radius: 50%;
+    border: {{ s.arrow_border_width }}px solid {{ s.arrow_border_color }};
+    background: {{ s.arrow_bg_color }};
+    color: {{ s.arrow_icon_color }};
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    padding: 0;
+    flex-shrink: 0;
+    pointer-events: all;
+  }
+
+  .review-arrow-{{ sid }}:hover {
+    background-color: {{ s.arrow_hover_bg }};
+    color: {{ s.arrow_hover_icon }};
+  }
+
+  .review-arrow-{{ sid }} svg {
+    width: 40%;
+    height: 40%;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* =============================================
+     DOT INDICATORS
+     ============================================= */
+  .review-dots-{{ sid }} {
+    display: {% if s.show_dots %}flex{% else %}none{% endif %};
+    justify-content: center;
+    align-items: center;
+    gap: {{ s.dot_gap }}px;
+    position: absolute;
+    bottom: {{ s.dots_bottom_desktop }}px;
+    left: 0;
+    right: 0;
+    z-index: 5;
+  }
+
+  .review-dot-{{ sid }} {
+    width: {{ s.dot_size }}px;
+    height: {{ s.dot_size }}px;
+    border-radius: 50%;
+    background-color: {{ s.dot_inactive_color }};
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .review-dot-{{ sid }}.is-active {
+    background-color: {{ s.dot_active_color }};
+    transform: scale(1.3);
+  }
+
+  /* =============================================
+     MOBILE
+     ============================================= */
+  @media screen and (max-width: 749px) {
+    .review-outer-{{ sid }} {
+      padding: {{ s.outer_padding_top_mobile }}px {{ s.outer_padding_right_mobile }}px {{ s.outer_padding_bottom_mobile }}px {{ s.outer_padding_left_mobile }}px;
+    }
+
+    .review-card-{{ sid }} {
+      height: {{ s.section_height_mobile }}px;
+      border-radius: {{ s.border_radius_mobile }}px;
+    }
+
+    .review-slide-{{ sid }} {
+      padding: {{ s.inner_padding_top_mobile }}px {{ s.inner_padding_right_mobile }}px {{ s.inner_padding_bottom_mobile }}px {{ s.inner_padding_left_mobile }}px;
+    }
+
+    .review-text-{{ sid }} {
+      font-size: {{ s.font_size_mobile }}px;
+      line-height: {{ s.line_height_mobile }};
+    }
+
+    .review-stars-{{ sid }} {
+      margin-top: {{ s.star_text_gap_mobile }}px;
+    }
+
+    .review-stars-{{ sid }} svg {
+      width: {{ s.star_size_mobile }}px;
+      height: {{ s.star_size_mobile }}px;
+    }
+
+    .review-author-{{ sid }} {
+      font-size: {{ s.author_size_mobile }}px;
+      font-weight: {{ s.author_weight_mobile }};
+      line-height: {{ s.author_line_height_mobile | divided_by: 100.0 }};
+      margin-top: {{ s.author_gap_mobile }}px;
+    }
+
+    .review-arrows-{{ sid }} {
+      padding: 0 {{ s.arrow_edge_gap_mobile }}px;
+    }
+
+    .review-arrow-{{ sid }} {
+      width: {{ s.arrow_size_mobile }}px;
+      height: {{ s.arrow_size_mobile }}px;
+    }
+
+    .review-dots-{{ sid }} {
+      bottom: {{ s.dots_bottom_mobile }}px;
+    }
+  }
+</style>
+
+<!-- ========== HTML ========== -->
+<section class="review-outer-{{ sid }}">
+  <div class="review-card-{{ sid }}" data-review-section="{{ sid }}">
+
+    <!-- CAROUSEL TRACK -->
+    <div class="review-track-{{ sid }}" id="review-track-{{ sid }}" data-review-track>
+      {%- if section.blocks.size > 0 -%}
+        {%- for block in section.blocks -%}
+          <div class="review-slide-{{ sid }}" {{ block.shopify_attributes }}>
+            {%- if block.settings.review_text != blank -%}
+              <p class="review-text-{{ sid }}">{{ block.settings.review_text }}</p>
+            {%- endif -%}
+
+            {%- if block.settings.show_stars -%}
+              {%- assign star_count = block.settings.star_count | default: 5 -%}
+              <div class="review-stars-{{ sid }}">
+                {%- for i in (1..star_count) -%}
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/>
+                  </svg>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            {%- if block.settings.author_name != blank -%}
+              <p class="review-author-{{ sid }}">{{ block.settings.author_name }}</p>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        <div class="review-slide-{{ sid }}">
+          <p class="review-text-{{ sid }}">Add review blocks in the theme editor</p>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <!-- ARROWS -->
+    <div class="review-arrows-{{ sid }}">
+      <button class="review-arrow-{{ sid }}" type="button" aria-label="Previous review" data-review-prev>
+        <svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <button class="review-arrow-{{ sid }}" type="button" aria-label="Next review" data-review-next>
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- DOTS -->
+    {%- if section.blocks.size > 1 -%}
+      <div class="review-dots-{{ sid }}" data-review-dots>
+        {%- for block in section.blocks -%}
+          <button class="review-dot-{{ sid }}{% if forloop.first %} is-active{% endif %}"
+                  type="button"
+                  aria-label="Go to review {{ forloop.index }}"
+                  data-review-dot="{{ forloop.index0 }}">
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script>
+(function() {
+  var sid = '{{ sid }}';
+  var track = document.getElementById('review-track-' + sid);
+  if (!track) return;
+
+  var section = track.closest('[data-review-section="' + sid + '"]');
+  if (!section) return;
+
+  var prevBtn = section.querySelector('[data-review-prev]');
+  var nextBtn = section.querySelector('[data-review-next]');
+  var dotsWrap = section.querySelector('[data-review-dots]');
+  var dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('[data-review-dot]')) : [];
+  var slides = Array.from(track.children);
+  var current = 0;
+  var total = slides.length;
+
+  function goTo(index) {
+    if (index < 0) index = total - 1;
+    if (index >= total) index = 0;
+    current = index;
+    track.scrollTo({ left: slides[current].offsetLeft, behavior: 'smooth' });
+    updateDots();
+  }
+
+  function updateDots() {
+    dots.forEach(function(dot, i) {
+      dot.classList.toggle('is-active', i === current);
+    });
+  }
+
+  function detectCurrent() {
+    var trackLeft = track.scrollLeft;
+    var trackWidth = track.clientWidth;
+    for (var i = 0; i < slides.length; i++) {
+      var slideLeft = slides[i].offsetLeft;
+      if (Math.abs(slideLeft - trackLeft) < trackWidth * 0.5) {
+        current = i;
+        break;
+      }
+    }
+    updateDots();
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', function() { goTo(current - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function() { goTo(current + 1); });
+
+  dots.forEach(function(dot) {
+    dot.addEventListener('click', function() {
+      goTo(parseInt(dot.getAttribute('data-review-dot'), 10));
+    });
+  });
+
+  track.addEventListener('scrollend', detectCurrent);
+  track.addEventListener('scroll', function() {
+    clearTimeout(track._scrollTimer);
+    track._scrollTimer = setTimeout(detectCurrent, 120);
+  }, { passive: true });
+
+  /* Auto-play */
+  var autoplay = {{ s.autoplay | default: false }};
+  var autoplaySpeed = {{ s.autoplay_speed | default: 5 }} * 1000;
+
+  if (autoplay && total > 1) {
+    var autoTimer = setInterval(function() { goTo(current + 1); }, autoplaySpeed);
+    section.addEventListener('mouseenter', function() { clearInterval(autoTimer); });
+    section.addEventListener('mouseleave', function() {
+      autoTimer = setInterval(function() { goTo(current + 1); }, autoplaySpeed);
+    });
+  }
+
+  /* Shopify editor reload */
+  document.addEventListener('shopify:section:load', function(e) {
+    if (e.target && e.target.querySelector('[data-review-section="' + sid + '"]')) {
+      current = 0;
+      updateDots();
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Review Carousel",
+  "class": "section-review-carousel",
+  "settings": [
+    { "type": "header", "content": "Section Height" },
+    {
+      "type": "range",
+      "id": "section_height_desktop",
+      "min": 200,
+      "max": 700,
+      "step": 5,
+      "unit": "px",
+      "label": "Height (desktop)",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "section_height_mobile",
+      "min": 150,
+      "max": 500,
+      "step": 5,
+      "unit": "px",
+      "label": "Height (mobile)",
+      "default": 220
+    },
+
+    { "type": "header", "content": "Colors" },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#F3EEF2"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#810050"
+    },
+
+    { "type": "header", "content": "Border Radius" },
+    {
+      "type": "range",
+      "id": "border_radius_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "border_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius (mobile)",
+      "default": 12
+    },
+
+    { "type": "header", "content": "Outer Padding (white) — Desktop" },
+    {
+      "type": "range",
+      "id": "outer_padding_top_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 32
+    },
+
+    { "type": "header", "content": "Outer Padding (white) — Mobile" },
+    {
+      "type": "range",
+      "id": "outer_padding_top_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_left_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_right_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 16
+    },
+
+    { "type": "header", "content": "Inner Padding — Desktop" },
+    {
+      "type": "range",
+      "id": "inner_padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_left_desktop",
+      "min": 0,
+      "max": 400,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 348
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_right_desktop",
+      "min": 0,
+      "max": 400,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 348
+    },
+
+    { "type": "header", "content": "Inner Padding — Mobile" },
+    {
+      "type": "range",
+      "id": "inner_padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_left_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_right_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 16
+    },
+
+    { "type": "header", "content": "Review Text — Desktop" },
+    {
+      "type": "range",
+      "id": "font_size_desktop",
+      "min": 14,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (desktop)",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "line_height_desktop",
+      "min": 1.0,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Line height (desktop)",
+      "default": 1.4
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        { "value": "400", "label": "400 – Regular" },
+        { "value": "500", "label": "500 – Medium" },
+        { "value": "600", "label": "600 – Semibold" },
+        { "value": "700", "label": "700 – Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+
+    { "type": "header", "content": "Review Text — Mobile" },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "min": 12,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (mobile)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "line_height_mobile",
+      "min": 1.0,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Line height (mobile)",
+      "default": 1.5
+    },
+
+    { "type": "header", "content": "Star Rating" },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "star_size_desktop",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Star size (desktop)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "star_size_mobile",
+      "min": 10,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "label": "Star size (mobile)",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "star_gap",
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Gap between stars",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "star_text_gap_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap from text to stars (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "star_text_gap_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap from text to stars (mobile)",
+      "default": 12
+    },
+
+    { "type": "header", "content": "Author Name — Desktop" },
+    {
+      "type": "color",
+      "id": "author_color",
+      "label": "Author text color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "author_size_desktop",
+      "min": 10,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "label": "Author font size (desktop)",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "author_weight_desktop",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Author font weight (desktop)",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "author_line_height_desktop",
+      "min": 100,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Author line height (desktop)",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "author_gap_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap from stars to author (desktop)",
+      "default": 12
+    },
+
+    { "type": "header", "content": "Author Name — Mobile" },
+    {
+      "type": "range",
+      "id": "author_size_mobile",
+      "min": 10,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "label": "Author font size (mobile)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "author_weight_mobile",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Author font weight (mobile)",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "author_line_height_mobile",
+      "min": 100,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Author line height (mobile)",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "author_gap_mobile",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap from stars to author (mobile)",
+      "default": 8
+    },
+
+    { "type": "header", "content": "Navigation Arrows" },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "arrow_size_desktop",
+      "min": 28,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "label": "Arrow size (desktop)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "arrow_size_mobile",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Arrow size (mobile)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "arrow_edge_gap_desktop",
+      "min": 8,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Arrow edge gap (desktop)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "arrow_edge_gap_mobile",
+      "min": 4,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Arrow edge gap (mobile)",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "arrow_border_width",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "label": "Arrow border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "Arrow border color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "arrow_icon_color",
+      "label": "Arrow icon color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg_color",
+      "label": "Arrow background",
+      "default": "transparent"
+    },
+    {
+      "type": "color",
+      "id": "arrow_hover_bg",
+      "label": "Arrow hover background",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "arrow_hover_icon",
+      "label": "Arrow hover icon color",
+      "default": "#ffffff"
+    },
+
+    { "type": "header", "content": "Dot Indicators" },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "dot_size",
+      "min": 6,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Dot size",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "dot_gap",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Gap between dots",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "dots_bottom_desktop",
+      "min": 8,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Dots bottom offset (desktop)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "dots_bottom_mobile",
+      "min": 4,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Dots bottom offset (mobile)",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "dot_active_color",
+      "label": "Active dot color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "dot_inactive_color",
+      "label": "Inactive dot color",
+      "default": "#C4A8BF"
+    },
+
+    { "type": "header", "content": "Autoplay" },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Enable autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 2,
+      "max": 15,
+      "step": 1,
+      "unit": "s",
+      "label": "Autoplay interval",
+      "default": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "review_text",
+          "label": "Review text",
+          "default": "\"This is the best product I've ever used. Absolutely love it!\""
+        },
+        {
+          "type": "checkbox",
+          "id": "show_stars",
+          "label": "Show star rating",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "star_count",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Number of stars",
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "Author name",
+          "default": "— Jane D."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Review Carousel",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "review_text": "\"This is the best product I've ever used. Absolutely love it!\"",
+            "show_stars": true,
+            "star_count": 5,
+            "author_name": "— Jane D."
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "review_text": "\"Super soft, breathable, and comfortable. I'm never going back.\"",
+            "show_stars": true,
+            "star_count": 5,
+            "author_name": "— Sarah M."
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "review_text": "\"Finally a brand that cares about what goes on your skin. Love Bam!\"",
+            "show_stars": true,
+            "star_count": 5,
+            "author_name": "— Emily K."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

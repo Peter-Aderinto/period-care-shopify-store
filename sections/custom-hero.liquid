@@ -1,0 +1,1766 @@
+{% comment %}
+  Custom Hero Section - Bam Style
+  Fully customizable hero with image/video support
+  Works with overlaying header
+  ✅ FIXED: Font selection, mobile padding, text margins, edge gap precision
+  ✅ NOW FIXED: Uses fixed side spacing (like announcement bar) on desktop and large screens
+{% endcomment %}
+
+<section class="custom-hero" data-hero-section>
+  
+  <!-- MEDIA LAYER (Background Image or Video) -->
+  <div class="hero-media" data-hero-media>
+    {% if section.settings.media_type == 'video' %}
+      <!-- VIDEO -->
+      {% if section.settings.hero_video != blank %}
+        <video 
+          class="hero-media__video hero-media__video--desktop"
+          {% if section.settings.video_autoplay %}autoplay{% endif %}
+          {% if section.settings.video_loop %}loop{% endif %}
+          {% if section.settings.video_muted %}muted{% endif %}
+          {% unless section.settings.video_controls %}controls="false"{% endunless %}
+          playsinline
+          poster="{% if section.settings.hero_image != blank %}{{ section.settings.hero_image | image_url: width: 1600 }}{% endif %}"
+        >
+          <source src="{{ section.settings.hero_video | file_url }}" type="video/mp4">
+        </video>
+      {% endif %}
+      
+      {% if section.settings.hero_video_mobile != blank %}
+        <video 
+          class="hero-media__video hero-media__video--mobile"
+          {% if section.settings.mobile_video_autoplay %}autoplay{% endif %}
+          {% if section.settings.mobile_video_loop %}loop{% endif %}
+          {% if section.settings.mobile_video_muted %}muted{% endif %}
+          playsinline
+          poster="{% if section.settings.hero_image_mobile != blank %}{{ section.settings.hero_image_mobile | image_url: width: 800 }}{% endif %}"
+        >
+          <source src="{{ section.settings.hero_video_mobile | file_url }}" type="video/mp4">
+        </video>
+      {% endif %}
+    {% else %}
+      <!-- IMAGE -->
+      {% if section.settings.hero_image != blank %}
+        {{ section.settings.hero_image | image_url: width: 2000 | image_tag:
+           class: 'hero-media__image hero-media__image--desktop',
+           loading: 'eager',
+           widths: '600, 800, 1200, 1600, 2000'
+        }}
+      {% endif %}
+      
+      {% if section.settings.hero_image_mobile != blank %}
+        {{ section.settings.hero_image_mobile | image_url: width: 1000 | image_tag:
+           class: 'hero-media__image hero-media__image--mobile',
+           loading: 'eager',
+           widths: '400, 600, 800, 1000'
+        }}
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <!-- OVERLAY -->
+  {% if section.settings.show_overlay %}
+  <div class="hero-overlay" data-hero-overlay></div>
+  {% endif %}
+
+  <!-- CONTENT LAYER -->
+  <div class="hero-content" data-hero-content>
+    <div class="hero-content__inner">
+      
+      {% if section.settings.show_badge and section.settings.badge_text != blank %}
+      <div class="hero-badge">
+        {{ section.settings.badge_text }}
+      </div>
+      {% endif %}
+
+      {% comment %} HEADING — separate desktop/mobile variants {% endcomment %}
+      {%- assign _mobile_heading = section.settings.heading_mobile | default: section.settings.heading -%}
+      {% if section.settings.heading != blank %}
+      <h1 class="hero-heading hero-heading--desktop">
+        {{ section.settings.heading }}
+      </h1>
+      {% endif %}
+      {% if _mobile_heading != blank %}
+      <h1 class="hero-heading hero-heading--mobile">
+        {{ _mobile_heading }}
+      </h1>
+      {% endif %}
+
+      {% comment %} SUBTEXT — separate desktop/mobile variants {% endcomment %}
+      {%- assign _mobile_subtext = section.settings.subtext_mobile | default: section.settings.subtext -%}
+      {% if section.settings.subtext != blank %}
+      <div class="hero-subtext hero-subtext--desktop">
+        {{ section.settings.subtext }}
+      </div>
+      {% endif %}
+      {% if _mobile_subtext != blank %}
+      <div class="hero-subtext hero-subtext--mobile">
+        {{ _mobile_subtext }}
+      </div>
+      {% endif %}
+
+      {% if section.settings.show_buttons %}
+      <div class="hero-buttons">
+        {% if section.settings.button_1_text != blank %}
+        <a href="{{ section.settings.button_1_link }}" class="hero-button hero-button--primary">
+          {{ section.settings.button_1_text }}
+        </a>
+        {% endif %}
+
+        {% if section.settings.button_2_text != blank %}
+        <a href="{{ section.settings.button_2_link }}" class="hero-button hero-button--secondary">
+          {{ section.settings.button_2_text }}
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</section>
+
+<style>
+  /* ===================================
+     CUSTOM HERO SECTION
+     Bam Style - Z-INDEX FIXED VERSION
+     ================================== */
+  
+  {% comment %} Convert position shortcuts to flex values {% endcomment %}
+  {% liquid
+    assign pos_desktop = section.settings.content_position_desktop | split: '-'
+    assign pos_mobile = section.settings.content_position_mobile | split: '-'
+    
+    if pos_desktop[0] == 'top'
+      assign v_desktop = 'flex-start'
+    elsif pos_desktop[0] == 'center'
+      assign v_desktop = 'center'
+    else
+      assign v_desktop = 'flex-end'
+    endif
+    
+    if pos_desktop[1] == 'left'
+      assign h_desktop = 'flex-start'
+    elsif pos_desktop[1] == 'center'
+      assign h_desktop = 'center'
+    else
+      assign h_desktop = 'flex-end'
+    endif
+    
+    if pos_mobile[0] == 'top'
+      assign v_mobile = 'flex-start'
+    elsif pos_mobile[0] == 'center'
+      assign v_mobile = 'center'
+    else
+      assign v_mobile = 'flex-end'
+    endif
+    
+    if pos_mobile[1] == 'left'
+      assign h_mobile = 'flex-start'
+    elsif pos_mobile[1] == 'center'
+      assign h_mobile = 'center'
+    else
+      assign h_mobile = 'flex-end'
+    endif
+  %}
+  
+  {% comment %} Font family selection {% endcomment %}
+  {% liquid
+    if section.settings.heading_font == 'bricolage'
+      assign heading_font_family = '"Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    elsif section.settings.heading_font == 'apercu'
+      assign heading_font_family = '"Apercu Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    else
+      assign heading_font_family = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    endif
+    
+    if section.settings.subtext_font == 'bricolage'
+      assign subtext_font_family = '"Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    elsif section.settings.subtext_font == 'apercu'
+      assign subtext_font_family = '"Apercu Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    else
+      assign subtext_font_family = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    endif
+    
+    if section.settings.button_font == 'bricolage'
+      assign button_font_family = '"Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    elsif section.settings.button_font == 'apercu'
+      assign button_font_family = '"Apercu Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    else
+      assign button_font_family = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    endif
+  %}
+  
+  /* ===================================
+     CRITICAL Z-INDEX FIX
+     Hero section must stay BELOW the global header layer
+     ================================== */
+  
+  /* GLOBAL Z-INDEX SYSTEM (must match header) */
+  :root {
+    --z-base: 1;
+    --z-header: 9999;
+  }
+  
+  /* Remove ALL stacking context creators from hero section */
+  .custom-hero,
+  .custom-hero *,
+  .hero-media,
+  .hero-content,
+  .hero-content__inner,
+  .hero-button {
+    transform: none !important;
+    will-change: auto !important;
+  }
+  
+  /* ===================================
+     CUSTOM HERO CONTAINER
+     Fixed side spacing on all screen sizes (like announcement bar)
+     ================================== */
+  
+  .custom-hero {
+    position: relative;
+    z-index: var(--z-base);
+    
+    /* Mobile first */
+    width: calc(100% - {{ section.settings.side_spacing_mobile }}px);
+    margin: {{ section.settings.margin_top_mobile }}px auto {{ section.settings.margin_bottom_mobile }}px;
+    
+    height: {{ section.settings.section_height_mobile }}px;
+    
+    overflow: hidden;
+    background-color: {{ section.settings.background_color }};
+    {%- assign _br = section.settings.border_radius -%}
+    border-radius: clamp({{ _br }}px, {{ _br | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _br | times: 1.35 | round: 1 }}px);
+    {% if section.settings.enable_shadow %}
+    box-shadow: 0 4px 20px rgba(0, 0, 0, {{ section.settings.shadow_opacity | divided_by: 100.0 }});
+    {% endif %}
+  }
+
+  /* Tablet (iPad Air 820px, iPad Pro 1024px) */
+  @media screen and (min-width: 768px) {
+    .custom-hero {
+      {%- assign _st = section.settings.side_spacing_tablet -%}
+      width: calc(100% - clamp({{ _st }}px, {{ _st | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _st | times: 1.35 | round: 1 }}px));
+      {%- assign _hd = section.settings.section_height_desktop -%}
+      height: clamp({{ _hd }}px, {{ _hd | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _hd | times: 1.35 | round: 1 }}px);
+      {%- assign _mt = section.settings.margin_top_desktop -%}
+      {%- assign _mb = section.settings.margin_bottom_desktop -%}
+      margin: clamp({{ _mt }}px, {{ _mt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _mt | times: 1.35 | round: 1 }}px) auto clamp({{ _mb }}px, {{ _mb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _mb | times: 1.35 | round: 1 }}px);
+    }
+  }
+
+  /* Desktop and all larger screens — fluid side spacing */
+  @media screen and (min-width: 990px) {
+    .custom-hero {
+      {%- assign _sd = section.settings.side_spacing_desktop -%}
+      width: calc(100% - clamp({{ _sd }}px, {{ _sd | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _sd | times: 1.35 | round: 1 }}px) * 2);
+      margin-left: auto;
+      margin-right: auto;
+      max-width: none;
+    }
+  }
+
+  /* ===================================
+     MEDIA LAYER
+     ================================== */
+  
+  .hero-media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .hero-media__image,
+  .hero-media__video {
+    width: 100%;
+    height: 100%;
+    object-fit: {{ section.settings.media_fit }};
+    object-position: {{ section.settings.image_position }};
+  }
+
+  /* Desktop/Mobile media toggle */
+  .hero-media__image--mobile,
+  .hero-media__video--mobile {
+    display: block;
+  }
+
+  .hero-media__image--desktop,
+  .hero-media__video--desktop {
+    display: none;
+  }
+
+  @media screen and (min-width: 768px) {
+    .hero-media__image--mobile,
+    .hero-media__video--mobile {
+      display: none;
+    }
+
+    .hero-media__image--desktop,
+    .hero-media__video--desktop {
+      display: block;
+    }
+  }
+
+  /* Media filters */
+  .hero-media__image {
+    filter: brightness({{ section.settings.image_brightness }}%);
+  }
+
+  /* ===================================
+     OVERLAY
+     ================================== */
+  
+  .hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: {{ section.settings.overlay_color }};
+    opacity: calc({{ section.settings.overlay_opacity_mobile }} / 100);
+    z-index: 2;
+    transition: opacity 0.3s ease;
+  }
+
+  @media screen and (min-width: 768px) {
+    .hero-overlay {
+      opacity: calc({{ section.settings.overlay_opacity_desktop }} / 100);
+    }
+  }
+
+  /* ===================================
+     CONTENT LAYER
+     ================================== */
+  
+  .hero-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    display: flex;
+    align-items: {{ v_mobile }};
+    justify-content: {{ h_mobile }};
+    padding: {{ section.settings.padding_top_mobile }}px {{ section.settings.padding_sides_mobile }}px {{ section.settings.padding_bottom_mobile }}px;
+  }
+
+  @media screen and (min-width: 768px) {
+    .hero-content {
+      align-items: {{ v_desktop }};
+      justify-content: {{ h_desktop }};
+      {%- assign _pt = section.settings.padding_top_desktop -%}
+      {%- assign _ps = section.settings.padding_sides_desktop -%}
+      {%- assign _pb = section.settings.padding_bottom_desktop -%}
+      padding: clamp({{ _pt }}px, {{ _pt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _pt | times: 1.35 | round: 1 }}px)
+               clamp({{ _ps }}px, {{ _ps | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ps | times: 1.35 | round: 1 }}px)
+               clamp({{ _pb }}px, {{ _pb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _pb | times: 1.35 | round: 1 }}px);
+    }
+  }
+
+  .hero-content__inner {
+    {%- assign _cmw = section.settings.content_max_width -%}
+    max-width: clamp({{ _cmw }}px, {{ _cmw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cmw | times: 1.35 | round: 1 }}px);
+    width: 100%;
+    text-align: {{ section.settings.text_align_mobile }};
+    animation: hero-fade-in 0.8s ease-out;
+  }
+
+  @media screen and (min-width: 768px) {
+    .hero-content__inner {
+      text-align: {{ section.settings.text_align_desktop }};
+    }
+  }
+
+  /* ===================================
+     BADGE
+     ================================== */
+  
+  .hero-badge {
+    display: inline-block;
+    {%- assign _bpy = section.settings.badge_padding_y -%}
+    {%- assign _bpx = section.settings.badge_padding_x -%}
+    padding: clamp({{ _bpy }}px, {{ _bpy | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bpy | times: 1.35 | round: 1 }}px) clamp({{ _bpx }}px, {{ _bpx | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bpx | times: 1.35 | round: 1 }}px);
+    background-color: {{ section.settings.badge_bg_color }};
+    color: {{ section.settings.badge_text_color }};
+    {%- assign _bfs = section.settings.badge_font_size -%}
+    font-size: clamp({{ _bfs }}px, {{ _bfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ section.settings.badge_font_weight }};
+    text-transform: {{ section.settings.badge_text_transform }};
+    letter-spacing: 0.05em;
+    {%- assign _bbr = section.settings.badge_border_radius -%}
+    border-radius: clamp({{ _bbr }}px, {{ _bbr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bbr | times: 1.35 | round: 1 }}px);
+    {%- assign _bmb = section.settings.badge_margin_bottom -%}
+    margin-bottom: clamp({{ _bmb }}px, {{ _bmb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bmb | times: 1.35 | round: 1 }}px);
+  }
+
+  /* ===================================
+     HEADING / SUBTEXT — Desktop vs Mobile toggle
+     ================================== */
+  .hero-heading--mobile,
+  .hero-subtext--mobile {
+    display: block;
+  }
+  .hero-heading--desktop,
+  .hero-subtext--desktop {
+    display: none;
+  }
+
+  @media screen and (min-width: 768px) {
+    .hero-heading--desktop,
+    .hero-subtext--desktop {
+      display: block;
+    }
+    .hero-heading--mobile,
+    .hero-subtext--mobile {
+      display: none;
+    }
+  }
+
+  /* ===================================
+     HEADING
+     ================================== */
+  
+  .hero-heading {
+    font-family: {{ heading_font_family }};
+    font-size: {{ section.settings.heading_size_mobile }}px;
+    font-weight: {{ section.settings.heading_weight }};
+    line-height: calc({{ section.settings.heading_line_height }} / 10);
+    color: {{ section.settings.heading_color }};
+    margin: {{ section.settings.heading_margin_top_mobile }}px {{ section.settings.heading_margin_sides_mobile }}px {{ section.settings.heading_margin_bottom_mobile }}px;
+    padding: 0 {{ section.settings.heading_padding_sides_mobile }}px;
+    letter-spacing: calc({{ section.settings.heading_letter_spacing }} / 100 * 1em);
+  }
+
+  @media screen and (min-width: 768px) {
+    .hero-heading {
+      {%- assign _hsd = section.settings.heading_size_desktop -%}
+      font-size: clamp({{ _hsd }}px, {{ _hsd | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _hsd | times: 1.35 | round: 1 }}px);
+      {%- assign _hmt = section.settings.heading_margin_top_desktop -%}
+      {%- assign _hms = section.settings.heading_margin_sides_desktop -%}
+      {%- assign _hmb = section.settings.heading_margin_bottom_desktop -%}
+      margin: clamp({{ _hmt }}px, {{ _hmt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _hmt | times: 1.35 | round: 1 }}px) clamp({{ _hms }}px, {{ _hms | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _hms | times: 1.35 | round: 1 }}px) clamp({{ _hmb }}px, {{ _hmb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _hmb | times: 1.35 | round: 1 }}px);
+      {%- assign _hps = section.settings.heading_padding_sides_desktop -%}
+      padding: 0 clamp({{ _hps }}px, {{ _hps | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _hps | times: 1.35 | round: 1 }}px);
+    }
+  }
+
+  /* ===================================
+     SUBTEXT
+     ================================== */
+  
+  .hero-subtext {
+    font-family: {{ subtext_font_family }};
+    font-size: {{ section.settings.subtext_size_mobile }}px;
+    font-weight: {{ section.settings.subtext_weight }};
+    line-height: calc({{ section.settings.subtext_line_height }} / 10);
+    color: {{ section.settings.subtext_color }};
+    {%- assign _smw = section.settings.subtext_max_width -%}
+    max-width: clamp({{ _smw }}px, {{ _smw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _smw | times: 1.35 | round: 1 }}px);
+    width: 100%;
+    margin: {{ section.settings.subtext_margin_top_mobile }}px {% if section.settings.text_align_mobile == 'center' %}auto{% else %}{{ section.settings.subtext_margin_sides_mobile }}px{% endif %} {{ section.settings.subtext_margin_bottom_mobile }}px;
+    padding: 0 {{ section.settings.subtext_padding_sides_mobile }}px;
+  }
+
+  @media screen and (min-width: 768px) {
+    .hero-subtext {
+      {%- assign _ssd = section.settings.subtext_size_desktop -%}
+      font-size: clamp({{ _ssd }}px, {{ _ssd | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ssd | times: 1.35 | round: 1 }}px);
+      {%- assign _smt = section.settings.subtext_margin_top_desktop -%}
+      {%- assign _smb = section.settings.subtext_margin_bottom_desktop -%}
+      margin: clamp({{ _smt }}px, {{ _smt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _smt | times: 1.35 | round: 1 }}px) {% if section.settings.text_align_desktop == 'center' %}auto{% else %}{%- assign _sms = section.settings.subtext_margin_sides_desktop -%}clamp({{ _sms }}px, {{ _sms | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _sms | times: 1.35 | round: 1 }}px){% endif %} clamp({{ _smb }}px, {{ _smb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _smb | times: 1.35 | round: 1 }}px);
+      {%- assign _sps = section.settings.subtext_padding_sides_desktop -%}
+      padding: 0 clamp({{ _sps }}px, {{ _sps | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _sps | times: 1.35 | round: 1 }}px);
+    }
+  }
+
+  /* ===================================
+     BUTTONS
+     ================================== */
+  
+  .hero-buttons {
+    display: flex;
+    {%- assign _bg = section.settings.button_gap -%}
+    gap: clamp({{ _bg }}px, {{ _bg | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bg | times: 1.35 | round: 1 }}px);
+    flex-direction: {{ section.settings.button_layout_mobile }};
+    align-items: center;
+    width: 100%;
+    {% if section.settings.text_align_mobile == 'center' %}
+    justify-content: center;
+    {% elsif section.settings.text_align_mobile == 'right' %}
+    justify-content: flex-end;
+    {% else %}
+    justify-content: flex-start;
+    {% endif %}
+  }
+
+  @media screen and (min-width: 768px) {
+    .hero-buttons {
+      flex-direction: {{ section.settings.button_layout_desktop }};
+      {% if section.settings.text_align_desktop == 'center' %}
+      justify-content: center;
+      {% elsif section.settings.text_align_desktop == 'right' %}
+      justify-content: flex-end;
+      {% else %}
+      justify-content: flex-start;
+      {% endif %}
+    }
+  }
+
+  .hero-button {
+    display: inline-block;
+    {%- assign _bpy = section.settings.button_padding_y -%}
+    {%- assign _bpx = section.settings.button_padding_x -%}
+    padding: clamp({{ _bpy }}px, {{ _bpy | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bpy | times: 1.35 | round: 1 }}px) clamp({{ _bpx }}px, {{ _bpx | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bpx | times: 1.35 | round: 1 }}px);
+    font-family: {{ button_font_family }};
+    {%- assign _btfs = section.settings.button_font_size -%}
+    font-size: clamp({{ _btfs }}px, {{ _btfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _btfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ section.settings.button_font_weight }};
+    text-decoration: none;
+    text-transform: {{ section.settings.button_text_transform }};
+    letter-spacing: 0.05em;
+    {%- assign _btr = section.settings.button_border_radius -%}
+    border-radius: clamp({{ _btr }}px, {{ _btr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _btr | times: 1.35 | round: 1 }}px);
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    {% if section.settings.button_width == 'full' %}
+    width: 100%;
+    text-align: center;
+    {% endif %}
+  }
+
+  .hero-button--primary {
+    background-color: {{ section.settings.button_1_bg }};
+    color: {{ section.settings.button_1_text_color }};
+    border: {{ section.settings.button_1_border_width }}px solid {{ section.settings.button_1_border_color }};
+  }
+
+  .hero-button--primary:hover {
+    background-color: {{ section.settings.button_1_bg_hover }};
+    color: {{ section.settings.button_1_text_hover }};
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .hero-button--secondary {
+    background-color: {{ section.settings.button_2_bg }};
+    color: {{ section.settings.button_2_text_color }};
+    border: {{ section.settings.button_2_border_width }}px solid {{ section.settings.button_2_border_color }};
+  }
+
+  .hero-button--secondary:hover {
+    background-color: {{ section.settings.button_2_bg_hover }};
+    color: {{ section.settings.button_2_text_hover }};
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  /* ===================================
+     ANIMATIONS - FIXED TO NOT USE TRANSFORM
+     ================================== */
+  
+  @keyframes hero-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ===================================
+     ACCESSIBILITY
+     ================================== */
+  
+  @media (prefers-reduced-motion: reduce) {
+    .hero-content__inner,
+    .hero-media__image,
+    .hero-media__video,
+    .hero-button {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  @media print {
+    .custom-hero {
+      page-break-inside: avoid;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Hero",
+  "class": "section-hero",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "✨ **Bam-Style Floating Panel Hero**: This hero creates a centered, contained panel that 'floats' on your page with visible white space on both sides - just like Bam. The hero never stretches edge-to-edge; it stays within a max-width container with controllable side spacing. Perfect for that modern, refined aesthetic."
+    },
+    {
+      "type": "header",
+      "content": "📐 Section Layout"
+    },
+    {
+      "type": "range",
+      "id": "section_width",
+      "min": 1000,
+      "max": 2000,
+      "step": 20,
+      "unit": "px",
+      "label": "Section Max Width",
+      "default": 1380,
+      "info": "Bam uses 1380px. This is the maximum width of the hero panel."
+    },
+    {
+      "type": "paragraph",
+      "content": "**💨 Side Spacing (White Space)**: Controls how much white space appears on left/right of the hero panel"
+    },
+    {
+      "type": "range",
+      "id": "side_spacing_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "label": "Side Spacing (Desktop)",
+      "default": 32,
+      "info": "White space on each side of hero panel on large screens (1200px+). Step is 2px (allows 32px, 40px, etc.)"
+    },
+    {
+      "type": "range",
+      "id": "side_spacing_tablet",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Side Spacing (Tablet)",
+      "default": 40,
+      "info": "White space on each side on tablets (768px - 1199px)"
+    },
+    {
+      "type": "range",
+      "id": "side_spacing_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Side Spacing (Mobile)",
+      "default": 20,
+      "info": "White space on each side on mobile (under 768px). Step is 2px for better control."
+    },
+    {
+      "type": "range",
+      "id": "section_height_desktop",
+      "min": 400,
+      "max": 1000,
+      "step": 20,
+      "unit": "px",
+      "label": "Height (Desktop)",
+      "default": 720
+    },
+    {
+      "type": "range",
+      "id": "section_height_mobile",
+      "min": 300,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "label": "Height (Mobile)",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border Radius",
+      "default": 16,
+      "info": "Bam uses ~16px rounded corners. Set to 0 for sharp edges."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_shadow",
+      "label": "Enable Drop Shadow",
+      "default": false,
+      "info": "Add subtle shadow to enhance the floating panel effect"
+    },
+    {
+      "type": "range",
+      "id": "shadow_opacity",
+      "min": 0,
+      "max": 30,
+      "step": 5,
+      "unit": "%",
+      "label": "Shadow Opacity",
+      "default": 10,
+      "info": "Only applies if shadow is enabled"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#F5F5F5"
+    },
+    {
+      "type": "header",
+      "content": "🎬 Media"
+    },
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "Media Type",
+      "options": [
+        { "value": "image", "label": "Image" },
+        { "value": "video", "label": "Video" }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero Image (Desktop)"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image_mobile",
+      "label": "Hero Image (Mobile)"
+    },
+    {
+      "type": "video_url",
+      "id": "hero_video",
+      "label": "Video (Desktop)",
+      "accept": ["youtube", "vimeo"],
+      "info": "Upload video or paste YouTube/Vimeo URL"
+    },
+    {
+      "type": "video_url",
+      "id": "hero_video_mobile",
+      "label": "Video (Mobile)",
+      "accept": ["youtube", "vimeo"],
+      "info": "Upload video or paste YouTube/Vimeo URL"
+    },
+    {
+      "type": "select",
+      "id": "media_fit",
+      "label": "Media Fit",
+      "options": [
+        { "value": "cover", "label": "Cover" },
+        { "value": "contain", "label": "Contain" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image Position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "top center", "label": "Top" },
+        { "value": "bottom center", "label": "Bottom" },
+        { "value": "center left", "label": "Left" },
+        { "value": "center right", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "range",
+      "id": "image_brightness",
+      "min": 50,
+      "max": 150,
+      "step": 5,
+      "unit": "%",
+      "label": "Image Brightness",
+      "default": 100
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_zoom",
+      "label": "Enable Zoom Effect",
+      "default": false,
+      "info": "⚠️ Currently disabled to prevent z-index issues"
+    },
+    {
+      "type": "checkbox",
+      "id": "video_autoplay",
+      "label": "Video Autoplay (Desktop)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "video_loop",
+      "label": "Video Loop (Desktop)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "video_muted",
+      "label": "Video Muted (Desktop)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "video_controls",
+      "label": "Show Video Controls",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_video_autoplay",
+      "label": "Video Autoplay (Mobile)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_video_loop",
+      "label": "Video Loop (Mobile)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_video_muted",
+      "label": "Video Muted (Mobile)",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "🎨 Overlay"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_overlay",
+      "label": "Show Overlay",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay Opacity (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay Opacity (Mobile)",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "📍 Content Position"
+    },
+    {
+      "type": "select",
+      "id": "content_position_desktop",
+      "label": "Content Position (Desktop)",
+      "options": [
+        { "value": "top-left", "label": "↖ Top Left" },
+        { "value": "top-center", "label": "↑ Top Center" },
+        { "value": "top-right", "label": "↗ Top Right" },
+        { "value": "center-left", "label": "← Center Left" },
+        { "value": "center-center", "label": "• Center" },
+        { "value": "center-right", "label": "→ Center Right" },
+        { "value": "bottom-left", "label": "↙ Bottom Left" },
+        { "value": "bottom-center", "label": "↓ Bottom Center" },
+        { "value": "bottom-right", "label": "↘ Bottom Right" }
+      ],
+      "default": "center-left",
+      "info": "Choose where your content appears in the hero section"
+    },
+    {
+      "type": "select",
+      "id": "content_position_mobile",
+      "label": "Content Position (Mobile)",
+      "options": [
+        { "value": "top-left", "label": "↖ Top Left" },
+        { "value": "top-center", "label": "↑ Top Center" },
+        { "value": "top-right", "label": "↗ Top Right" },
+        { "value": "center-left", "label": "← Center Left" },
+        { "value": "center-center", "label": "• Center" },
+        { "value": "center-right", "label": "→ Center Right" },
+        { "value": "bottom-left", "label": "↙ Bottom Left" },
+        { "value": "bottom-center", "label": "↓ Bottom Center" },
+        { "value": "bottom-right", "label": "↘ Bottom Right" }
+      ],
+      "default": "center-left",
+      "info": "Choose where your content appears on mobile"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "min": 400,
+      "max": 1000,
+      "step": 20,
+      "unit": "px",
+      "label": "Content Max Width",
+      "default": 600
+    },
+    {
+      "type": "header",
+      "content": "📏 Spacing - Container Padding"
+    },
+    {
+      "type": "paragraph",
+      "content": "Control the internal padding of the hero container (space between edge and content)"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top (Desktop)",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom (Desktop)",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_sides_desktop",
+      "min": 20,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Sides (Desktop)",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Top (Mobile)",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Bottom (Mobile)",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_sides_mobile",
+      "min": 16,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Sides (Mobile)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "margin_top_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Margin Top (Desktop)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Margin Bottom (Desktop)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_top_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Margin Top (Mobile)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Margin Bottom (Mobile)",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "🏷️ Badge"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show Badge",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+      "default": "NEW"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg_color",
+      "label": "Badge Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Badge Text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "badge_font_size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Badge Font Size",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "badge_font_weight",
+      "label": "Badge Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "select",
+      "id": "badge_text_transform",
+      "label": "Badge Transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "badge_padding_y",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Badge Padding Y",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "badge_padding_x",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Badge Padding X",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "badge_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Badge Radius",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "badge_margin_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Badge Margin Bottom",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "✏️ Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading (Desktop)",
+      "default": "Period care that respects your body."
+    },
+    {
+      "type": "textarea",
+      "id": "heading_mobile",
+      "label": "Heading (Mobile)",
+      "info": "Leave blank to use the desktop heading on mobile"
+    },
+    {
+      "type": "select",
+      "id": "heading_font",
+      "label": "Heading Font Family",
+      "options": [
+        { "value": "bricolage", "label": "Bricolage Grotesque" },
+        { "value": "apercu", "label": "Apercu Pro" },
+        { "value": "system", "label": "System Default" }
+      ],
+      "default": "bricolage",
+      "info": "Choose between Bricolage Grotesque, Apercu Pro, or system default"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 24,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Size (Desktop)",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Size (Mobile)",
+      "default": 36
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "label": "Line Height",
+      "default": 12,
+      "info": "Value will be divided by 10"
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "min": -5,
+      "max": 10,
+      "step": 1,
+      "label": "Letter Spacing",
+      "default": -2,
+      "info": "Value will be divided by 100"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "📐 Heading Margins"
+    },
+    {
+      "type": "paragraph",
+      "content": "Control the spacing around the heading text for precise positioning"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_top_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Top (Desktop)",
+      "default": 0,
+      "info": "Space above heading on desktop"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Bottom (Desktop)",
+      "default": 16,
+      "info": "Space below heading on desktop"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_sides_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Left/Right (Desktop)",
+      "default": 0,
+      "info": "Horizontal margin on desktop"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_top_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Top (Mobile)",
+      "default": 0,
+      "info": "Space above heading on mobile"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Bottom (Mobile)",
+      "default": 16,
+      "info": "Space below heading on mobile"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_sides_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Left/Right (Mobile)",
+      "default": 0,
+      "info": "Horizontal margin on mobile"
+    },
+    {
+      "type": "header",
+      "content": "📐 Heading Padding (Sides)"
+    },
+    {
+      "type": "paragraph",
+      "content": "Control the internal padding on left/right of the heading text"
+    },
+    {
+      "type": "range",
+      "id": "heading_padding_sides_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Left/Right (Desktop)",
+      "default": 0,
+      "info": "Internal horizontal padding on desktop"
+    },
+    {
+      "type": "range",
+      "id": "heading_padding_sides_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Left/Right (Mobile)",
+      "default": 0,
+      "info": "Internal horizontal padding on mobile"
+    },
+    {
+      "type": "header",
+      "content": "📝 Subtext"
+    },
+    {
+      "type": "richtext",
+      "id": "subtext",
+      "label": "Subtext (Desktop)",
+      "default": "<p>Discover our range.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "subtext_mobile",
+      "label": "Subtext (Mobile)",
+      "info": "Leave blank to use the desktop subtext on mobile"
+    },
+    {
+      "type": "select",
+      "id": "subtext_font",
+      "label": "Subtext Font Family",
+      "options": [
+        { "value": "bricolage", "label": "Bricolage Grotesque" },
+        { "value": "apercu", "label": "Apercu Pro" },
+        { "value": "system", "label": "System Default" }
+      ],
+      "default": "apercu",
+      "info": "Choose between Bricolage Grotesque, Apercu Pro, or system default"
+    },
+    {
+      "type": "range",
+      "id": "subtext_size_desktop",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Size (Desktop)",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "subtext_size_mobile",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Size (Mobile)",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "subtext_weight",
+      "label": "Weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "range",
+      "id": "subtext_line_height",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "label": "Line Height",
+      "default": 16,
+      "info": "Value will be divided by 10"
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "Color",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "subtext_max_width",
+      "min": 300,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "label": "Max Width",
+      "default": 500
+    },
+    {
+      "type": "header",
+      "content": "📐 Subtext Margins"
+    },
+    {
+      "type": "paragraph",
+      "content": "Control the spacing around the subtext for precise positioning"
+    },
+    {
+      "type": "range",
+      "id": "subtext_margin_top_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Top (Desktop)",
+      "default": 0,
+      "info": "Space above subtext on desktop"
+    },
+    {
+      "type": "range",
+      "id": "subtext_margin_bottom_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Bottom (Desktop)",
+      "default": 32,
+      "info": "Space below subtext on desktop"
+    },
+    {
+      "type": "range",
+      "id": "subtext_margin_sides_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Left/Right (Desktop)",
+      "default": 0,
+      "info": "Horizontal margin on desktop"
+    },
+    {
+      "type": "range",
+      "id": "subtext_margin_top_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Top (Mobile)",
+      "default": 0,
+      "info": "Space above subtext on mobile"
+    },
+    {
+      "type": "range",
+      "id": "subtext_margin_bottom_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Bottom (Mobile)",
+      "default": 32,
+      "info": "Space below subtext on mobile"
+    },
+    {
+      "type": "range",
+      "id": "subtext_margin_sides_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Margin Left/Right (Mobile)",
+      "default": 0,
+      "info": "Horizontal margin on mobile"
+    },
+    {
+      "type": "header",
+      "content": "📐 Subtext Padding (Sides)"
+    },
+    {
+      "type": "paragraph",
+      "content": "Control the internal padding on left/right of the subtext"
+    },
+    {
+      "type": "range",
+      "id": "subtext_padding_sides_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Left/Right (Desktop)",
+      "default": 0,
+      "info": "Internal horizontal padding on desktop"
+    },
+    {
+      "type": "range",
+      "id": "subtext_padding_sides_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Left/Right (Mobile)",
+      "default": 0,
+      "info": "Internal horizontal padding on mobile"
+    },
+    {
+      "type": "header",
+      "content": "🎯 Alignment"
+    },
+    {
+      "type": "select",
+      "id": "text_align_desktop",
+      "label": "Text Align (Desktop)",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "text_align_mobile",
+      "label": "Text Align (Mobile)",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "🔘 Buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buttons",
+      "label": "Show Buttons",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_1_text",
+      "label": "Button 1 Text",
+      "default": "REFRESH YOUR ROUTINE"
+    },
+    {
+      "type": "url",
+      "id": "button_1_link",
+      "label": "Button 1 Link"
+    },
+    {
+      "type": "color",
+      "id": "button_1_bg",
+      "label": "Button 1 BG",
+      "default": "#8B1874"
+    },
+    {
+      "type": "color",
+      "id": "button_1_text_color",
+      "label": "Button 1 Text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_1_bg_hover",
+      "label": "Button 1 Hover BG",
+      "default": "#6B1158"
+    },
+    {
+      "type": "color",
+      "id": "button_1_text_hover",
+      "label": "Button 1 Hover Text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_1_border_color",
+      "label": "Button 1 Border",
+      "default": "#8B1874"
+    },
+    {
+      "type": "range",
+      "id": "button_1_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Button 1 Border Width",
+      "default": 0
+    },
+    {
+      "type": "text",
+      "id": "button_2_text",
+      "label": "Button 2 Text"
+    },
+    {
+      "type": "url",
+      "id": "button_2_link",
+      "label": "Button 2 Link"
+    },
+    {
+      "type": "color",
+      "id": "button_2_bg",
+      "label": "Button 2 BG",
+      "default": "transparent"
+    },
+    {
+      "type": "color",
+      "id": "button_2_text_color",
+      "label": "Button 2 Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_2_bg_hover",
+      "label": "Button 2 Hover BG",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_2_text_hover",
+      "label": "Button 2 Hover Text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_2_border_color",
+      "label": "Button 2 Border",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "button_2_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Button 2 Border Width",
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "🔘 Button Style"
+    },
+    {
+      "type": "select",
+      "id": "button_font",
+      "label": "Button Font Family",
+      "options": [
+        { "value": "bricolage", "label": "Bricolage Grotesque" },
+        { "value": "apercu", "label": "Apercu Pro" },
+        { "value": "system", "label": "System Default" }
+      ],
+      "default": "apercu",
+      "info": "Choose between Bricolage Grotesque, Apercu Pro, or system default"
+    },
+    {
+      "type": "range",
+      "id": "button_padding_y",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Y",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_padding_x",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding X",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "button_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "select",
+      "id": "button_text_transform",
+      "label": "Text Transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Border Radius",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "button_gap",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap Between Buttons",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "button_layout_desktop",
+      "label": "Layout (Desktop)",
+      "options": [
+        { "value": "row", "label": "Horizontal" },
+        { "value": "column", "label": "Vertical" }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "select",
+      "id": "button_layout_mobile",
+      "label": "Layout (Mobile)",
+      "options": [
+        { "value": "row", "label": "Horizontal" },
+        { "value": "column", "label": "Vertical" }
+      ],
+      "default": "column"
+    },
+    {
+      "type": "select",
+      "id": "button_width",
+      "label": "Width (Mobile)",
+      "options": [
+        { "value": "auto", "label": "Auto" },
+        { "value": "full", "label": "Full Width" }
+      ],
+      "default": "auto"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Hero"
+    }
+  ]
+}
+{% endschema %}

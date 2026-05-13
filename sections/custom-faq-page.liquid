@@ -1,0 +1,1338 @@
+{% comment %}
+  Custom FAQ Page Section
+  ========================
+  Desktop: 2-column layout — left sticky category nav, right accordion content
+  Mobile: stacked layout — nav becomes horizontal scrollable bar
+  Uses IntersectionObserver for scrollspy (no jQuery)
+  Accessible accordion with aria attributes
+
+  BLOCK ORDER: Place category blocks, followed by item blocks beneath each.
+  Items are grouped under the category block that precedes them in the list.
+{% endcomment %}
+
+{%- assign sid = section.id -%}
+{%- assign s = section.settings -%}
+
+<div class="custom-faq-page-{{ sid }}">
+  <div class="faq-wrapper-{{ sid }}">
+
+    <!-- ========== LEFT SIDEBAR NAV ========== -->
+    <aside class="faq-sidebar-{{ sid }}" data-faq-sidebar>
+      <div class="faq-sidebar__inner-{{ sid }}">
+        {% if s.nav_heading != blank %}
+          <h2 class="faq-sidebar__heading-{{ sid }}">{{ s.nav_heading }}</h2>
+        {% endif %}
+
+        <nav class="faq-sidebar__nav-{{ sid }}" aria-label="FAQ categories">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'category' -%}
+              {%- assign cat_slug = block.settings.custom_id | default: block.settings.title | handleize -%}
+              <a href="#faq-{{ cat_slug }}-{{ sid }}"
+                 class="faq-sidebar__link-{{ sid }}"
+                 data-faq-nav-link="{{ cat_slug }}"
+                 {{ block.shopify_attributes }}>
+                {{ block.settings.title }}
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        </nav>
+      </div>
+    </aside>
+
+    <!-- ========== RIGHT CONTENT ========== -->
+    <div class="faq-main-{{ sid }}" data-faq-main>
+      {%- assign cat_open = false -%}
+      {%- assign item_index = 0 -%}
+
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'category' -%}
+          {%- if cat_open -%}</section>{%- endif -%}
+          {%- assign cat_slug = block.settings.custom_id | default: block.settings.title | handleize -%}
+          <section
+            class="faq-category-{{ sid }}"
+            id="faq-{{ cat_slug }}-{{ sid }}"
+            data-faq-category="{{ cat_slug }}"
+            {{ block.shopify_attributes }}>
+            <h3 class="faq-category__title-{{ sid }}">{{ block.settings.title }}</h3>
+          {%- assign cat_open = true -%}
+
+        {%- elsif block.type == 'item' and cat_open -%}
+          {%- assign item_index = item_index | plus: 1 -%}
+          {%- assign panel_id = 'faq-panel-' | append: sid | append: '-' | append: item_index -%}
+
+          <div class="faq-accordion-{{ sid }}" data-faq-accordion {{ block.shopify_attributes }}>
+            <button
+              class="faq-accordion__trigger-{{ sid }}"
+              type="button"
+              aria-expanded="false"
+              aria-controls="{{ panel_id }}">
+              <span class="faq-accordion__question-{{ sid }}">{{ block.settings.question }}</span>
+              <span class="faq-accordion__icon-{{ sid }}" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="20" cy="20" r="20" fill="currentColor"/>
+                  <line class="icon-h" x1="12" y1="20" x2="28" y2="20" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                  <line class="icon-v" x1="20" y1="12" x2="20" y2="28" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </button>
+            <div
+              class="faq-accordion__panel-{{ sid }}"
+              id="{{ panel_id }}"
+              role="region"
+              aria-hidden="true">
+              <div class="faq-accordion__answer-{{ sid }}">
+                {{ block.settings.answer }}
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if cat_open -%}</section>{%- endif -%}
+    </div>
+
+  </div>
+</div>
+
+<style>
+  /* ===================================================================
+     SECTION WRAPPER
+     =================================================================== */
+  .custom-faq-page-{{ sid }} {
+    {%- assign _spt = s.section_padding_top | default: 32 -%}
+    {%- assign _spr = s.section_padding_right | default: 32 -%}
+    {%- assign _spb = s.section_padding_bottom | default: 32 -%}
+    {%- assign _spl = s.section_padding_left | default: 32 -%}
+    padding: clamp({{ _spt }}px, {{ _spt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spt | times: 1.35 | round: 1 }}px)
+             clamp({{ _spr }}px, {{ _spr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spr | times: 1.35 | round: 1 }}px)
+             clamp({{ _spb }}px, {{ _spb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spb | times: 1.35 | round: 1 }}px)
+             clamp({{ _spl }}px, {{ _spl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spl | times: 1.35 | round: 1 }}px);
+    background-color: {{ s.background_color | default: '#ffffff' }};
+    {% if s.font_family == 'apercu' %}
+      font-family: 'Apercu Pro', sans-serif;
+    {% elsif s.font_family == 'montserrat' %}
+      font-family: 'Montserrat', sans-serif;
+    {% elsif s.font_family == 'system' %}
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% else %}
+      font-family: 'Bricolage Grotesque', sans-serif;
+    {% endif %}
+  }
+
+  /* ===================================================================
+     2-COLUMN GRID (Desktop)
+     =================================================================== */
+  .faq-wrapper-{{ sid }} {
+    {%- assign _mw = s.max_width | default: 1200 -%}
+    max-width: clamp({{ _mw }}px, {{ _mw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _mw | times: 1.35 | round: 1 }}px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    {%- assign _cg = s.column_gap | default: 32 -%}
+    gap: clamp({{ _cg }}px, {{ _cg | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cg | times: 1.35 | round: 1 }}px);
+    align-items: stretch;
+  }
+
+  /* ===================================================================
+     LEFT SIDEBAR (stretches full row height for sticky to work)
+     =================================================================== */
+  .faq-sidebar-{{ sid }} {
+    /* No visual styles here — the aside stretches to the full grid row
+       height so the inner sticky wrapper has room to scroll within */
+  }
+
+  /* Sticky inner wrapper — holds the visual nav card */
+  .faq-sidebar__inner-{{ sid }} {
+    {%- assign _sto = s.nav_sticky_offset | default: 32 -%}
+    position: sticky;
+    top: clamp({{ _sto }}px, {{ _sto | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _sto | times: 1.35 | round: 1 }}px);
+    background-color: {{ s.nav_background_color | default: '#F3EEF2' }};
+    {%- assign _nbr = s.nav_border_radius | default: 12 -%}
+    border-radius: clamp({{ _nbr }}px, {{ _nbr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _nbr | times: 1.35 | round: 1 }}px);
+    {%- assign _npt = s.nav_padding_top | default: 48 -%}
+    {%- assign _npr = s.nav_padding_right | default: 24 -%}
+    {%- assign _npb = s.nav_padding_bottom | default: 32 -%}
+    {%- assign _npl = s.nav_padding_left | default: 24 -%}
+    padding: clamp({{ _npt }}px, {{ _npt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _npt | times: 1.35 | round: 1 }}px)
+             clamp({{ _npr }}px, {{ _npr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _npr | times: 1.35 | round: 1 }}px)
+             clamp({{ _npb }}px, {{ _npb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _npb | times: 1.35 | round: 1 }}px)
+             clamp({{ _npl }}px, {{ _npl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _npl | times: 1.35 | round: 1 }}px);
+    {%- assign _lch = s.left_column_height | default: 300 -%}
+    min-height: clamp({{ _lch }}px, {{ _lch | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _lch | times: 1.35 | round: 1 }}px);
+  }
+
+  .faq-sidebar__heading-{{ sid }} {
+    {%- assign _nhfs = s.nav_heading_font_size | default: 36 -%}
+    font-size: clamp({{ _nhfs }}px, {{ _nhfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _nhfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ s.nav_heading_font_weight | default: '600' }};
+    color: {{ s.nav_heading_color | default: '#810050' }};
+    {%- assign _nhms = s.nav_heading_margin_bottom | default: 20 -%}
+    margin: 0 0 clamp({{ _nhms }}px, {{ _nhms | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _nhms | times: 1.35 | round: 1 }}px) 0;
+    line-height: 1.2;
+  }
+
+  .faq-sidebar__nav-{{ sid }} {
+    display: flex;
+    flex-direction: column;
+    {%- assign _nls = s.nav_link_spacing | default: 8 -%}
+    gap: clamp({{ _nls }}px, {{ _nls | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _nls | times: 1.35 | round: 1 }}px);
+  }
+
+  .faq-sidebar__link-{{ sid }} {
+    {%- assign _nlfs = s.nav_link_font_size | default: 24 -%}
+    font-size: clamp({{ _nlfs }}px, {{ _nlfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _nlfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ s.nav_link_font_weight | default: '600' }};
+    color: {{ s.nav_link_color | default: '#810050' }};
+    text-decoration: none;
+    text-transform: {{ s.nav_link_text_transform | default: 'uppercase' }};
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    {%- assign _nlp = s.nav_link_padding | default: 8 -%}
+    padding: clamp({{ _nlp }}px, {{ _nlp | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _nlp | times: 1.35 | round: 1 }}px) 0;
+    transition: color 0.2s ease, font-weight 0.2s ease;
+    border: none;
+    background: none;
+  }
+
+  .faq-sidebar__link-{{ sid }}:hover {
+    color: {{ s.nav_link_active_color | default: '#810050' }};
+  }
+
+  .faq-sidebar__link-{{ sid }}.is-active {
+    color: {{ s.nav_link_active_color | default: '#810050' }};
+    font-weight: {{ s.nav_link_active_font_weight | default: '700' }};
+  }
+
+  /* ===================================================================
+     RIGHT CONTENT AREA
+     =================================================================== */
+  .faq-main-{{ sid }} {
+    background-color: {{ s.content_background_color | default: '#ffffff' }};
+    {%- assign _cbr = s.content_border_radius | default: 12 -%}
+    border-radius: clamp({{ _cbr }}px, {{ _cbr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cbr | times: 1.35 | round: 1 }}px);
+    {%- assign _cpt = s.content_padding_top | default: 40 -%}
+    {%- assign _cpr = s.content_padding_right | default: 24 -%}
+    {%- assign _cpb = s.content_padding_bottom | default: 32 -%}
+    {%- assign _cpl = s.content_padding_left | default: 24 -%}
+    padding: clamp({{ _cpt }}px, {{ _cpt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cpt | times: 1.35 | round: 1 }}px)
+             clamp({{ _cpr }}px, {{ _cpr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cpr | times: 1.35 | round: 1 }}px)
+             clamp({{ _cpb }}px, {{ _cpb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cpb | times: 1.35 | round: 1 }}px)
+             clamp({{ _cpl }}px, {{ _cpl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cpl | times: 1.35 | round: 1 }}px);
+    {%- assign _rch = s.right_column_height | default: 1182 -%}
+    min-height: clamp({{ _rch }}px, {{ _rch | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _rch | times: 1.35 | round: 1 }}px);
+    {% if s.content_show_border %}
+    border: 1px solid {{ s.content_border_color | default: '#e5e5e5' }};
+    {% endif %}
+  }
+
+  /* ===================================================================
+     CATEGORY SECTIONS
+     =================================================================== */
+  .faq-category-{{ sid }} {
+    {%- assign _cmb = s.category_spacing | default: 64 -%}
+    padding-bottom: clamp({{ _cmb }}px, {{ _cmb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cmb | times: 1.35 | round: 1 }}px);
+  }
+
+  .faq-category-{{ sid }}:last-child {
+    padding-bottom: 0;
+  }
+
+  .faq-category__title-{{ sid }} {
+    {%- assign _ctfs = s.category_font_size | default: 32 -%}
+    font-size: clamp({{ _ctfs }}px, {{ _ctfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ctfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ s.category_font_weight | default: '600' }};
+    color: {{ s.category_color | default: '#810050' }};
+    text-transform: {{ s.category_text_transform | default: 'uppercase' }};
+    letter-spacing: 0.02em;
+    {%- assign _ctmb = s.category_title_margin_bottom | default: 16 -%}
+    margin: 0 0 clamp({{ _ctmb }}px, {{ _ctmb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ctmb | times: 1.35 | round: 1 }}px) 0;
+    line-height: 1.2;
+  }
+
+  /* ===================================================================
+     ACCORDION ITEMS
+     =================================================================== */
+  .faq-accordion-{{ sid }} {
+    border-bottom: 1px solid {{ s.divider_color | default: '#E8DDE6' }};
+  }
+
+  .faq-accordion-{{ sid }}:first-of-type {
+    border-top: none;
+  }
+
+  .faq-accordion__trigger-{{ sid }} {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    {%- assign _ipv = s.item_padding_vertical | default: 18 -%}
+    padding: clamp({{ _ipv }}px, {{ _ipv | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ipv | times: 1.35 | round: 1 }}px) 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    gap: 16px;
+  }
+
+  .faq-accordion__question-{{ sid }} {
+    {%- assign _qfs = s.question_font_size | default: 20 -%}
+    font-size: clamp({{ _qfs }}px, {{ _qfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _qfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ s.question_font_weight | default: '600' }};
+    color: {{ s.question_color | default: '#810050' }};
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  /* Icon — filled circle with white + / – */
+  .faq-accordion__icon-{{ sid }} {
+    flex-shrink: 0;
+    {%- assign _is = s.icon_size | default: 40 -%}
+    width: clamp({{ _is }}px, {{ _is | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _is | times: 1.35 | round: 1 }}px);
+    height: clamp({{ _is }}px, {{ _is | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _is | times: 1.35 | round: 1 }}px);
+    color: {{ s.icon_color | default: '#810050' }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .faq-accordion__icon-{{ sid }} svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .faq-accordion__icon-{{ sid }} .icon-v {
+    transition: transform 0.3s ease;
+    transform-origin: center;
+  }
+
+  .faq-accordion-{{ sid }}.is-open .faq-accordion__icon-{{ sid }} .icon-v {
+    transform: rotate(90deg);
+  }
+
+  /* Panel — animated expand/collapse */
+  .faq-accordion__panel-{{ sid }} {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+
+  .faq-accordion__answer-{{ sid }} {
+    {%- assign _afs = s.answer_font_size | default: 20 -%}
+    font-size: clamp({{ _afs }}px, {{ _afs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _afs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ s.answer_font_weight | default: '600' }};
+    color: {{ s.answer_color | default: '#810050' }};
+    line-height: 1.5;
+    {%- assign _apb = s.answer_padding_bottom | default: 20 -%}
+    padding-bottom: clamp({{ _apb }}px, {{ _apb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _apb | times: 1.35 | round: 1 }}px);
+  }
+
+  .faq-accordion__answer-{{ sid }} p {
+    margin: 0 0 0.75em 0;
+  }
+
+  .faq-accordion__answer-{{ sid }} p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ===================================================================
+     TABLET (768px – 1024px)
+     =================================================================== */
+  @media screen and (min-width: 768px) and (max-width: 1024px) {
+    .faq-wrapper-{{ sid }} {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .faq-sidebar__heading-{{ sid }} {
+      {%- assign _nhfs = s.nav_heading_font_size | default: 36 -%}
+      font-size: clamp({{ _nhfs | times: 0.75 | round: 1 }}px, {{ _nhfs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _nhfs }}px);
+    }
+
+    .faq-sidebar__link-{{ sid }} {
+      {%- assign _nlfs = s.nav_link_font_size | default: 24 -%}
+      font-size: clamp({{ _nlfs | times: 0.75 | round: 1 }}px, {{ _nlfs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _nlfs }}px);
+    }
+
+    .faq-category__title-{{ sid }} {
+      {%- assign _ctfs = s.category_font_size | default: 32 -%}
+      font-size: clamp({{ _ctfs | times: 0.75 | round: 1 }}px, {{ _ctfs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _ctfs }}px);
+    }
+
+    .faq-accordion__question-{{ sid }} {
+      {%- assign _qfs = s.question_font_size | default: 20 -%}
+      font-size: clamp({{ _qfs | times: 0.85 | round: 1 }}px, {{ _qfs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _qfs }}px);
+    }
+
+    .faq-accordion__answer-{{ sid }} {
+      {%- assign _afs = s.answer_font_size | default: 20 -%}
+      font-size: clamp({{ _afs | times: 0.85 | round: 1 }}px, {{ _afs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _afs }}px);
+    }
+  }
+
+  /* ===================================================================
+     MOBILE (max-width: 767px)
+     =================================================================== */
+  @media screen and (max-width: 767px) {
+    .custom-faq-page-{{ sid }} {
+      padding: {{ s.mobile_section_padding_top | default: 32 }}px
+               {{ s.mobile_section_padding_right | default: 16 }}px
+               {{ s.mobile_section_padding_bottom | default: 32 }}px
+               {{ s.mobile_section_padding_left | default: 16 }}px;
+    }
+
+    .faq-wrapper-{{ sid }} {
+      grid-template-columns: 1fr;
+      gap: {{ s.mobile_column_gap | default: 24 }}px;
+    }
+
+    /* Hide sidebar navigation entirely on mobile */
+    .faq-sidebar-{{ sid }} {
+      display: none;
+    }
+
+    /* Content */
+    .faq-main-{{ sid }} {
+      padding: {{ s.mobile_content_padding | default: 24 }}px;
+      border-radius: {{ s.mobile_content_border_radius | default: 10 }}px;
+      min-height: auto;
+    }
+
+    .faq-category__title-{{ sid }} {
+      font-size: 24px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .faq-accordion__question-{{ sid }} {
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .faq-accordion__answer-{{ sid }} {
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .faq-accordion__icon-{{ sid }} {
+      width: {{ s.mobile_icon_size | default: 32 }}px;
+      height: {{ s.mobile_icon_size | default: 32 }}px;
+    }
+  }
+
+  /* ===================================================================
+     LARGE SCREEN (1441px+)
+     =================================================================== */
+  @media screen and (min-width: 1441px) {
+    .faq-wrapper-{{ sid }} {
+      max-width: 100%;
+    }
+  }
+
+  /* ===================================================================
+     ACCESSIBILITY
+     =================================================================== */
+  @media (prefers-reduced-motion: reduce) {
+    .faq-accordion__panel-{{ sid }},
+    .faq-accordion__icon-{{ sid }} .icon-v {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  var sid = '{{ sid }}';
+  var root = document.querySelector('.custom-faq-page-' + sid);
+  if (!root) return;
+
+  var singleOpen = {{ s.single_open | default: true }};
+
+  /* =================================================================
+     ACCORDION
+     ================================================================= */
+  function openAccordion(acc) {
+    var panel = acc.querySelector('.faq-accordion__panel-' + sid);
+    var trigger = acc.querySelector('.faq-accordion__trigger-' + sid);
+    acc.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+    panel.setAttribute('aria-hidden', 'false');
+    panel.style.maxHeight = panel.scrollHeight + 'px';
+  }
+
+  function closeAccordion(acc) {
+    var panel = acc.querySelector('.faq-accordion__panel-' + sid);
+    var trigger = acc.querySelector('.faq-accordion__trigger-' + sid);
+    acc.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+    panel.setAttribute('aria-hidden', 'true');
+    panel.style.maxHeight = '0';
+  }
+
+  var triggers = root.querySelectorAll('.faq-accordion__trigger-' + sid);
+  triggers.forEach(function(trigger) {
+    trigger.addEventListener('click', function() {
+      var accordion = this.closest('.faq-accordion-' + sid);
+      var isOpen = accordion.classList.contains('is-open');
+
+      /* Close other open items in the same category */
+      if (singleOpen && !isOpen) {
+        var category = accordion.closest('.faq-category-' + sid);
+        if (category) {
+          category.querySelectorAll('.faq-accordion-' + sid + '.is-open').forEach(function(openAcc) {
+            closeAccordion(openAcc);
+          });
+        }
+      }
+
+      if (isOpen) {
+        closeAccordion(accordion);
+      } else {
+        openAccordion(accordion);
+      }
+    });
+  });
+
+  /* =================================================================
+     SCROLLSPY — IntersectionObserver
+     ================================================================= */
+  var navLinks = root.querySelectorAll('[data-faq-nav-link]');
+  var categories = root.querySelectorAll('[data-faq-category]');
+
+  if (navLinks.length && categories.length && 'IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          var catId = entry.target.getAttribute('data-faq-category');
+          navLinks.forEach(function(link) {
+            if (link.getAttribute('data-faq-nav-link') === catId) {
+              link.classList.add('is-active');
+            } else {
+              link.classList.remove('is-active');
+            }
+          });
+        }
+      });
+    }, {
+      rootMargin: '-15% 0px -70% 0px',
+      threshold: 0
+    });
+
+    categories.forEach(function(cat) {
+      observer.observe(cat);
+    });
+  }
+
+  /* =================================================================
+     SMOOTH-SCROLL NAV LINKS
+     ================================================================= */
+  navLinks.forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      var targetId = this.getAttribute('href').substring(1);
+      var target = document.getElementById(targetId);
+      if (target) {
+        var offset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--faq-scroll-offset') || '100', 10);
+        var y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    });
+  });
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Custom FAQ Page",
+  "tag": "section",
+  "class": "custom-faq-page-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "select",
+      "id": "font_family",
+      "label": "Font Family",
+      "options": [
+        { "value": "bricolage", "label": "Bricolage Grotesque" },
+        { "value": "apercu", "label": "Apercu Pro" },
+        { "value": "montserrat", "label": "Montserrat" },
+        { "value": "system", "label": "System Default" }
+      ],
+      "default": "bricolage"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 800,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Max Width",
+      "default": 1200
+    },
+    {
+      "type": "checkbox",
+      "id": "single_open",
+      "label": "Only one item open at a time (per category)",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Outer Section Padding — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "section_padding_right",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "section_padding_left",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Outer Section Padding — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_right",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_left",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Column Gap (Desktop)",
+      "default": 32,
+      "info": "Space between left nav and right content"
+    },
+    {
+      "type": "range",
+      "id": "mobile_column_gap",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap (Mobile)",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Left Navigation"
+    },
+    {
+      "type": "text",
+      "id": "nav_heading",
+      "label": "Heading",
+      "default": "FAQs"
+    },
+    {
+      "type": "range",
+      "id": "left_column_height",
+      "min": 100,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "label": "Left Column Min-Height (Desktop)",
+      "default": 300,
+      "info": "Minimum height of the left navigation column"
+    },
+    {
+      "type": "range",
+      "id": "right_column_height",
+      "min": 200,
+      "max": 3000,
+      "step": 50,
+      "unit": "px",
+      "label": "Right Column Min-Height (Desktop)",
+      "default": 1200,
+      "info": "Minimum height of the right content column"
+    },
+    {
+      "type": "range",
+      "id": "nav_sticky_offset",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Sticky Top Offset",
+      "default": 32,
+      "info": "Distance from top of viewport when sticky"
+    },
+    {
+      "type": "color",
+      "id": "nav_background_color",
+      "label": "Nav Background",
+      "default": "#F3EEF2"
+    },
+    {
+      "type": "range",
+      "id": "nav_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Nav Border Radius",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Left Nav — Inner Padding (Desktop)"
+    },
+    {
+      "type": "range",
+      "id": "nav_padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "nav_padding_right",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "nav_padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "nav_padding_left",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Left Nav — Typography"
+    },
+    {
+      "type": "range",
+      "id": "nav_heading_font_size",
+      "min": 18,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Font Size",
+      "default": 36
+    },
+    {
+      "type": "color",
+      "id": "nav_heading_color",
+      "label": "Heading Color",
+      "default": "#810050"
+    },
+    {
+      "type": "select",
+      "id": "nav_heading_font_weight",
+      "label": "Heading Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "nav_heading_margin_bottom",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading Bottom Spacing",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "nav_link_font_size",
+      "min": 10,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "label": "Link Font Size",
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "nav_link_color",
+      "label": "Link Color",
+      "default": "#810050"
+    },
+    {
+      "type": "color",
+      "id": "nav_link_active_color",
+      "label": "Active Link Color",
+      "default": "#810050"
+    },
+    {
+      "type": "select",
+      "id": "nav_link_font_weight",
+      "label": "Link Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "select",
+      "id": "nav_link_active_font_weight",
+      "label": "Active Link Font Weight",
+      "options": [
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi Bold" },
+        { "value": "700", "label": "Bold" },
+        { "value": "800", "label": "Extra Bold" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "select",
+      "id": "nav_link_text_transform",
+      "label": "Link Text Transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "UPPERCASE" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "nav_link_spacing",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Link Spacing",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "nav_link_padding",
+      "min": 0,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Link Vertical Padding",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Left Navigation — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_nav_padding",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Nav Padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_nav_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Nav Border Radius",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_nav_heading_font_size",
+      "min": 16,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Font Size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_nav_link_font_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Link Font Size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Right Content — Inner Padding (Desktop)"
+    },
+    {
+      "type": "range",
+      "id": "content_padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "content_padding_right",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "content_padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "content_padding_left",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Right Content — Appearance"
+    },
+    {
+      "type": "color",
+      "id": "content_background_color",
+      "label": "Content Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "content_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Content Border Radius",
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "content_show_border",
+      "label": "Show Content Border",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "content_border_color",
+      "label": "Content Border Color",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "header",
+      "content": "Right Content — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_content_padding",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Content Padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_content_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Content Border Radius",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Category Titles"
+    },
+    {
+      "type": "range",
+      "id": "category_font_size",
+      "min": 14,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_category_font_size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Mobile)",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "category_color",
+      "label": "Color",
+      "default": "#810050"
+    },
+    {
+      "type": "select",
+      "id": "category_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "select",
+      "id": "category_text_transform",
+      "label": "Text Transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "UPPERCASE" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "category_title_margin_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Space Below Title",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "category_spacing",
+      "min": 16,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Space Between Categories",
+      "default": 64
+    },
+    {
+      "type": "header",
+      "content": "Questions"
+    },
+    {
+      "type": "range",
+      "id": "question_font_size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_question_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Mobile)",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "question_color",
+      "label": "Color",
+      "default": "#810050"
+    },
+    {
+      "type": "select",
+      "id": "question_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "item_padding_vertical",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Item Vertical Padding",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Answers"
+    },
+    {
+      "type": "range",
+      "id": "answer_font_size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_answer_font_size",
+      "min": 11,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Mobile)",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "answer_color",
+      "label": "Color",
+      "default": "#810050"
+    },
+    {
+      "type": "select",
+      "id": "answer_font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "answer_padding_bottom",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Space Below Answer",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Accordion Style"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider Color",
+      "default": "#E8DDE6"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon Color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon Size (Desktop)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_icon_size",
+      "min": 14,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon Size (Mobile)",
+      "default": 32
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Category Title",
+          "default": "Category"
+        },
+        {
+          "type": "text",
+          "id": "custom_id",
+          "label": "Custom ID (slug)",
+          "info": "Optional. Auto-generated from title if blank. Used for anchor links."
+        }
+      ]
+    },
+    {
+      "type": "item",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Your question here?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Your answer here.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom FAQ Page",
+      "blocks": [
+        { "type": "category", "settings": { "title": "Products" } },
+        { "type": "item", "settings": { "question": "What are BAM products made of?", "answer": "<p>Our products are made from sustainable bamboo fibers that are gentle on your skin and the environment.</p>" } },
+        { "type": "item", "settings": { "question": "Are BAM products safe for sensitive skin?", "answer": "<p>Yes! All our products are dermatologically tested and free from harmful chemicals.</p>" } },
+        { "type": "category", "settings": { "title": "Shipping" } },
+        { "type": "item", "settings": { "question": "How long will it take my order to arrive?", "answer": "<p>Standard delivery takes 3-5 business days. Express delivery is available for 1-2 business days.</p>" } },
+        { "type": "item", "settings": { "question": "Do you ship internationally?", "answer": "<p>Yes, we ship to most countries worldwide. Shipping costs and delivery times vary by destination.</p>" } },
+        { "type": "category", "settings": { "title": "Returns and Refunds" } },
+        { "type": "item", "settings": { "question": "What is your return policy?", "answer": "<p>We offer a 30-day return policy on all unused products in their original packaging.</p>" } },
+        { "type": "item", "settings": { "question": "Can I cancel or change an order?", "answer": "<p>You can cancel or modify your order within 2 hours of placing it. Contact our support team for assistance.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

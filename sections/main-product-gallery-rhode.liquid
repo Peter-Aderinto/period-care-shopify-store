@@ -1,0 +1,417 @@
+{% comment %} 
+  RHODE GALLERY ONLY (RESPONSIVE + FULL PROGRESS CONTROLS)
+  - Sharp edges (NO rounded corners for the main gallery / section)
+  - White padding background
+  - Desktop: thumbnails on left
+  - Mobile: swipeable + progress bar that FILLS on scroll
+  - Default fill shows 1/N (so customers know there are multiple images)
+  - Desktop container scales with screen (clamp min->fluid->max)
+  - Progress bar fully customizable (radius/padding/outline/width)
+{% endcomment %}
+
+<style>
+  /* Scope everything to this section instance */
+  #rhode-{{ section.id }} {
+    /* Responsive desktop container */
+    --gallery-min-w: {{ section.settings.gallery_min_width }}px;
+    --gallery-max-w: {{ section.settings.gallery_max_width }}px;
+
+    /* Responsive desktop height */
+    --gallery-min-h: {{ section.settings.gallery_min_height }}px;
+    --gallery-max-h: {{ section.settings.gallery_max_height }}px;
+
+    --thumb-size: {{ section.settings.thumb_size }}px;
+    --thumb-gap: {{ section.settings.thumb_gap }}px;
+    --thumb-radius: {{ section.settings.thumb_radius }}px;
+    --thumb-border: {{ section.settings.thumb_border }}px;
+    --thumb-offset: {{ section.settings.thumb_offset }}px;
+
+    --accent-color: {{ section.settings.accent_color }};
+    --thumb-bg: {{ section.settings.thumb_bg }};
+    --border-color: {{ section.settings.border_color }};
+    --thumb-active-border: {{ section.settings.thumb_active_border_color }};
+
+    /* Progress controls */
+    --progress-height: {{ section.settings.progress_height }}px;
+    --progress-track: {{ section.settings.progress_track_color }};
+    --progress-track-radius: {{ section.settings.progress_track_radius }}px;
+    --progress-fill-radius: {{ section.settings.progress_fill_radius }}px;
+
+    --progress-pad-top: {{ section.settings.progress_padding_top }}px;
+    --progress-pad-bottom: {{ section.settings.progress_padding_bottom }}px;
+
+    --progress-max-width: {{ section.settings.progress_max_width }}px; /* 0 means "no max" via JS/CSS below */
+    --progress-outline-on: {{ section.settings.progress_outline_enable | default: true }};
+    --progress-outline-opacity: {{ section.settings.progress_outline_opacity | divided_by: 100.0 }};
+
+    /* Page gutter */
+    --page-padding: clamp(16px, 4vw, 24px);
+  }
+
+  /* === SECTION WRAPPER (WHITE PADDING AREA) === */
+  #rhode-{{ section.id }}.rhode-gallery-only {
+    width: 100%;
+    padding: 40px var(--page-padding);
+    background: #ffffff;
+    box-sizing: border-box;
+  }
+
+  #rhode-{{ section.id }} * { box-sizing: border-box; }
+
+  /* ✅ Force sharp edges for the MAIN gallery area (not thumbnails / not progress) */
+  #rhode-{{ section.id }} .rhode-main-gallery,
+  #rhode-{{ section.id }} .rhode-main-slide,
+  #rhode-{{ section.id }} .rhode-main-slide img,
+  #rhode-{{ section.id }} .rhode-gallery-container {
+    border-radius: 0 !important;
+  }
+
+  /* === DESKTOP & TABLET (>= 750px) === */
+  @media (min-width: 750px) {
+    /* Responsive width: min -> fluid -> max */
+    #rhode-{{ section.id }} .rhode-gallery-container {
+      width: 100%;
+      max-width: clamp(var(--gallery-min-w), 72vw, var(--gallery-max-w));
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Responsive height: min -> fluid -> max */
+    #rhode-{{ section.id }} .rhode-main-gallery {
+      width: 100%;
+      height: clamp(var(--gallery-min-h), 55vw, var(--gallery-max-h));
+      position: relative;
+      overflow: hidden;
+      background: var(--thumb-bg);
+    }
+
+    #rhode-{{ section.id }} .rhode-main-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease;
+    }
+
+    #rhode-{{ section.id }} .rhode-main-slide.active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 1;
+    }
+
+    #rhode-{{ section.id }} .rhode-main-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #rhode-{{ section.id }} .rhode-thumbnails {
+      position: absolute;
+      left: var(--thumb-offset);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: var(--thumb-gap);
+      z-index: 10;
+    }
+
+    #rhode-{{ section.id }} .rhode-thumb {
+      width: var(--thumb-size);
+      height: var(--thumb-size);
+      border-radius: var(--thumb-radius);
+      border: var(--thumb-border) solid var(--border-color);
+      background: var(--thumb-bg);
+      cursor: pointer;
+      overflow: hidden;
+      padding: 0;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    #rhode-{{ section.id }} .rhode-thumb:hover,
+    #rhode-{{ section.id }} .rhode-thumb.active {
+      border-color: var(--thumb-active-border);
+      transform: scale(1.05);
+    }
+
+    #rhode-{{ section.id }} .rhode-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #rhode-{{ section.id }} .rhode-progress { display: none; }
+  }
+
+  /* === MOBILE (< 750px) === */
+  @media (max-width: 749px) {
+    #rhode-{{ section.id }}.rhode-gallery-only {
+      padding: 0 var(--page-padding);
+    }
+
+    #rhode-{{ section.id }} .rhode-gallery-container {
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    #rhode-{{ section.id }} .rhode-main-gallery {
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-snap-stop: always;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background: var(--thumb-bg);
+    }
+
+    #rhode-{{ section.id }} .rhode-main-gallery::-webkit-scrollbar { display: none; }
+
+    #rhode-{{ section.id }} .rhode-main-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
+      height: 500px;
+      scroll-snap-align: start;
+    }
+
+    #rhode-{{ section.id }} .rhode-main-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #rhode-{{ section.id }} .rhode-thumbnails { display: none; }
+
+    /* ✅ Progress (customizable) */
+    #rhode-{{ section.id }} .rhode-progress {
+      padding-top: var(--progress-pad-top);
+      padding-bottom: var(--progress-pad-bottom);
+      background: #ffffff;
+      position: relative;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Max width control:
+       - if progress_max_width is 0, it behaves like 100%
+       - otherwise it caps */
+    #rhode-{{ section.id }} .rhode-progress-track {
+      width: 100%;
+      max-width: {% if section.settings.progress_max_width > 0 %}{{ section.settings.progress_max_width }}px{% else %}100%{% endif %};
+      height: var(--progress-height);
+      background: var(--progress-track) !important;
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--progress-track-radius);
+
+      outline: {% if section.settings.progress_outline_enable %}1px solid rgba(0,0,0,var(--progress-outline-opacity)){% else %}none{% endif %};
+    }
+
+    #rhode-{{ section.id }} .rhode-progress-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0% !important; /* JS sets inline width */
+      background: var(--accent-color) !important;
+
+      border-radius: var(--progress-fill-radius);
+      transform: none !important;
+      display: block;
+      z-index: 2;
+      transition: width 0.06s linear;
+    }
+  }
+</style>
+
+<div id="rhode-{{ section.id }}" class="rhode-gallery-only" data-rhode-section>
+  <div class="rhode-gallery-container">
+
+    <div class="rhode-main-gallery" id="main-{{ section.id }}" data-rhode-slides>
+      {%- for media in product.media limit: 10 -%}
+        {%- if media.media_type == 'image' -%}
+          <div class="rhode-main-slide {% if forloop.first %}active{% endif %}">
+            {%- if forloop.first -%}
+              {{ media | image_url: width: 1400 | image_tag: loading: 'eager', fetchpriority: 'high', alt: media.alt | escape }}
+            {%- else -%}
+              {{ media | image_url: width: 1400 | image_tag: loading: 'lazy', alt: media.alt | escape }}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="rhode-thumbnails">
+      {%- for media in product.media limit: 10 -%}
+        {%- if media.media_type == 'image' -%}
+          <button
+            type="button"
+            class="rhode-thumb {% if forloop.first %}active{% endif %}"
+            data-index="{{ forloop.index0 }}"
+            data-section="{{ section.id }}"
+          >
+            {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: media.alt | escape }}
+          </button>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="rhode-progress" aria-hidden="true">
+      <div class="rhode-progress-track">
+        <div class="rhode-progress-fill" id="fill-{{ section.id }}"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  function initRhodeGallery(sectionEl) {
+    if (!sectionEl) return;
+    if (sectionEl.dataset.rhodeInit === '1') return;
+    sectionEl.dataset.rhodeInit = '1';
+
+    const sectionId = sectionEl.id.replace('rhode-', '');
+    const mainGallery = sectionEl.querySelector('#main-' + sectionId);
+    const slides = mainGallery ? Array.from(mainGallery.querySelectorAll('.rhode-main-slide')) : [];
+    const thumbs = Array.from(sectionEl.querySelectorAll('.rhode-thumb[data-section="' + sectionId + '"]'));
+    const progressFill = sectionEl.querySelector('#fill-' + sectionId);
+
+    if (!mainGallery) return;
+
+    /* Desktop thumbs */
+    if (thumbs.length && slides.length) {
+      let currentIndex = 0;
+
+      thumbs.forEach((thumb, index) => {
+        if (thumb.dataset.rhodeBound === '1') return;
+        thumb.dataset.rhodeBound = '1';
+
+        const activate = () => {
+          slides[currentIndex] && slides[currentIndex].classList.remove('active');
+          thumbs[currentIndex] && thumbs[currentIndex].classList.remove('active');
+
+          slides[index] && slides[index].classList.add('active');
+          thumbs[index] && thumbs[index].classList.add('active');
+
+          currentIndex = index;
+        };
+
+        thumb.addEventListener('mouseenter', activate);
+        thumb.addEventListener('click', activate);
+      });
+    }
+
+    /* Mobile progress (default shows 1/N) */
+    if (!progressFill) return;
+
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    let raf = null;
+
+    const defaultPct = () => {
+      const count = slides.length || 1;
+      return clamp(100 / count, 8, 35);
+    };
+
+    const setPct = (pct) => {
+      progressFill.style.setProperty('width', pct.toFixed(2) + '%', 'important');
+    };
+
+    const updateProgress = () => {
+      raf = null;
+      const maxScroll = mainGallery.scrollWidth - mainGallery.clientWidth;
+
+      if (maxScroll <= 0) {
+        setPct(defaultPct());
+        return;
+      }
+
+      const base = defaultPct();
+      const usable = 100 - base;
+
+      const raw = clamp(mainGallery.scrollLeft / maxScroll, 0, 1);
+      const pct = base + (raw * usable);
+
+      setPct(clamp(pct, base, 100));
+    };
+
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(updateProgress);
+    };
+
+    mainGallery.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', updateProgress);
+
+    mainGallery.querySelectorAll('img').forEach((img) => {
+      if (img.complete) return;
+      img.addEventListener('load', updateProgress, { once: true });
+    });
+
+    setPct(defaultPct());
+    requestAnimationFrame(updateProgress);
+    setTimeout(updateProgress, 150);
+    setTimeout(updateProgress, 500);
+    setTimeout(updateProgress, 1000);
+  }
+
+  document.querySelectorAll('[data-rhode-section]').forEach(initRhodeGallery);
+
+  document.addEventListener('shopify:section:load', (e) => {
+    const el = e.target && e.target.querySelector ? e.target.querySelector('[data-rhode-section]') : null;
+    if (el) initRhodeGallery(el);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Rhode Gallery Only",
+  "class": "section-rhode-gallery-only",
+  "settings": [
+    { "type": "header", "content": "Responsive Desktop Layout" },
+    { "type": "range", "id": "gallery_min_width", "min": 320, "max": 900, "step": 10, "unit": "px", "label": "Desktop Min Width", "default": 520 },
+    { "type": "range", "id": "gallery_max_width", "min": 520, "max": 1400, "step": 10, "unit": "px", "label": "Desktop Max Width", "default": 820 },
+    { "type": "range", "id": "gallery_min_height", "min": 320, "max": 900, "step": 10, "unit": "px", "label": "Desktop Min Height", "default": 520 },
+    { "type": "range", "id": "gallery_max_height", "min": 420, "max": 1200, "step": 10, "unit": "px", "label": "Desktop Max Height", "default": 760 },
+
+    { "type": "header", "content": "Thumbnail Settings" },
+    { "type": "range", "id": "thumb_size", "min": 40, "max": 120, "step": 5, "unit": "px", "label": "Thumbnail Size", "default": 80 },
+    { "type": "range", "id": "thumb_gap", "min": 4, "max": 20, "step": 1, "unit": "px", "label": "Gap Between Thumbnails", "default": 8 },
+    { "type": "range", "id": "thumb_radius", "min": 0, "max": 30, "step": 1, "unit": "px", "label": "Thumbnail Corner Radius", "default": 12 },
+    { "type": "range", "id": "thumb_border", "min": 1, "max": 5, "step": 1, "unit": "px", "label": "Thumbnail Border Width", "default": 2 },
+    { "type": "range", "id": "thumb_offset", "min": 0, "max": 80, "step": 2, "unit": "px", "label": "Thumbnail Offset from Left", "default": 20 },
+
+    { "type": "header", "content": "Mobile Progress Bar" },
+    { "type": "range", "id": "progress_height", "min": 1, "max": 12, "step": 1, "unit": "px", "label": "Progress Height", "default": 3 },
+    { "type": "range", "id": "progress_padding_top", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Progress Padding Top", "default": 8 },
+    { "type": "range", "id": "progress_padding_bottom", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Progress Padding Bottom", "default": 8 },
+
+    { "type": "range", "id": "progress_track_radius", "min": 0, "max": 20, "step": 1, "unit": "px", "label": "Track Radius", "default": 0 },
+    { "type": "range", "id": "progress_fill_radius", "min": 0, "max": 20, "step": 1, "unit": "px", "label": "Fill Radius", "default": 0 },
+
+    { "type": "range", "id": "progress_max_width", "min": 0, "max": 800, "step": 10, "unit": "px", "label": "Progress Max Width (0 = full width)", "default": 0 },
+
+    { "type": "checkbox", "id": "progress_outline_enable", "label": "Show Track Outline", "default": true },
+    { "type": "range", "id": "progress_outline_opacity", "min": 0, "max": 30, "step": 1, "unit": "%", "label": "Outline Opacity", "default": 8 },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "thumb_bg", "label": "Gallery Background", "default": "#F3EEF1" },
+    { "type": "color", "id": "border_color", "label": "Thumbnail Border Color (Default)", "default": "#E5E5E5" },
+    { "type": "color", "id": "thumb_active_border_color", "label": "Active Thumbnail Border Color", "default": "#810050" },
+    { "type": "color", "id": "progress_track_color", "label": "Progress Track Color", "default": "#e5e5e5" },
+    { "type": "color", "id": "accent_color", "label": "Progress Fill Color", "default": "#810050" }
+  ],
+  "presets": [
+    { "name": "Rhode Gallery Only" }
+  ]
+}
+{% endschema %}

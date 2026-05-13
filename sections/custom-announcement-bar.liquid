@@ -1,0 +1,369 @@
+{% comment %}
+  Custom Announcement Bar Section
+  Based on Bam/Rhode announcement bar design
+  Fully customizable via Shopify theme editor
+{% endcomment %}
+
+{%- if section.settings.show_announcement_bar -%}
+  <div class="custom-announcement-bar-section">
+    <div class="custom-announcement-bar {% if section.settings.bar_width == 'Contained' %}custom-announcement-bar--contained{% endif %}">
+      <p class="custom-announcement-bar__text">
+        {{ section.settings.announcement_text }}
+      </p>
+    </div>
+  </div>
+
+  <style>
+    /* ===================================
+       CUSTOM ANNOUNCEMENT BAR STYLES
+       Bam/Rhode-inspired minimalist design
+       ================================== */
+
+    .custom-announcement-bar-section {
+      width: 100%;
+      background-color: {{ section.settings.section_background_color }};
+      position: relative;
+      z-index: 100;
+      padding: {{ section.settings.wrapper_padding_mobile }}px 0;
+    }
+
+    .custom-announcement-bar {
+      background-color: {{ section.settings.bar_background_color }};
+      padding: {{ section.settings.padding_mobile }}px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: {{ section.settings.border_radius }}px;
+      min-height: 32px;
+      margin: 0 {{ section.settings.horizontal_margin_mobile }}px;
+      width: calc(100% - {{ section.settings.horizontal_margin_mobile | times: 2 }}px);
+    }
+
+    .custom-announcement-bar--contained {
+      max-width: calc(1400px - {{ section.settings.horizontal_margin_desktop | times: 2 }}px);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .custom-announcement-bar__text {
+      margin: 0;
+      padding: 0;
+      color: {{ section.settings.text_color }};
+      font-size: {{ section.settings.font_size_mobile }}px;
+      font-weight: {{ section.settings.font_weight }};
+      text-align: {{ section.settings.text_alignment | downcase }};
+      line-height: 1.4;
+      letter-spacing: 0.01em;
+      word-wrap: break-word;
+      max-width: 100%;
+      width: 100%;
+      
+      {%- case section.settings.font_family -%}
+        {%- when 'apercu-pro' -%}
+          font-family: 'Apercu Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        {%- when 'theme-body-font' -%}
+          font-family: var(--font-body-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+        {%- when 'theme-heading-font' -%}
+          font-family: var(--font-heading-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+        {%- when 'system-font' -%}
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      {%- endcase -%}
+    }
+
+    /* ===================================
+       TABLET BREAKPOINT (768px - 1199px)
+       ================================== */
+    @media screen and (min-width: 768px) and (max-width: 1199px) {
+      .custom-announcement-bar {
+        padding: {{ section.settings.padding_mobile | plus: 1 }}px 24px;
+      }
+
+      .custom-announcement-bar__text {
+        font-size: {{ section.settings.font_size_mobile | plus: 1 }}px;
+      }
+    }
+
+    /* ===================================
+       DESKTOP BREAKPOINT (1200px+)
+       ================================== */
+    @media screen and (min-width: 1200px) {
+      .custom-announcement-bar-section {
+        padding: {{ section.settings.wrapper_padding_desktop }}px 0;
+      }
+
+      .custom-announcement-bar {
+        padding: {{ section.settings.padding_desktop }}px 32px;
+        margin: 0 {{ section.settings.horizontal_margin_desktop }}px;
+        width: calc(100% - {{ section.settings.horizontal_margin_desktop | times: 2 }}px);
+      }
+
+      .custom-announcement-bar__text {
+        font-size: {{ section.settings.font_size_desktop }}px;
+      }
+    }
+
+    /* ===================================
+       LARGE DESKTOP (1400px+)
+       ================================== */
+    @media screen and (min-width: 1400px) {
+      .custom-announcement-bar {
+        margin: 0 auto;
+      }
+      
+      .custom-announcement-bar--contained {
+        max-width: 1400px;
+      }
+    }
+
+    /* ===================================
+       EXTRA LARGE SCREENS (1920px+)
+       ================================== */
+    @media screen and (min-width: 1920px) {
+      .custom-announcement-bar--contained {
+        max-width: 1600px;
+      }
+    }
+
+    /* ===================================
+       ACCESSIBILITY & PRINT
+       ================================== */
+    @media print {
+      .custom-announcement-bar-section {
+        display: none;
+      }
+    }
+  </style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Custom Announcement Bar",
+  "class": "section-announcement-bar",
+  "settings": [
+    {
+      "type": "header",
+      "content": "General Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_announcement_bar",
+      "label": "Show Announcement Bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement Text",
+      "default": "Discover Big Savings + Make UP Bonuses & Colors"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "font_family",
+      "label": "Font Family",
+      "options": [
+        {
+          "value": "apercu-pro",
+          "label": "Apercu Pro"
+        },
+        {
+          "value": "theme-body-font",
+          "label": "Theme body font"
+        },
+        {
+          "value": "theme-heading-font",
+          "label": "Theme heading font"
+        },
+        {
+          "value": "system-font",
+          "label": "System font"
+        }
+      ],
+      "default": "apercu-pro",
+      "info": "For Apercu Pro, make sure the font is loaded in your theme"
+    },
+    {
+      "type": "range",
+      "id": "font_size_desktop",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Desktop)",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Mobile)",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font Weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        {
+          "value": "Left",
+          "label": "Left"
+        },
+        {
+          "value": "Center",
+          "label": "Center"
+        },
+        {
+          "value": "Right",
+          "label": "Right"
+        }
+      ],
+      "default": "Center"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Background & Spacing"
+    },
+    {
+      "type": "color",
+      "id": "bar_background_color",
+      "label": "Announcement Bar Background Color",
+      "default": "#5A1238"
+    },
+    {
+      "type": "color",
+      "id": "section_background_color",
+      "label": "Section Background Color (Wrapper)",
+      "default": "#FFFFFF",
+      "info": "The white background that wraps the announcement bar"
+    },
+    {
+      "type": "range",
+      "id": "wrapper_padding_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Wrapper Padding Top/Bottom (Desktop)",
+      "default": 12,
+      "info": "Space above and below the bar on desktop"
+    },
+    {
+      "type": "range",
+      "id": "wrapper_padding_mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Wrapper Padding Top/Bottom (Mobile)",
+      "default": 8,
+      "info": "Space above and below the bar on mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_desktop",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Padding Top/Bottom (Desktop)",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding_mobile",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Padding Top/Bottom (Mobile)",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Border Radius",
+      "default": 20,
+      "info": "Rounded corners for the announcement bar"
+    },
+    {
+      "type": "range",
+      "id": "horizontal_margin_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Horizontal Margin (Desktop)",
+      "default": 16,
+      "info": "Space on left and right sides on desktop"
+    },
+    {
+      "type": "range",
+      "id": "horizontal_margin_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Horizontal Margin (Mobile)",
+      "default": 8,
+      "info": "Space on left and right sides on mobile"
+    },
+    {
+      "type": "select",
+      "id": "bar_width",
+      "label": "Bar Width",
+      "options": [
+        {
+          "value": "Full width",
+          "label": "Full width"
+        },
+        {
+          "value": "Contained",
+          "label": "Contained"
+        }
+      ],
+      "default": "Full width"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Announcement Bar"
+    }
+  ]
+}
+{% endschema %}

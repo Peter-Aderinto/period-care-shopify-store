@@ -1,0 +1,1094 @@
+<style>
+  /* === BASE === */
+  #why-bam-{{ section.id }} {
+    box-sizing: border-box;
+  }
+
+  #why-bam-{{ section.id }} *,
+  #why-bam-{{ section.id }} *::before,
+  #why-bam-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* === SECTION OUTER (white padding) === */
+  /* Desktop */
+  @media screen and (min-width: 750px) {
+    #why-bam-{{ section.id }} {
+      padding: clamp({{ section.settings.outer_padding_top_desktop }}px, {{ section.settings.outer_padding_top_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.outer_padding_top_desktop | times: 1.6 | round: 1 }}px) clamp({{ section.settings.outer_padding_right_desktop }}px, {{ section.settings.outer_padding_right_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.outer_padding_right_desktop | times: 1.6 | round: 1 }}px) clamp({{ section.settings.outer_padding_bottom_desktop }}px, {{ section.settings.outer_padding_bottom_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.outer_padding_bottom_desktop | times: 1.6 | round: 1 }}px) clamp({{ section.settings.outer_padding_left_desktop }}px, {{ section.settings.outer_padding_left_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.outer_padding_left_desktop | times: 1.6 | round: 1 }}px);
+    }
+  }
+
+  /* Mobile */
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} {
+      padding: {{ section.settings.outer_padding_top_mobile }}px {{ section.settings.outer_padding_right_mobile }}px {{ section.settings.outer_padding_bottom_mobile }}px {{ section.settings.outer_padding_left_mobile }}px;
+    }
+  }
+
+  /* === LAYOUT CONTAINER === */
+  #why-bam-{{ section.id }} .why-bam__layout {
+    display: flex;
+    width: 100%;
+    max-width: clamp({{ section.settings.layout_max_width }}px, {{ section.settings.layout_max_width | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.layout_max_width | times: 1.6 | round: 1 }}px);
+    margin: 0 auto;
+  }
+
+  /* Desktop: side by side */
+  @media screen and (min-width: 750px) {
+    #why-bam-{{ section.id }} .why-bam__layout {
+      flex-direction: row;
+      gap: clamp({{ section.settings.column_gap_desktop }}px, {{ section.settings.column_gap_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.column_gap_desktop | times: 1.6 | round: 1 }}px);
+      min-height: clamp({{ section.settings.section_height_desktop }}px, {{ section.settings.section_height_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.section_height_desktop | times: 1.6 | round: 1 }}px);
+    }
+  }
+
+  /* Mobile: stacked */
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} .why-bam__layout {
+      flex-direction: column;
+      gap: {{ section.settings.column_gap_mobile }}px;
+    }
+  }
+
+  /* === IMAGE COLUMN === */
+  #why-bam-{{ section.id }} .why-bam__image-col {
+    overflow: hidden;
+  }
+
+  @media screen and (min-width: 750px) {
+    #why-bam-{{ section.id }} .why-bam__image-col {
+      flex: 1 1 50%;
+      min-width: 0;
+      border-radius: {{ section.settings.image_radius_desktop }}px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} .why-bam__image-col {
+      width: 100%;
+      border-radius: {{ section.settings.image_radius_mobile }}px {{ section.settings.image_radius_mobile }}px 0 0;
+    }
+  }
+
+  #why-bam-{{ section.id }} .why-bam__image-col img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+
+  /* === TEXT COLUMN === */
+  #why-bam-{{ section.id }} .why-bam__text-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: {{ section.settings.panel_bg_color }};
+    overflow: hidden;
+  }
+
+  @media screen and (min-width: 750px) {
+    #why-bam-{{ section.id }} .why-bam__text-col {
+      flex: 1 1 50%;
+      min-width: 0;
+      padding: clamp({{ section.settings.panel_padding_top_desktop }}px, {{ section.settings.panel_padding_top_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.panel_padding_top_desktop | times: 1.6 | round: 1 }}px) clamp({{ section.settings.panel_padding_right_desktop }}px, {{ section.settings.panel_padding_right_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.panel_padding_right_desktop | times: 1.6 | round: 1 }}px) clamp({{ section.settings.panel_padding_bottom_desktop }}px, {{ section.settings.panel_padding_bottom_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.panel_padding_bottom_desktop | times: 1.6 | round: 1 }}px) clamp({{ section.settings.panel_padding_left_desktop }}px, {{ section.settings.panel_padding_left_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.panel_padding_left_desktop | times: 1.6 | round: 1 }}px);
+      border-radius: {{ section.settings.panel_radius_desktop }}px;
+      text-align: {{ section.settings.text_align_desktop }};
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} .why-bam__text-col {
+      width: 100%;
+      padding: {{ section.settings.panel_padding_top_mobile }}px {{ section.settings.panel_padding_right_mobile }}px {{ section.settings.panel_padding_bottom_mobile }}px {{ section.settings.panel_padding_left_mobile }}px;
+      border-radius: 0 0 {{ section.settings.panel_radius_mobile }}px {{ section.settings.panel_radius_mobile }}px;
+      text-align: {{ section.settings.text_align_mobile }};
+    }
+  }
+
+  /* === HEADING === */
+  #why-bam-{{ section.id }} .why-bam__heading {
+    margin: 0 0 clamp({{ section.settings.heading_margin_bottom_desktop }}px, {{ section.settings.heading_margin_bottom_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.heading_margin_bottom_desktop | times: 1.6 | round: 1 }}px) 0;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-style: normal;
+    font-weight: {{ section.settings.heading_weight }};
+    color: {{ section.settings.heading_color }};
+  }
+
+  @media screen and (min-width: 750px) {
+    #why-bam-{{ section.id }} .why-bam__heading {
+      font-size: clamp({{ section.settings.heading_size_desktop }}px, {{ section.settings.heading_size_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.heading_size_desktop | times: 1.6 | round: 1 }}px);
+      line-height: {{ section.settings.heading_line_height_desktop }};
+      margin-bottom: clamp({{ section.settings.heading_margin_bottom_desktop }}px, {{ section.settings.heading_margin_bottom_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.heading_margin_bottom_desktop | times: 1.6 | round: 1 }}px);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} .why-bam__heading {
+      font-size: {{ section.settings.heading_size_mobile }}px;
+      line-height: {{ section.settings.heading_line_height_mobile }};
+      margin-bottom: {{ section.settings.heading_margin_bottom_mobile }}px;
+    }
+  }
+
+  /* === SUBHEADING === */
+  #why-bam-{{ section.id }} .why-bam__subheading {
+    margin: 0 0 clamp({{ section.settings.subheading_margin_bottom_desktop }}px, {{ section.settings.subheading_margin_bottom_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.subheading_margin_bottom_desktop | times: 1.6 | round: 1 }}px) 0;
+    font-family: "Apercu Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-style: normal;
+    font-weight: {{ section.settings.subheading_weight }};
+    color: {{ section.settings.subheading_color }};
+  }
+
+  @media screen and (min-width: 750px) {
+    #why-bam-{{ section.id }} .why-bam__subheading {
+      font-size: clamp({{ section.settings.subheading_size_desktop }}px, {{ section.settings.subheading_size_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.subheading_size_desktop | times: 1.6 | round: 1 }}px);
+      line-height: {{ section.settings.subheading_line_height_desktop }};
+      margin-bottom: clamp({{ section.settings.subheading_margin_bottom_desktop }}px, {{ section.settings.subheading_margin_bottom_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.subheading_margin_bottom_desktop | times: 1.6 | round: 1 }}px);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} .why-bam__subheading {
+      font-size: {{ section.settings.subheading_size_mobile }}px;
+      line-height: {{ section.settings.subheading_line_height_mobile }};
+      margin-bottom: {{ section.settings.subheading_margin_bottom_mobile }}px;
+    }
+  }
+
+  /* === STATS LIST === */
+  #why-bam-{{ section.id }} .why-bam__stats {
+    display: flex;
+    flex-direction: column;
+    gap: clamp({{ section.settings.stat_gap_desktop }}px, {{ section.settings.stat_gap_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.stat_gap_desktop | times: 1.6 | round: 1 }}px);
+    margin: 0 0 clamp({{ section.settings.stats_margin_bottom_desktop }}px, {{ section.settings.stats_margin_bottom_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.stats_margin_bottom_desktop | times: 1.6 | round: 1 }}px) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} .why-bam__stats {
+      gap: {{ section.settings.stat_gap_mobile }}px;
+      margin-bottom: {{ section.settings.stats_margin_bottom_mobile }}px;
+    }
+  }
+
+  /* === STAT ITEM === */
+  #why-bam-{{ section.id }} .why-bam__stat-number {
+    display: block;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-style: normal;
+    font-weight: {{ section.settings.stat_number_weight }};
+    color: {{ section.settings.stat_number_color }};
+  }
+
+  @media screen and (min-width: 750px) {
+    #why-bam-{{ section.id }} .why-bam__stat-number {
+      font-size: clamp({{ section.settings.stat_number_size_desktop }}px, {{ section.settings.stat_number_size_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.stat_number_size_desktop | times: 1.6 | round: 1 }}px);
+      line-height: {{ section.settings.stat_number_line_height_desktop }};
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} .why-bam__stat-number {
+      font-size: {{ section.settings.stat_number_size_mobile }}px;
+      line-height: {{ section.settings.stat_number_line_height_mobile }};
+    }
+  }
+
+  #why-bam-{{ section.id }} .why-bam__stat-label {
+    display: block;
+    font-family: "Apercu Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-style: normal;
+    font-weight: {{ section.settings.stat_label_weight }};
+    color: {{ section.settings.stat_label_color }};
+    margin-top: clamp({{ section.settings.stat_label_gap }}px, {{ section.settings.stat_label_gap | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.stat_label_gap | times: 1.6 | round: 1 }}px);
+  }
+
+  @media screen and (min-width: 750px) {
+    #why-bam-{{ section.id }} .why-bam__stat-label {
+      font-size: clamp({{ section.settings.stat_label_size_desktop }}px, {{ section.settings.stat_label_size_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.stat_label_size_desktop | times: 1.6 | round: 1 }}px);
+      line-height: {{ section.settings.stat_label_line_height_desktop }};
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} .why-bam__stat-label {
+      font-size: {{ section.settings.stat_label_size_mobile }}px;
+      line-height: {{ section.settings.stat_label_line_height_mobile }};
+    }
+  }
+
+  /* === BOTTOM PARAGRAPH === */
+  #why-bam-{{ section.id }} .why-bam__paragraph {
+    margin: 0;
+    font-family: "Apercu Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-style: normal;
+    font-weight: {{ section.settings.paragraph_weight }};
+    color: {{ section.settings.paragraph_color }};
+  }
+
+  @media screen and (min-width: 750px) {
+    #why-bam-{{ section.id }} .why-bam__paragraph {
+      font-size: clamp({{ section.settings.paragraph_size_desktop }}px, {{ section.settings.paragraph_size_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.paragraph_size_desktop | times: 1.6 | round: 1 }}px);
+      line-height: {{ section.settings.paragraph_line_height_desktop }};
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #why-bam-{{ section.id }} .why-bam__paragraph {
+      font-size: {{ section.settings.paragraph_size_mobile }}px;
+      line-height: {{ section.settings.paragraph_line_height_mobile }};
+    }
+  }
+
+</style>
+
+<div id="why-bam-{{ section.id }}" class="why-bam-section">
+  <div class="why-bam__layout">
+
+    <!-- Image Column -->
+    <div class="why-bam__image-col">
+      {% if section.settings.image != blank %}
+        <img
+          srcset="
+            {%- if section.settings.image.width >= 375 -%}{{ section.settings.image | image_url: width: 375 }} 375w,{%- endif -%}
+            {%- if section.settings.image.width >= 550 -%}{{ section.settings.image | image_url: width: 550 }} 550w,{%- endif -%}
+            {%- if section.settings.image.width >= 750 -%}{{ section.settings.image | image_url: width: 750 }} 750w,{%- endif -%}
+            {%- if section.settings.image.width >= 1100 -%}{{ section.settings.image | image_url: width: 1100 }} 1100w,{%- endif -%}
+            {%- if section.settings.image.width >= 1500 -%}{{ section.settings.image | image_url: width: 1500 }} 1500w,{%- endif -%}
+            {{ section.settings.image | image_url }} {{ section.settings.image.width }}w
+          "
+          src="{{ section.settings.image | image_url: width: 750 }}"
+          loading="lazy"
+          alt="{{ section.settings.image.alt | escape }}"
+          width="{{ section.settings.image.width }}"
+          height="{{ section.settings.image.height }}"
+        >
+      {% else %}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' }}
+      {% endif %}
+    </div>
+
+    <!-- Text Column -->
+    <div class="why-bam__text-col">
+      {% if section.settings.heading != blank %}
+        <h2 class="why-bam__heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+
+      {% if section.settings.subheading != blank %}
+        <p class="why-bam__subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+
+      {% if section.blocks.size > 0 %}
+        <ul class="why-bam__stats">
+          {% for block in section.blocks %}
+            <li class="why-bam__stat" {{ block.shopify_attributes }}>
+              <span class="why-bam__stat-number">{{ block.settings.stat_number }}</span>
+              <span class="why-bam__stat-label">{{ block.settings.stat_label }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if section.settings.paragraph != blank %}
+        <p class="why-bam__paragraph">{{ section.settings.paragraph }}</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Why BAM Works",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Layout"
+    },
+    {
+      "type": "range",
+      "id": "layout_max_width",
+      "min": 1200,
+      "max": 1920,
+      "step": 20,
+      "unit": "px",
+      "label": "Layout max width",
+      "default": 1600,
+      "info": "Maximum width of the two-column layout."
+    },
+    {
+      "type": "range",
+      "id": "section_height_desktop",
+      "min": 400,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "label": "Section height (desktop)",
+      "default": 680,
+      "info": "Minimum height of the section on desktop."
+    },
+    {
+      "type": "range",
+      "id": "column_gap_desktop",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "label": "Column gap (desktop)",
+      "default": 32,
+      "info": "White space between image and text panel."
+    },
+    {
+      "type": "range",
+      "id": "column_gap_mobile",
+      "min": 0,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Column gap (mobile)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "large_desktop_text_scale",
+      "min": 100,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Large desktop text scale",
+      "default": 100,
+      "info": "Scale up text on screens ≥ 1200px. 100% = no change."
+    },
+
+    {
+      "type": "header",
+      "content": "Outer Padding — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_top_desktop",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_right_desktop",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_desktop",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_left_desktop",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 32
+    },
+
+    {
+      "type": "header",
+      "content": "Outer Padding — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_top_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_right_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_left_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 16
+    },
+
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "image_radius_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Image border radius (desktop)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "image_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Image border radius (mobile)",
+      "default": 12
+    },
+
+    {
+      "type": "header",
+      "content": "Text Panel"
+    },
+    {
+      "type": "color",
+      "id": "panel_bg_color",
+      "label": "Panel background color",
+      "default": "#F3EEF2"
+    },
+    {
+      "type": "range",
+      "id": "panel_radius_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Panel border radius (desktop)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "panel_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Panel border radius (mobile)",
+      "default": 12
+    },
+
+    {
+      "type": "header",
+      "content": "Panel Padding — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_top_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_bottom_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 48
+    },
+
+    {
+      "type": "header",
+      "content": "Panel Padding — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_top_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_right_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_bottom_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_left_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 24
+    },
+
+    {
+      "type": "header",
+      "content": "Text Alignment"
+    },
+    {
+      "type": "select",
+      "id": "text_align_desktop",
+      "label": "Text alignment (desktop)",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "text_align_mobile",
+      "label": "Text alignment (mobile)",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading text",
+      "default": "Why BAM works"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 20,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading size (desktop)",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading size (mobile)",
+      "default": 28
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height_desktop",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Heading line height (desktop)",
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height_mobile",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Heading line height (mobile)",
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading bottom spacing (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading bottom spacing (mobile)",
+      "default": 12
+    },
+
+    {
+      "type": "header",
+      "content": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading text",
+      "default": "Stay confident, calm, and in control throughout your day."
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_desktop",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Subheading size (desktop)",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_mobile",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Subheading size (mobile)",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "subheading_weight",
+      "label": "Subheading weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "subheading_line_height_desktop",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Subheading line height (desktop)",
+      "default": 1.5
+    },
+    {
+      "type": "range",
+      "id": "subheading_line_height_mobile",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Subheading line height (mobile)",
+      "default": 1.5
+    },
+    {
+      "type": "range",
+      "id": "subheading_margin_bottom_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Subheading bottom spacing (desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "subheading_margin_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Subheading bottom spacing (mobile)",
+      "default": 24
+    },
+
+    {
+      "type": "header",
+      "content": "Stat Numbers"
+    },
+    {
+      "type": "color",
+      "id": "stat_number_color",
+      "label": "Stat number color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "stat_number_size_desktop",
+      "min": 36,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Stat number size (desktop)",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "stat_number_size_mobile",
+      "min": 28,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Stat number size (mobile)",
+      "default": 48
+    },
+    {
+      "type": "select",
+      "id": "stat_number_weight",
+      "label": "Stat number weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "stat_number_line_height_desktop",
+      "min": 0.8,
+      "max": 1.5,
+      "step": 0.1,
+      "label": "Stat number line height (desktop)",
+      "default": 1.0
+    },
+    {
+      "type": "range",
+      "id": "stat_number_line_height_mobile",
+      "min": 0.8,
+      "max": 1.5,
+      "step": 0.1,
+      "label": "Stat number line height (mobile)",
+      "default": 1.0
+    },
+
+    {
+      "type": "header",
+      "content": "Stat Labels"
+    },
+    {
+      "type": "color",
+      "id": "stat_label_color",
+      "label": "Stat label color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "stat_label_size_desktop",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Stat label size (desktop)",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "stat_label_size_mobile",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Stat label size (mobile)",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "stat_label_weight",
+      "label": "Stat label weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "stat_label_line_height_desktop",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Stat label line height (desktop)",
+      "default": 1.5
+    },
+    {
+      "type": "range",
+      "id": "stat_label_line_height_mobile",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Stat label line height (mobile)",
+      "default": 1.5
+    },
+    {
+      "type": "range",
+      "id": "stat_label_gap",
+      "min": 0,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Space between number and label",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "stat_gap_desktop",
+      "min": 8,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap between stats (desktop)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "stat_gap_mobile",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap between stats (mobile)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "stats_margin_bottom_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Stats bottom spacing (desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "stats_margin_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Stats bottom spacing (mobile)",
+      "default": 24
+    },
+
+    {
+      "type": "header",
+      "content": "Bottom Paragraph"
+    },
+    {
+      "type": "textarea",
+      "id": "paragraph",
+      "label": "Paragraph text",
+      "default": "Made with carefully selected plant-based materials and nothing unnecessary. Designed to feel comfortable, breathable and dependable – without irritation or distraction."
+    },
+    {
+      "type": "color",
+      "id": "paragraph_color",
+      "label": "Paragraph color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "paragraph_size_desktop",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Paragraph size (desktop)",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "paragraph_size_mobile",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Paragraph size (mobile)",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "paragraph_weight",
+      "label": "Paragraph weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "paragraph_line_height_desktop",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Paragraph line height (desktop)",
+      "default": 1.5
+    },
+    {
+      "type": "range",
+      "id": "paragraph_line_height_mobile",
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.1,
+      "label": "Paragraph line height (mobile)",
+      "default": 1.5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        {
+          "type": "text",
+          "id": "stat_number",
+          "label": "Number / Percentage",
+          "default": "100%"
+        },
+        {
+          "type": "text",
+          "id": "stat_label",
+          "label": "Label",
+          "default": "Plant-based materials"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Why BAM Works",
+      "blocks": [
+        {
+          "type": "stat",
+          "settings": {
+            "stat_number": "100%",
+            "stat_label": "Plant-based materials"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "stat_number": "0%",
+            "stat_label": "Plastic against the skin"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "stat_number": "100%",
+            "stat_label": "Gentle and skin friendly"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

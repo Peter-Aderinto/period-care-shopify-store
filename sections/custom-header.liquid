@@ -1,0 +1,2997 @@
+{% comment %}
+  Custom Header Section - Rhode/Bam Style
+  
+  STRUCTURE BREAKDOWN:
+  - Header is a rounded container with background
+  - Overlays the hero section (position: absolute, higher z-index)
+  - Has edge gaps from viewport (via positioning)
+  - Rounded corners on the container
+  - Ample internal spacing (padding)
+  - Becomes sticky on scroll while maintaining rounded design
+  - IMPROVED: Fully responsive side spacing on all screen sizes
+  - CUSTOM MOBILE NAV: Integrated custom mobile drawer navigation
+  - NEW: Hover color toggles for all elements
+  - NEW: Font family options for Build a Box, Account, and Cart
+{% endcomment %}
+
+{% comment %} CRITICAL CSS \'c3\'a2\'e2\'82\'ac\'e2\'80? must be before any HTML to prevent FOUC (flash of blue links) {% endcomment %}
+<style>
+  .custom-header a,
+  .custom-header button,
+  .custom-header__link,
+  .custom-header__nav a,
+  .custom-header__build-box,
+  .custom-header__account,
+  .custom-header__cart,
+  .custom-header__mobile-cart,
+  .custom-header__mobile-logo {
+    color: {{ section.settings.text_color }} !important;
+    text-decoration: none !important;
+  }
+  .custom-header__build-box {
+    color: {{ section.settings.build_box_text_color }} !important;
+  }
+  .custom-header__account {
+    color: {{ section.settings.account_text_color }} !important;
+  }
+  .custom-header__cart {
+    color: {{ section.settings.cart_text_color }} !important;
+  }
+  .custom-header__nav .custom-header__link {
+    color: {{ section.settings.nav_text_color }} !important;
+  }
+</style>
+
+<div class="custom-header-section" data-header-section>
+  <header class="custom-header" data-header>
+    <div class="custom-header__container">
+      <div class="custom-header__inner">
+
+        <!-- DESKTOP LAYOUT -->
+        <div class="custom-header__desktop">
+          
+          <!-- LEFT: MAIN NAVIGATION -->
+          <nav class="custom-header__nav">
+            {% if section.settings.menu != blank %}
+              {% for link in linklists[section.settings.menu].links %}
+                <a href="{{ link.url }}" class="custom-header__link">
+                  {{ link.title }}
+                </a>
+              {% endfor %}
+            {% endif %}
+          </nav>
+
+          <!-- CENTER: LOGO -->
+          <div class="custom-header__logo">
+            <a href="{{ routes.root_url }}" class="custom-header__logo-link">
+              {% if section.settings.logo != blank %}
+                {{ section.settings.logo | image_url: width: 400 | image_tag:
+                   class: 'custom-header__logo-image',
+                   loading: 'eager',
+                   widths: '120, 160, 200, 240, 320'
+                }}
+              {% else %}
+                <span class="custom-header__logo-text">{{ shop.name }}</span>
+              {% endif %}
+            </a>
+          </div>
+
+          <!-- RIGHT: UTILITIES -->
+          <div class="custom-header__utilities">
+            {% if section.settings.show_build_box %}
+              <a href="{{ section.settings.build_box_link }}" class="custom-header__build-box">
+                {{ section.settings.build_box_text }}
+              </a>
+            {% endif %}
+
+            {% if section.settings.show_account %}
+              <a href="{{ routes.account_url }}" class="custom-header__link custom-header__account">
+                {{ section.settings.account_text }}
+              </a>
+            {% endif %}
+
+            {% if section.settings.show_search %}
+              <button type="button" class="custom-header__link" aria-label="Search">
+                {{ section.settings.search_text }}
+              </button>
+            {% endif %}
+
+            <div id="weglot-switcher-slot"></div>
+
+            {% if section.settings.show_cart %}
+              <a href="{{ routes.cart_url }}" class="custom-header__link custom-header__cart">
+                {{ section.settings.cart_text }} (<span class="cart-count">{{ cart.item_count }}</span>)
+              </a>
+            {% endif %}
+          </div>
+
+        </div>
+
+        <!-- MOBILE LAYOUT -->
+        <div class="custom-header__mobile">
+          <button type="button" class="custom-header__menu-toggle" aria-label="Open menu" data-menu-toggle>
+            <span class="hamburger-line hamburger-line--1"></span>
+            <span class="hamburger-line hamburger-line--2"></span>
+            <span class="hamburger-line hamburger-line--3"></span>
+          </button>
+
+          <a href="{{ routes.root_url }}" class="custom-header__mobile-logo">
+            {% if section.settings.logo != blank %}
+              {{ section.settings.logo | image_url: width: 240 | image_tag:
+                 class: 'custom-header__logo-image',
+                 loading: 'eager'
+              }}
+            {% else %}
+              <span class="custom-header__logo-text">{{ shop.name }}</span>
+            {% endif %}
+          </a>
+
+          <a href="{{ routes.cart_url }}" class="custom-header__mobile-cart" aria-label="Cart">
+            {% if section.settings.mobile_cart_icon %}
+              {%- assign _icon_size = section.settings.mobile_cart_icon_size | default: 22 -%}
+              {%- assign _icon_col = section.settings.mobile_cart_icon_color | default: section.settings.text_color -%}
+              {%- assign _bg_col = section.settings.background_color | default: '#FFFFFF' -%}
+              <svg class="custom-header__mobile-cart-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{{ _icon_col }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="{{ _icon_size }}" height="{{ _icon_size }}" style="display:block;">
+                {% if section.settings.mobile_cart_icon_style == 'bag_simple' %}
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                  <line x1="3" y1="6" x2="21" y2="6"/>
+                  <path d="M16 10a4 4 0 0 1-8 0"/>
+                {% elsif section.settings.mobile_cart_icon_style == 'bag_filled' %}
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" fill="{{ _icon_col }}" stroke="{{ _icon_col }}"/>
+                  <line x1="3" y1="6" x2="21" y2="6" stroke="{{ _bg_col }}"/>
+                  <path d="M16 10a4 4 0 0 1-8 0" stroke="{{ _bg_col }}" fill="none"/>
+                {% elsif section.settings.mobile_cart_icon_style == 'cart_minimal' %}
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                  <circle cx="9" cy="21" r="1" fill="{{ _icon_col }}"/>
+                  <circle cx="20" cy="21" r="1" fill="{{ _icon_col }}"/>
+                {% elsif section.settings.mobile_cart_icon_style == 'cart_box' %}
+                  <path d="M2 3h2l2.4 9.6A2 2 0 0 0 8.3 14H18a2 2 0 0 0 1.9-1.4L22 5H5"/>
+                  <circle cx="9" cy="19" r="2" fill="{{ _icon_col }}"/>
+                  <circle cx="18" cy="19" r="2" fill="{{ _icon_col }}"/>
+                {% else %}
+                  <path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8L4 7z"/>
+                  <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+                {% endif %}
+              </svg>
+              {% if cart.item_count > 0 %}<span class="custom-header__mobile-cart-badge">{{ cart.item_count }}</span>{% endif %}
+            {% else %}
+              {{ section.settings.cart_text }} (<span class="cart-count">{{ cart.item_count }}</span>)
+            {% endif %}
+          </a>
+        </div>
+
+      </div>
+
+      <!-- MOBILE DROPDOWN NAV \'c3\'a2\'e2\'82\'ac\'e2\'80? lives INSIDE the header container -->
+      <div class="mobile-menu-dropdown" data-mobile-menu>
+        <div class="mobile-menu-dropdown__body">
+          <nav class="mobile-menu-dropdown__nav">
+            {% render 'mobile-nav-content' %}
+          </nav>
+        </div>
+      </div>
+
+    </div>
+  </header>
+</div>
+
+{%- assign _tl  = section.settings.radius_tl_desktop | default: 16 -%}
+{%- assign _tr  = section.settings.radius_tr_desktop | default: 16 -%}
+{%- assign _br  = section.settings.radius_br_desktop | default: 16 -%}
+{%- assign _bl  = section.settings.radius_bl_desktop | default: 16 -%}
+{%- assign _mtl = section.settings.radius_tl_mobile  | default: 16 -%}
+{%- assign _mtr = section.settings.radius_tr_mobile  | default: 16 -%}
+{%- assign _mbr = section.settings.radius_br_mobile  | default: 16 -%}
+{%- assign _mbl = section.settings.radius_bl_mobile  | default: 16 -%}
+
+<style>
+  /* ===================================
+     HEADER SECTION WRAPPER
+     height: 0 is critical \'e2\'80 it means the section
+     takes no space in document flow, so the header
+     floats over the hero instead of pushing it down.
+     ================================== */
+  .custom-header-section {
+    position: relative;
+    width: 100%;
+    height: 0;
+    z-index: 100;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    /* Fills the corner bleed \'e2\'80 matches the header container background */
+    background-color: {{ section.settings.background_color }};
+  }
+
+  /* ===================================
+     HEADER ELEMENT - responsive edge gaps
+     ================================== */
+  .custom-header {
+    position: absolute;
+    top: {{ section.settings.edge_gap_mobile }}px;
+    left: {{ section.settings.mobile_edge_gap_sides }}px;
+    right: {{ section.settings.mobile_edge_gap_sides }}px;
+    z-index: 100;
+    transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1), left 0.3s cubic-bezier(0.4, 0, 0.2, 1), right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: transparent;
+    border-radius: 0;
+  }
+
+  .custom-header.header--solid {
+    background-color: #FFFFFF;
+  }
+
+  .custom-header.header--at-top {
+    background-color: transparent;
+  }
+
+  @media screen and (max-width: 767px) {
+    .custom-header {
+      top: 0;
+    }
+  }
+
+  {% if section.settings.mobile_flush %}
+  /* Mobile flush mode \'e2\'80 full width, no gaps, no radius, like Rhode */
+  @media screen and (max-width: 767px) {
+    .custom-header {
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+    }
+    .custom-header__container,
+    .custom-header__container.menu-is-open,
+    .custom-header.is-sticky .custom-header__container {
+      border-radius: 0 !important;
+    }
+  }
+  {% endif %}
+
+  @media screen and (min-width: 768px) {
+    .custom-header {
+      {%- assign _v = section.settings.edge_gap_desktop -%}
+      top: clamp({{ _v }}px, {{ _v | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _v | times: 1.35 | round: 1 }}px);
+      {%- assign _v = section.settings.edge_gap_sides -%}
+      left: clamp({{ _v }}px, {{ _v | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _v | times: 1.35 | round: 1 }}px);
+      right: clamp({{ _v }}px, {{ _v | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _v | times: 1.35 | round: 1 }}px);
+    }
+  }
+
+  /* ===================================
+     BACKGROUND \'e2\'80 JS-DRIVEN CSS VARIABLE
+     Liquid bakes colour tokens into JS directly.
+     JS writes --header-bg. CSS reads it. Done.
+     ================================== */
+  :root {
+    --header-sticky-bg: {{ section.settings.sticky_background_color | default: section.settings.background_color }};
+  }
+
+  .custom-header__container {
+    width: 100%;
+    background-color: var(--header-bg, transparent);
+    border-radius:
+      clamp({{ _tl }}px, {{ _tl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tl | times: 1.35 | round: 1 }}px)
+      clamp({{ _tr }}px, {{ _tr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tr | times: 1.35 | round: 1 }}px)
+      clamp({{ _br }}px, {{ _br | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _br | times: 1.35 | round: 1 }}px)
+      clamp({{ _bl }}px, {{ _bl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bl | times: 1.35 | round: 1 }}px);
+    box-shadow: none;
+    {% if section.settings.show_border %}
+    border: 1px solid transparent;
+    {% endif %}
+    backdrop-filter: blur({{ section.settings.backdrop_blur }}px);
+    -webkit-backdrop-filter: blur({{ section.settings.backdrop_blur }}px);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease;
+    overflow: hidden;
+  }
+
+  @media screen and (max-width: 767px) {
+    .custom-header__container {
+      border-top-left-radius: {{ _mtl }}px;
+      border-top-right-radius: {{ _mtr }}px;
+      border-bottom-right-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+  }
+
+  /* Transparent \'e2\'80 hero at top */
+  .custom-header.header--at-top .custom-header__container {
+    box-shadow: none;
+    border-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* Solid \'e2\'80 non-hero or scrolled */
+  .custom-header.header--solid .custom-header__container {
+    box-shadow: {{ section.settings.box_shadow }};
+    {% if section.settings.show_border %}border-color: {{ section.settings.border_color }};{% endif %}
+    backdrop-filter: blur({{ section.settings.backdrop_blur }}px);
+    -webkit-backdrop-filter: blur({{ section.settings.backdrop_blur }}px);
+  }
+
+  /* When menu is open, container expands \'e2\'80 keep same corner radius */
+  .custom-header__container.menu-is-open {
+    border-radius:
+      clamp({{ _tl }}px, {{ _tl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tl | times: 1.35 | round: 1 }}px)
+      clamp({{ _tr }}px, {{ _tr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tr | times: 1.35 | round: 1 }}px)
+      clamp({{ _br }}px, {{ _br | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _br | times: 1.35 | round: 1 }}px)
+      clamp({{ _bl }}px, {{ _bl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bl | times: 1.35 | round: 1 }}px);
+  }
+
+  /* Sticky behavior */
+  .custom-header.is-sticky {
+    position: fixed;
+    {% if section.settings.sticky_mode == 'flush' %}
+    {%- assign _st = section.settings.sticky_top_offset | default: 20 -%}
+    top: clamp({{ _st }}px, {{ _st | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _st | times: 1.35 | round: 1 }}px);
+    {%- assign _ss = section.settings.sticky_side_offset | default: 32 -%}
+    left: clamp({{ _ss }}px, {{ _ss | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ss | times: 1.35 | round: 1 }}px);
+    right: clamp({{ _ss }}px, {{ _ss | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ss | times: 1.35 | round: 1 }}px);
+    {% else %}
+    {%- assign _v = section.settings.edge_gap_desktop -%}
+    top: clamp({{ _v }}px, {{ _v | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _v | times: 1.35 | round: 1 }}px);
+    {%- assign _v = section.settings.edge_gap_sides -%}
+    left: clamp({{ _v }}px, {{ _v | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _v | times: 1.35 | round: 1 }}px);
+    right: clamp({{ _v }}px, {{ _v | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _v | times: 1.35 | round: 1 }}px);
+    {% endif %}
+  }
+
+  @media screen and (max-width: 767px) {
+    .custom-header.is-sticky {
+      {% if section.settings.sticky_mode == 'flush' %}
+      {%- assign _stm = section.settings.sticky_top_offset_mobile | default: 12 -%}
+      top: {{ _stm }}px;
+      {%- assign _ssm = section.settings.sticky_side_offset_mobile | default: 16 -%}
+      left: {{ _ssm }}px;
+      right: {{ _ssm }}px;
+      {% else %}
+      top: {{ section.settings.edge_gap_mobile }}px;
+      left: {{ section.settings.mobile_edge_gap_sides }}px;
+      right: {{ section.settings.mobile_edge_gap_sides }}px;
+      {% endif %}
+    }
+  }
+
+  .custom-header.is-sticky .custom-header__container {
+    {% if section.settings.sticky_mode == 'flush' %}
+    border-radius:
+      clamp({{ _tl }}px, {{ _tl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tl | times: 1.35 | round: 1 }}px)
+      clamp({{ _tr }}px, {{ _tr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tr | times: 1.35 | round: 1 }}px)
+      clamp({{ _br }}px, {{ _br | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _br | times: 1.35 | round: 1 }}px)
+      clamp({{ _bl }}px, {{ _bl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bl | times: 1.35 | round: 1 }}px);
+    border: none;
+    box-shadow: none;
+    border-bottom: 1px solid {{ section.settings.sticky_border_bottom_color | default: '#E5E5E5' }};
+    {% else %}
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    {% endif %}
+  }
+
+  @media screen and (max-width: 767px) {
+    .custom-header.is-sticky .custom-header__container {
+      border-top-left-radius: {{ section.settings.sticky_radius_tl_mobile }}px;
+      border-top-right-radius: {{ section.settings.sticky_radius_tr_mobile }}px;
+      border-bottom-right-radius: {{ section.settings.sticky_radius_br_mobile }}px;
+      border-bottom-left-radius: {{ section.settings.sticky_radius_bl_mobile }}px;
+    }
+  }
+
+  /* ---- background states handled by .header--at-top / .header--solid above ---- */
+
+  .custom-header.is-hidden {
+    transform: translateY(-150%);
+  }
+
+  /* Solid opaque bar filling the gap above the sticky header */
+  {% if section.settings.sticky_mode == 'flush' %}
+  .custom-header.is-sticky::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    {%- assign _st = section.settings.sticky_top_offset | default: 20 -%}
+    height: clamp({{ _st }}px, {{ _st | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _st | times: 1.35 | round: 1 }}px);
+    transform: translateY(-100%);
+    background-color: #FFFFFF;
+    z-index: 1;
+  }
+  @media screen and (max-width: 767px) {
+    .custom-header.is-sticky::before {
+      {%- assign _stm = section.settings.sticky_top_offset_mobile | default: 12 -%}
+      height: {{ _stm }}px;
+    }
+  }
+  {% endif %}
+
+  /* Inner padding */
+  .custom-header__inner {
+    padding: {{ section.settings.padding_mobile }}px {{ section.settings.padding_mobile_sides }}px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  @media screen and (min-width: 768px) {
+    .custom-header__inner {
+      {%- assign _dpY = section.settings.padding_desktop -%}
+      {%- assign _dpX = section.settings.padding_desktop_sides -%}
+      padding: clamp({{ _dpY }}px, {{ _dpY | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _dpY | times: 1.35 | round: 1 }}px)
+               clamp({{ _dpX }}px, {{ _dpX | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _dpX | times: 1.35 | round: 1 }}px);
+    }
+  }
+
+  /* ===================================
+     DESKTOP LAYOUT
+     auto 1fr auto: nav and utilities take
+     exactly what they need, logo fills centre
+     ================================== */
+  .custom-header__desktop {
+    display: none;
+  }
+
+  @media screen and (min-width: 768px) {
+    .custom-header__desktop {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  .custom-header__nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    {%- assign _ns = section.settings.nav_spacing -%}
+    gap: clamp({{ _ns }}px, {{ _ns | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ns | times: 1.35 | round: 1 }}px);
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .custom-header__nav .custom-header__link {
+    {% if section.settings.nav_font_family == 'bricolage' %}
+    font-family: 'Bricolage Grotesque', sans-serif;
+    {% elsif section.settings.nav_font_family == 'apercu' %}
+    font-family: 'Apercu Pro', sans-serif;
+    {% elsif section.settings.nav_font_family == 'montserrat' %}
+    font-family: 'Montserrat', sans-serif;
+    {% elsif section.settings.nav_font_family == 'system' %}
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    {% elsif section.settings.nav_font_family == 'arial' %}
+    font-family: Arial, sans-serif;
+    {% elsif section.settings.nav_font_family == 'helvetica' %}
+    font-family: 'Helvetica Neue', Helvetica, sans-serif;
+    {% endif %}
+    {%- assign _nfs = section.settings.nav_font_size -%}
+    font-size: clamp({{ _nfs }}px, {{ _nfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _nfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ section.settings.nav_font_weight | default: '600' }};
+    line-height: {{ section.settings.nav_line_height | default: 150 }}%;
+    color: {{ section.settings.nav_text_color }};
+    {%- assign _nls = section.settings.nav_letter_spacing | divided_by: 100.0 -%}
+    letter-spacing: {{ _nls }}em;
+    white-space: nowrap;
+  }
+
+  {% if section.settings.enable_nav_hover %}
+  .custom-header__nav .custom-header__link:hover {
+    color: {{ section.settings.nav_hover_color }};
+  }
+  {% endif %}
+
+  .custom-header__logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    justify-self: center;
+  }
+
+  .custom-header__logo-link {
+    display: inline-block;
+    line-height: 0;
+  }
+
+  .custom-header__logo-image {
+    max-width: {{ section.settings.logo_width_mobile }}px;
+    height: auto;
+    display: block;
+  }
+
+  @media screen and (min-width: 768px) {
+    .custom-header__logo-image {
+      {%- assign _lw = section.settings.logo_width_desktop -%}
+      max-width: clamp({{ _lw }}px, {{ _lw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _lw | times: 1.35 | round: 1 }}px);
+    }
+  }
+
+  .custom-header__logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: {{ section.settings.text_color }};
+    letter-spacing: 0.02em;
+  }
+
+  @media screen and (min-width: 768px) {
+    .custom-header__logo-text {
+      font-size: clamp(24px, {{ 24 | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ 24 | times: 1.35 | round: 1 }}px);
+    }
+  }
+
+  .custom-header__utilities {
+    display: flex;
+    align-items: center;
+    {%- assign _us = section.settings.utility_spacing -%}
+    gap: clamp({{ _us }}px, {{ _us | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _us | times: 1.35 | round: 1 }}px);
+    justify-self: end;
+    flex-wrap: nowrap;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  /* ===================================
+     LINKS & BUTTONS \'c3\'a2\'e2\'82\'ac\'e2\'80? fluid vw scaling
+     ================================== */
+  .custom-header__link,
+  .custom-header__utilities a,
+  .custom-header__utilities button {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    color: {{ section.settings.text_color }};
+    text-decoration: none;
+    {%- assign _gfs = section.settings.font_size | default: 13 -%}
+    font-size: clamp({{ _gfs }}px, {{ _gfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _gfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ section.settings.font_weight | default: '500' }};
+    letter-spacing: {{ section.settings.letter_spacing | divided_by: 100.0 }}em;
+    text-transform: {{ section.settings.text_transform | default: 'uppercase' }};
+    transition: color 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  {% if section.settings.enable_link_hover %}
+  .custom-header__link:hover,
+  .custom-header__utilities a:hover,
+  .custom-header__utilities button:hover {
+    color: {{ section.settings.link_hover_color }};
+  }
+  {% endif %}
+
+  .custom-header__build-box {
+    {% if section.settings.build_box_font_family == 'bricolage' %}
+    font-family: 'Bricolage Grotesque', sans-serif;
+    {% elsif section.settings.build_box_font_family == 'apercu' %}
+    font-family: 'Apercu Pro', sans-serif;
+    {% elsif section.settings.build_box_font_family == 'system' %}
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    {% endif %}
+    color: {{ section.settings.build_box_text_color }};
+    text-decoration: none;
+    {%- assign _bbfs = section.settings.build_box_font_size -%}
+    font-size: clamp({{ _bbfs }}px, {{ _bbfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bbfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ section.settings.build_box_font_weight }};
+    letter-spacing: {{ section.settings.build_box_letter_spacing | divided_by: 100.0 }}em;
+    text-transform: {{ section.settings.build_box_text_transform }};
+    {%- assign _bpv = section.settings.build_box_padding_vertical -%}
+    {%- assign _bph = section.settings.build_box_padding_horizontal -%}
+    padding: clamp({{ _bpv }}px, {{ _bpv | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bpv | times: 1.35 | round: 1 }}px)
+             clamp({{ _bph }}px, {{ _bph | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bph | times: 1.35 | round: 1 }}px);
+    border: {{ section.settings.build_box_border_width }}px solid {{ section.settings.build_box_border_color }};
+    {%- assign _bbr = section.settings.button_border_radius -%}
+    border-radius: clamp({{ _bbr }}px, {{ _bbr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bbr | times: 1.35 | round: 1 }}px);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  {% if section.settings.enable_build_box_hover %}
+  .custom-header__build-box:hover {
+    background-color: {{ section.settings.build_box_hover_bg }};
+    color: {{ section.settings.build_box_hover_text }};
+    border-color: {{ section.settings.build_box_hover_border }};
+  }
+  {% endif %}
+
+  .custom-header__account {
+    {% if section.settings.account_font_family == 'bricolage' %}
+    font-family: 'Bricolage Grotesque', sans-serif !important;
+    {% elsif section.settings.account_font_family == 'apercu' %}
+    font-family: 'Apercu Pro', sans-serif !important;
+    {% elsif section.settings.account_font_family == 'system' %}
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    {% endif %}
+    color: {{ section.settings.account_text_color }} !important;
+    {%- assign _afs = section.settings.account_font_size -%}
+    font-size: clamp({{ _afs }}px, {{ _afs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _afs | times: 1.35 | round: 1 }}px) !important;
+    font-weight: {{ section.settings.account_font_weight }} !important;
+    letter-spacing: {{ section.settings.account_letter_spacing | divided_by: 100.0 }}em !important;
+    text-transform: {{ section.settings.account_text_transform }} !important;
+  }
+
+  {% if section.settings.enable_account_hover %}
+  .custom-header__account:hover {
+    color: {{ section.settings.account_hover_color }} !important;
+  }
+  {% endif %}
+
+  .custom-header__cart {
+    {% if section.settings.cart_font_family == 'bricolage' %}
+    font-family: 'Bricolage Grotesque', sans-serif;
+    {% elsif section.settings.cart_font_family == 'apercu' %}
+    font-family: 'Apercu Pro', sans-serif;
+    {% elsif section.settings.cart_font_family == 'system' %}
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    {% endif %}
+    position: relative;
+    color: {{ section.settings.cart_text_color }};
+    text-decoration: none;
+    {%- assign _cfs = section.settings.cart_font_size -%}
+    font-size: clamp({{ _cfs }}px, {{ _cfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cfs | times: 1.35 | round: 1 }}px);
+    font-weight: {{ section.settings.cart_font_weight }};
+    letter-spacing: {{ section.settings.cart_letter_spacing | divided_by: 100.0 }}em;
+    text-transform: {{ section.settings.cart_text_transform }};
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  {% if section.settings.enable_cart_hover %}
+  .custom-header__cart:hover {
+    color: {{ section.settings.cart_hover_color }};
+  }
+  {% endif %}
+
+  .cart-count {
+    font-weight: 400;
+  }
+
+
+
+
+  /* ===================================
+     MOBILE LAYOUT
+     ================================== */
+  .custom-header__mobile {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+  }
+
+  @media screen and (min-width: 768px) {
+    .custom-header__mobile {
+      display: none;
+    }
+  }
+
+  /* ===================================
+     HAMBURGER BUTTON + ANIMATION
+     ================================== */
+  .custom-header__menu-toggle {
+    background: none;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .hamburger-line {
+    width: 20px;
+    height: 2px;
+    background-color: {{ section.settings.text_color }};
+    display: block;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s ease;
+    transform-origin: center;
+  }
+
+  /* Hamburger \'c3\'a2\'e2\'80 \'e2\'80\'99 X transform when open */
+  .custom-header__menu-toggle.is-active .hamburger-line--1 {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .custom-header__menu-toggle.is-active .hamburger-line--2 {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  .custom-header__menu-toggle.is-active .hamburger-line--3 {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .custom-header__mobile-logo {
+    display: flex;
+    justify-content: {{ section.settings.mobile_logo_align | default: 'center' }};
+    align-items: center;
+    line-height: 0;
+    width: 100%;
+    text-align: {{ section.settings.mobile_logo_align | default: 'center' }};
+  }
+
+  .custom-header__mobile-cart {
+    color: {{ section.settings.text_color }};
+    text-decoration: none;
+    font-size: {{ section.settings.font_size }}px;
+    font-weight: {{ section.settings.font_weight }};
+    text-align: right;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .custom-header__mobile-cart-icon {
+    display: block;
+    width: {{ section.settings.mobile_cart_icon_size | default: 22 }}px;
+    height: {{ section.settings.mobile_cart_icon_size | default: 22 }}px;
+    stroke: {{ section.settings.mobile_cart_icon_color | default: section.settings.text_color }};
+    fill: none;
+  }
+
+  .custom-header__mobile-cart-badge {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    background-color: {{ section.settings.mobile_cart_icon_color | default: section.settings.text_color }};
+    color: {{ section.settings.background_color | default: '#FFFFFF' }};
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  /* ===================================
+     MOBILE DROPDOWN MENU
+     Drops down BELOW the header bar,
+     inside the same rounded container.
+     ================================== */
+  .mobile-menu-dropdown {
+    display: none; /* hidden on desktop */
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: {{ section.settings.background_color }};
+  }
+
+  @media screen and (max-width: 767px) {
+    .mobile-menu-dropdown {
+      display: block;
+    }
+  }
+
+  .mobile-menu-dropdown.is-open {
+    max-height: 85vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Thin separator line between header bar and dropdown content */
+  .mobile-menu-dropdown__body {
+    border-top: 1px solid {{ section.settings.border_color }};
+  }
+
+  .mobile-menu-dropdown__nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===================================
+     FIX: DIVIDERS INSIDE MOBILE NAV
+     Force them to be visible regardless
+     of any inherited overflow or color issues
+     ================================== */
+  @media screen and (max-width: 767px) {
+    .custom-mobile-nav__divider {
+      display: block !important;
+      width: 100% !important;
+      height: {{ section.settings.divider_thickness }}px !important;
+      background-color: {{ section.settings.divider_color }} !important;
+      margin: {{ section.settings.divider_margin }}px 0 !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      flex-shrink: 0;
+    }
+
+    .custom-mobile-nav__divider--second {
+      display: block !important;
+      width: 100% !important;
+      height: {{ section.settings.divider_thickness }}px !important;
+      background-color: {{ section.settings.divider_color }} !important;
+      margin: {{ section.settings.divider_margin }}px 0 !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+  }
+
+  /* ===================================
+     TABLET FLUID SCALING (768 \'c3\'a2\'e2\'82\'ac\'e2\'80? 1024px)
+     Reference viewport: 1024px
+     Scales from ~75% at 768px to 100% at 1024px
+     ================================== */
+  @media screen and (min-width: 768px) and (max-width: 1024px) {
+
+    /* â”€â”€ Positioning â”€â”€ */
+    .custom-header {
+      {%- assign _eg = section.settings.edge_gap_sides -%}
+      left:  clamp({{ _eg | times: 0.5 | round: 1 }}px, {{ _eg | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _eg }}px) !important;
+      right: clamp({{ _eg | times: 0.5 | round: 1 }}px, {{ _eg | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _eg }}px) !important;
+    }
+    .custom-header.is-sticky {
+      {% if section.settings.sticky_mode == 'flush' %}
+      {%- assign _st = section.settings.sticky_top_offset | default: 20 -%}
+      top: clamp({{ _st | times: 0.75 | round: 1 }}px, {{ _st | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _st }}px) !important;
+      {%- assign _ss = section.settings.sticky_side_offset | default: 32 -%}
+      left:  clamp({{ _ss | times: 0.5 | round: 1 }}px, {{ _ss | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _ss }}px) !important;
+      right: clamp({{ _ss | times: 0.5 | round: 1 }}px, {{ _ss | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _ss }}px) !important;
+      {% else %}
+      {%- assign _eg = section.settings.edge_gap_sides -%}
+      left:  clamp({{ _eg | times: 0.5 | round: 1 }}px, {{ _eg | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _eg }}px) !important;
+      right: clamp({{ _eg | times: 0.5 | round: 1 }}px, {{ _eg | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _eg }}px) !important;
+      {% endif %}
+    }
+    {% if section.settings.sticky_mode == 'flush' %}
+    .custom-header.is-sticky::before {
+      {%- assign _st = section.settings.sticky_top_offset | default: 20 -%}
+      height: clamp({{ _st | times: 0.75 | round: 1 }}px, {{ _st | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _st }}px) !important;
+    }
+    {% endif %}
+
+    /* â”€â”€ Inner padding â”€â”€ */
+    .custom-header__inner {
+      {%- assign _py = section.settings.padding_desktop -%}
+      {%- assign _px = section.settings.padding_desktop_sides -%}
+      padding: clamp({{ _py | times: 0.6 | round: 1 }}px, {{ _py | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _py }}px)
+               clamp({{ _px | times: 0.5 | round: 1 }}px, {{ _px | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _px }}px) !important;
+    }
+
+    /*
+      THE FIX:
+      Use `1fr auto 1fr` with !important to guarantee override.
+      Logo (auto) takes only its natural pixel width.
+      Nav and utilities each get exactly half of all remaining space.
+      Nav items scale down via vw font-size so they always fit their 1fr.
+    */
+    .custom-header__inner .custom-header__desktop {
+      display: grid !important;
+      grid-template-columns: 1fr auto 1fr !important;
+      align-items: center !important;
+      gap: clamp(6px, 1vw, 12px) !important;
+      width: 100% !important;
+    }
+
+    /* Nav fills its column, items scale down to fit */
+    .custom-header__inner .custom-header__desktop .custom-header__nav {
+      {%- assign _v = section.settings.nav_spacing -%}
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: clamp({{ _v | times: 0.45 | round: 1 }}px, {{ _v | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _v }}px) !important;
+      justify-self: start !important;
+      min-width: 0 !important;
+      overflow: visible !important;
+    }
+
+    /* Logo stays centred, never stretches */
+    .custom-header__inner .custom-header__desktop .custom-header__logo {
+      justify-self: center !important;
+      align-self: center !important;
+    }
+
+    /* Utilities fill their column, right-aligned */
+    .custom-header__inner .custom-header__desktop .custom-header__utilities {
+      {%- assign _v = section.settings.utility_spacing -%}
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: clamp({{ _v | times: 0.45 | round: 1 }}px, {{ _v | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _v }}px) !important;
+      justify-self: end !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* Nav links: scale font via vw, reduce letter-spacing at narrow widths */
+    .custom-header__inner .custom-header__desktop .custom-header__nav .custom-header__link {
+      {%- assign _v = section.settings.nav_font_size -%}
+      font-size: clamp({{ _v | times: 0.82 | round: 1 }}px, {{ _v | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _v }}px) !important;
+      letter-spacing: clamp(0.01em, 0.04vw, {{ section.settings.nav_letter_spacing | divided_by: 100.0 }}em) !important;
+      white-space: nowrap !important;
+    }
+
+    /* Utility text: same scaling */
+    .custom-header__inner .custom-header__desktop .custom-header__link,
+    .custom-header__inner .custom-header__desktop .custom-header__utilities a,
+    .custom-header__inner .custom-header__desktop .custom-header__utilities button {
+      {%- assign _v = section.settings.font_size | default: 13 -%}
+      font-size: clamp({{ _v | times: 0.82 | round: 1 }}px, {{ _v | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _v }}px) !important;
+      letter-spacing: clamp(0.01em, 0.04vw, {{ section.settings.letter_spacing | divided_by: 100.0 }}em) !important;
+      white-space: nowrap !important;
+    }
+
+    /* Build-a-box: scale font + compress padding */
+    .custom-header__inner .custom-header__desktop .custom-header__build-box {
+      {%- assign _v = section.settings.build_box_font_size -%}
+      font-size: clamp({{ _v | times: 0.82 | round: 1 }}px, {{ _v | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _v }}px) !important;
+      {%- assign _bpv = section.settings.build_box_padding_vertical -%}
+      {%- assign _bph = section.settings.build_box_padding_horizontal -%}
+      padding: clamp({{ _bpv | times: 0.65 | round: 1 }}px, {{ _bpv | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _bpv }}px)
+               clamp({{ _bph | times: 0.6 | round: 1 }}px, {{ _bph | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _bph }}px) !important;
+      white-space: nowrap !important;
+    }
+
+    /* Account, Cart: scale */
+    .custom-header__inner .custom-header__desktop .custom-header__account {
+      {%- assign _v = section.settings.account_font_size -%}
+      font-size: clamp({{ _v | times: 0.82 | round: 1 }}px, {{ _v | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _v }}px) !important;
+    }
+    .custom-header__inner .custom-header__desktop .custom-header__cart {
+      {%- assign _v = section.settings.cart_font_size -%}
+      font-size: clamp({{ _v | times: 0.82 | round: 1 }}px, {{ _v | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _v }}px) !important;
+    }
+
+    /* Logo image: fluid, floored at 70% of desktop value */
+    .custom-header__logo-image {
+      {%- assign _v = section.settings.logo_width_desktop -%}
+      max-width: clamp({{ _v | times: 0.7 | round: 0 }}px, {{ _v | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _v }}px) !important;
+    }
+  }
+
+  /* ===================================
+     MEDIUM DESKTOP (1025 \'c3\'a2\'e2\'82\'ac\'e2\'80? 1280px)
+     Slight scaling to bridge tablet and desktop
+     ================================== */
+  @media screen and (min-width: 1025px) and (max-width: 1366px) {
+
+    /* â”€â”€ Positioning â”€â”€ */
+    .custom-header {
+      {%- assign _eg = section.settings.edge_gap_sides -%}
+      left:  {{ _eg | times: 0.85 | round: 1 }}px;
+      right: {{ _eg | times: 0.85 | round: 1 }}px;
+    }
+    .custom-header.is-sticky {
+      {% if section.settings.sticky_mode == 'flush' %}
+      {%- assign _st = section.settings.sticky_top_offset | default: 20 -%}
+      top: {{ _st }}px;
+      {%- assign _ss = section.settings.sticky_side_offset | default: 32 -%}
+      left:  {{ _ss | times: 0.85 | round: 1 }}px;
+      right: {{ _ss | times: 0.85 | round: 1 }}px;
+      {% else %}
+      {%- assign _eg = section.settings.edge_gap_sides -%}
+      left:  {{ _eg | times: 0.85 | round: 1 }}px;
+      right: {{ _eg | times: 0.85 | round: 1 }}px;
+      {% endif %}
+    }
+    {% if section.settings.sticky_mode == 'flush' %}
+    .custom-header.is-sticky::before {
+      {%- assign _st = section.settings.sticky_top_offset | default: 20 -%}
+      height: {{ _st }}px;
+    }
+    {% endif %}
+
+    /* â”€â”€ Padding â”€â”€ */
+    .custom-header__inner {
+      {%- assign _py = section.settings.padding_desktop -%}
+      {%- assign _px = section.settings.padding_desktop_sides -%}
+      padding: {{ _py | times: 0.9 | round: 1 }}px {{ _px | times: 0.9 | round: 1 }}px;
+    }
+
+    /* Same 1fr auto 1fr approach, higher specificity with !important */
+    .custom-header__inner .custom-header__desktop {
+      display: grid !important;
+      grid-template-columns: 1fr auto 1fr !important;
+      align-items: center !important;
+      gap: clamp(8px, 1.2vw, 16px) !important;
+      width: 100% !important;
+    }
+
+    .custom-header__inner .custom-header__desktop .custom-header__nav {
+      {%- assign _v = section.settings.nav_spacing -%}
+      gap: clamp({{ _v | times: 0.7 | round: 1 }}px, {{ _v | times: 100.0 | divided_by: 1366.0 | round: 4 }}vw, {{ _v }}px) !important;
+      justify-self: start !important;
+      min-width: 0 !important;
+      overflow: visible !important;
+    }
+
+    .custom-header__inner .custom-header__desktop .custom-header__logo {
+      justify-self: center !important;
+      align-self: center !important;
+    }
+
+    .custom-header__inner .custom-header__desktop .custom-header__utilities {
+      {%- assign _v = section.settings.utility_spacing -%}
+      gap: clamp({{ _v | times: 0.7 | round: 1 }}px, {{ _v | times: 100.0 | divided_by: 1366.0 | round: 4 }}vw, {{ _v }}px) !important;
+      justify-self: end !important;
+      flex-shrink: 0 !important;
+    }
+
+    .custom-header__logo-image {
+      {%- assign _v = section.settings.logo_width_desktop -%}
+      max-width: clamp({{ _v | times: 0.8 | round: 0 }}px, {{ _v | times: 100.0 | divided_by: 1366.0 | round: 4 }}vw, {{ _v }}px) !important;
+    }
+  }
+
+
+  /* ===================================
+     ACCESSIBILITY & PRINT
+     ================================== */
+  @media (prefers-reduced-motion: reduce) {
+    .custom-header,
+    .custom-header__link,
+    .custom-header__build-box,
+    .mobile-menu-dropdown,
+    .hamburger-line {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .custom-header {
+      position: relative !important;
+    }
+    .mobile-menu-dropdown {
+      display: none;
+    }
+  }
+
+  /* ===================================
+     REMOVE UNDERLINE FROM MENU ITEMS
+     ================================== */
+  .custom-header__nav a,
+  .custom-header__link,
+  .custom-header__utilities a,
+  .custom-header__utilities button,
+  .custom-header__build-box,
+  .custom-header__cart,
+  .custom-header__mobile-cart {
+    text-decoration: none !important;
+  }
+  
+  .custom-header__nav a:hover,
+  .custom-header__link:hover,
+  .custom-header__utilities a:hover,
+  .custom-header__utilities button:hover,
+  .custom-header__build-box:hover,
+  .custom-header__cart:hover,
+  .custom-header__mobile-cart:hover {
+    text-decoration: none !important;
+  }
+</style>
+
+<script>
+  // ===================================
+  // HEADER BACKGROUND \'e2\'80 LIQUID \'e2\'86 JS DIRECTLY
+  // No getComputedStyle. No CSS variable parsing.
+  // Liquid bakes every value straight into JS constants.
+  // JS writes --header-bg. CSS reads it. That's it.
+  // ===================================
+  (function() {
+    var header = document.querySelector('[data-header]');
+    if (!header) return;
+
+    // \'e2\'80\'e2\'80 Liquid bakes these values directly into JS \'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80
+    var TRANSPARENT_ON_HERO = {{ section.settings.transparent_on_hero | default: true | json }};
+
+    var SOLID_BG = '{% if section.settings.background_opacity < 100 %}rgba({{ section.settings.background_color | color_extract: "red" }},{{ section.settings.background_color | color_extract: "green" }},{{ section.settings.background_color | color_extract: "blue" }},{{ section.settings.background_opacity | divided_by: 100.0 }}){% else %}{{ section.settings.background_color }}{% endif %}';
+
+    var NONHERO_BG = '{%- assign _nho = section.settings.non_hero_bg_opacity | default: 100 -%}{% if _nho < 100 %}rgba({{ section.settings.non_hero_bg_color | color_extract: "red" }},{{ section.settings.non_hero_bg_color | color_extract: "green" }},{{ section.settings.non_hero_bg_color | color_extract: "blue" }},{{ _nho | divided_by: 100.0 }}){% else %}{{ section.settings.non_hero_bg_color | default: section.settings.background_color }}{% endif %}';
+
+    var STICKY_BG = '{{ section.settings.sticky_background_color | default: section.settings.background_color }}';
+    // \'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80
+
+    var hasHero = false;
+
+    function detectHero() {
+      hasHero = !!(
+        document.querySelector('[data-hero-section]') ||
+        document.querySelector('.custom-hero') ||
+        document.querySelector('.shopify-section--custom-hero')
+      );
+    }
+
+    function applyBackground() {
+      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      var isSticky  = header.classList.contains('is-sticky');
+      var bg;
+
+      if (isSticky) {
+        bg = STICKY_BG;
+      } else if (!hasHero) {
+        bg = NONHERO_BG;
+      } else if (TRANSPARENT_ON_HERO && !isSticky) {
+        bg = 'transparent';
+      } else {
+        bg = SOLID_BG;
+      }
+
+      header.style.setProperty('--header-bg', bg);
+
+      if (bg === 'transparent') {
+        header.classList.add('header--at-top');
+        header.classList.remove('header--solid');
+      } else {
+        header.classList.add('header--solid');
+        header.classList.remove('header--at-top');
+      }
+    }
+
+    var lastScrollTop = 0;
+    var ticking      = false;
+    var headerHeight  = header.offsetHeight;
+
+    function handleScroll() {
+      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+      if (scrollTop > headerHeight) {
+        header.classList.add('is-sticky');
+        header.classList.toggle('is-hidden', scrollTop > lastScrollTop);
+      } else {
+        header.classList.remove('is-sticky');
+        header.classList.remove('is-hidden');
+      }
+
+      lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+      applyBackground();
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function() {
+      if (!ticking) { requestAnimationFrame(handleScroll); ticking = true; }
+    }, { passive: true });
+
+    window.addEventListener('resize', function() {
+      headerHeight = header.offsetHeight;
+      detectHero();
+      applyBackground();
+    });
+
+    // \'e2\'80\'e2\'80\'e2\'80 Init \'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80\'e2\'80
+    // IMPORTANT: detectHero() MUST wait for DOMContentLoaded.
+    // The header section renders first in Shopify's section order,
+    // so [data-hero-section] doesn't exist in the DOM yet when this
+    // script first executes. Running detectHero() immediately always
+    // returns false, making every page look like a non-hero page.
+    // DOMContentLoaded fires once the full page HTML is parsed.
+
+    if (document.readyState === 'loading') {
+      // DOM not ready yet \'e2\'80 wait for it
+      document.addEventListener('DOMContentLoaded', function() {
+        detectHero();
+        headerHeight = header.offsetHeight;
+        applyBackground();
+      });
+    } else {
+      // DOM already ready (e.g. script is deferred or page was cached)
+      detectHero();
+      headerHeight = header.offsetHeight;
+      applyBackground();
+    }
+  })();
+
+  // ===================================
+  // MOBILE DROPDOWN MENU TOGGLE
+  // ===================================
+  (function() {
+    const menuToggle = document.querySelector('[data-menu-toggle]');
+    const mobileMenu = document.querySelector('[data-mobile-menu]');
+    const headerContainer = document.querySelector('.custom-header__container');
+
+    if (!menuToggle || !mobileMenu) return;
+
+    function openMenu() {
+      mobileMenu.classList.add('is-open');
+      menuToggle.classList.add('is-active');
+      menuToggle.setAttribute('aria-label', 'Close menu');
+      if (headerContainer) headerContainer.classList.add('menu-is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      mobileMenu.classList.remove('is-open');
+      menuToggle.classList.remove('is-active');
+      menuToggle.setAttribute('aria-label', 'Open menu');
+      if (headerContainer) headerContainer.classList.remove('menu-is-open');
+      document.body.style.overflow = '';
+    }
+
+    menuToggle.addEventListener('click', function() {
+      if (mobileMenu.classList.contains('is-open')) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
+        closeMenu();
+      }
+    });
+
+    // Close menu when a nav link inside is tapped
+    mobileMenu.addEventListener('click', function(e) {
+      if (e.target.tagName === 'A') {
+        closeMenu();
+      }
+    });
+  })();
+
+  // ===================================
+  // CART COUNT UPDATE
+  // ===================================
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof Shopify !== 'undefined' && Shopify.onCartUpdate) {
+      Shopify.onCartUpdate = function(cart) {
+        const cartCounts = document.querySelectorAll('.cart-count');
+        cartCounts.forEach(count => {
+          count.textContent = cart.item_count;
+        });
+      };
+    }
+  });
+
+</script>
+
+{% schema %}
+{
+ "name": "Custom Header",
+ "class": "section-header",
+ "settings": [
+ {
+ "type": "header",
+ "content": " Mobile Width Control"
+ },
+ {
+ "type": "checkbox",
+ "id": "mobile_flush",
+ "label": "Mobile: Full-width flush (like Rhode)",
+ "default": false,
+ "info": "Stretches the header edge-to-edge on mobile with no side gaps and no border radius. Overrides mobile side gap and corner radius settings."
+ },
+ {
+ "type": "range",
+ "id": "mobile_edge_gap_sides",
+ "min": 0,
+ "max": 60,
+ "step": 2,
+ "unit": "px",
+ "label": "Mobile Edge Gap Sides",
+ "default": 0,
+ "info": "Distance from screen edges on mobile"
+ },
+ {
+ "type": "header",
+ "content": " Layout Structure"
+ },
+ {
+ "type": "range",
+ "id": "edge_gap_desktop",
+ "min": 0,
+ "max": 40,
+ "step": 2,
+ "unit": "px",
+ "label": "Edge Gap Top (Desktop)",
+ "default": 20
+ },
+ {
+ "type": "range",
+ "id": "edge_gap_sides",
+ "min": 0,
+ "max": 60,
+ "step": 2,
+ "unit": "px",
+ "label": "Edge Gap Sides (Desktop + Large)",
+ "default": 24,
+ "info": "Fixed distance from left/right edges on desktop and wider screens"
+ },
+ {
+ "type": "range",
+ "id": "edge_gap_mobile",
+ "min": 0,
+ "max": 30,
+ "step": 2,
+ "unit": "px",
+ "label": "Edge Gap Top (Mobile)",
+ "default": 16
+ },
+ {
+ "type": "header",
+ "content": " Header Container"
+ },
+ {
+ "type": "header",
+ "content": " Border Radius Desktop"
+ },
+ {
+ "type": "paragraph",
+ "content": "Set each corner independently. Order: Top-Left Top-Right Bottom-Right Bottom-Left"
+ },
+ {
+ "type": "range",
+ "id": "radius_tl_desktop",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Top Left",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "radius_tr_desktop",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Top Right",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "radius_br_desktop",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Bottom Right",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "radius_bl_desktop",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Bottom Left",
+ "default": 16
+ },
+ {
+ "type": "header",
+ "content": " Border Radius Mobile"
+ },
+ {
+ "type": "range",
+ "id": "radius_tl_mobile",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Top Left",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "radius_tr_mobile",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Top Right",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "radius_br_mobile",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Bottom Right",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "radius_bl_mobile",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Bottom Left",
+ "default": 16
+ },
+ {
+ "type": "header",
+ "content": " Sticky Border Radius Mobile (Full-width)"
+ },
+ {
+ "type": "paragraph",
+ "content": "Controls corner radius when the header is sticky on mobile (full-width flush mode)"
+ },
+ {
+ "type": "range",
+ "id": "sticky_radius_tl_mobile",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Top Left",
+ "default": 0
+ },
+ {
+ "type": "range",
+ "id": "sticky_radius_tr_mobile",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Top Right",
+ "default": 0
+ },
+ {
+ "type": "range",
+ "id": "sticky_radius_br_mobile",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Bottom Right",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "sticky_radius_bl_mobile",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": " Bottom Left",
+ "default": 16
+ },
+ {
+ "type": "color",
+ "id": "background_color",
+ "label": "Background Color",
+ "default": "#FFFFFF"
+ },
+ {
+ "type": "range",
+ "id": "background_opacity",
+ "min": 0,
+ "max": 100,
+ "step": 5,
+ "unit": "%",
+ "label": "Background Opacity",
+ "default": 100
+ },
+ {
+ "type": "checkbox",
+ "id": "transparent_on_hero",
+ "label": "Transparent on hero pages",
+ "info": "Header becomes transparent and overlays the hero section. Solid background returns when scrolled (sticky) or on non-hero pages.",
+ "default": true
+ },
+ {
+ "type": "range",
+ "id": "backdrop_blur",
+ "min": 0,
+ "max": 20,
+ "step": 2,
+ "unit": "px",
+ "label": "Backdrop Blur",
+ "default": 0
+ },
+ {
+ "type": "checkbox",
+ "id": "show_border",
+ "label": "Show Border",
+ "default": true
+ },
+ {
+ "type": "color",
+ "id": "border_color",
+ "label": "Border Color",
+ "default": "#E5E5E5"
+ },
+ {
+ "type": "text",
+ "id": "box_shadow",
+ "label": "Box Shadow",
+ "default": "0 2px 8px rgba(0, 0, 0, 0.04)"
+ },
+ {
+ "type": "header",
+ "content": "Sticky State"
+ },
+ {
+ "type": "select",
+ "id": "sticky_mode",
+ "label": "Sticky style",
+ "options": [
+ { "value": "floating", "label": "Floating (rounded, with gaps)" },
+ { "value": "flush", "label": "Full-width floating (like Rhode)" }
+ ],
+ "default": "flush"
+ },
+ {
+ "type": "color",
+ "id": "sticky_background_color",
+ "label": "Sticky Background Color",
+ "default": "#FFFFFF"
+ },
+ {
+ "type": "color",
+ "id": "sticky_border_bottom_color",
+ "label": "Sticky bottom border color",
+ "default": "#E5E5E5"
+ },
+ {
+ "type": "range",
+ "id": "sticky_top_offset",
+ "min": 0,
+ "max": 40,
+ "step": 1,
+ "unit": "px",
+ "label": "Gap height above sticky header (desktop)",
+ "default": 20
+ },
+ {
+ "type": "range",
+ "id": "sticky_top_offset_mobile",
+ "min": 0,
+ "max": 30,
+ "step": 1,
+ "unit": "px",
+ "label": "Gap height above sticky header (mobile)",
+ "default": 12
+ },
+ {
+ "type": "range",
+ "id": "sticky_side_offset",
+ "min": 0,
+ "max": 60,
+ "step": 1,
+ "unit": "px",
+ "label": "Sticky side offset (desktop)",
+ "default": 32
+ },
+ {
+ "type": "range",
+ "id": "sticky_side_offset_mobile",
+ "min": 0,
+ "max": 40,
+ "step": 1,
+ "unit": "px",
+ "label": "Sticky side offset (mobile)",
+ "default": 16
+ },
+ {
+ "type": "header",
+ "content": "Non-Hero Pages Background"
+ },
+ {
+ "type": "color",
+ "id": "non_hero_bg_color",
+ "label": "Non-Hero Background Color",
+ "default": "#FFFFFF"
+ },
+ {
+ "type": "range",
+ "id": "non_hero_bg_opacity",
+ "min": 0,
+ "max": 100,
+ "step": 5,
+ "unit": "%",
+ "label": "Non-Hero Background Opacity",
+ "default": 100
+ },
+ {
+ "type": "header",
+ "content": "Logo & Menu"
+ },
+ {
+ "type": "link_list",
+ "id": "menu",
+ "label": "Main Menu",
+ "default": "main-menu"
+ },
+ {
+ "type": "image_picker",
+ "id": "logo",
+ "label": "Logo"
+ },
+ {
+ "type": "range",
+ "id": "logo_width_desktop",
+ "min": 80,
+ "max": 300,
+ "step": 5,
+ "unit": "px",
+ "label": "Logo Width (Desktop)",
+ "default": 140
+ },
+ {
+ "type": "range",
+ "id": "logo_width_mobile",
+ "min": 60,
+ "max": 200,
+ "step": 5,
+ "unit": "px",
+ "label": "Logo Width (Mobile)",
+ "default": 100
+    },
+    {
+      "type": "select",
+      "id": "mobile_logo_align",
+      "label": "Mobile Logo Alignment",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "center",
+      "info": "Controls horizontal alignment of the logo on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Cart Icon"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_cart_icon",
+      "label": "Use Icon Instead of Cart Text (Mobile)",
+      "default": false,
+      "info": "Replaces the cart text with a shopping cart icon on mobile"
+    },
+    {
+      "type": "select",
+      "id": "mobile_cart_icon_style",
+      "label": "Mobile Cart Icon Style",
+      "options": [
+        { "value": "bag_simple", "label": "Bag - Simple Outline" },
+        { "value": "bag_filled", "label": "Bag - Filled" },
+        { "value": "bag_round", "label": "Bag - Rounded Handle" },
+        { "value": "cart_minimal", "label": "Cart - Minimal Trolley" },
+        { "value": "cart_box", "label": "Cart - Box Style" }
+      ],
+      "default": "bag_round"
+    },
+    {
+      "type": "color",
+      "id": "mobile_cart_icon_color",
+      "label": "Mobile Cart Icon Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "mobile_cart_icon_size",
+      "min": 16,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile Cart Icon Size",
+      "default": 22
+    },
+ {
+ "type": "header",
+ "content": " Menu Font Styling"
+ },
+ {
+ "type": "select",
+ "id": "nav_font_family",
+ "label": "Menu Font Family",
+ "options": [
+ { "value": "bricolage", "label": "Bricolage Grotesque" },
+ { "value": "apercu", "label": "Apercu Pro" },
+ { "value": "montserrat", "label": "Montserrat" },
+ { "value": "system", "label": "System Default" },
+ { "value": "arial", "label": "Arial" },
+ { "value": "helvetica", "label": "Helvetica" }
+ ],
+ "default": "bricolage"
+ },
+ {
+ "type": "range",
+ "id": "nav_font_size",
+ "min": 10,
+ "max": 24,
+ "step": 1,
+ "unit": "px",
+ "label": "Menu Font Size",
+ "default": 13
+ },
+ {
+ "type": "select",
+ "id": "nav_font_weight",
+ "label": "Menu Font Weight",
+ "options": [
+ { "value": "300", "label": "Light (300)" },
+ { "value": "400", "label": "Regular (400)" },
+ { "value": "500", "label": "Medium (500)" },
+ { "value": "600", "label": "Semi-Bold (600)" },
+ { "value": "700", "label": "Bold (700)" },
+ { "value": "800", "label": "Extra Bold (800)" }
+ ],
+ "default": "600"
+ },
+ {
+ "type": "range",
+ "id": "nav_line_height",
+ "min": 100,
+ "max": 200,
+ "step": 10,
+ "unit": "%",
+ "label": "Menu Line Height",
+ "default": 150
+ },
+ {
+ "type": "range",
+ "id": "nav_letter_spacing",
+ "min": 0,
+ "max": 20,
+ "step": 1,
+ "label": "Menu Letter Spacing",
+ "default": 5
+ },
+ {
+ "type": "color",
+ "id": "nav_text_color",
+ "label": "Menu Text Color",
+ "default": "#000000"
+ },
+ {
+ "type": "checkbox",
+ "id": "enable_nav_hover",
+ "label": "Enable Menu Hover Effect",
+ "default": true
+ },
+ {
+ "type": "color",
+ "id": "nav_hover_color",
+ "label": "Menu Hover Color",
+ "default": "#666666"
+ },
+ {
+ "type": "header",
+ "content": "General Text Styling"
+ },
+ {
+ "type": "color",
+ "id": "text_color",
+ "label": "General Text Color",
+ "default": "#000000"
+ },
+ {
+ "type": "checkbox",
+ "id": "enable_link_hover",
+ "label": "Enable General Link Hover Effect",
+ "default": true
+ },
+ {
+ "type": "color",
+ "id": "link_hover_color",
+ "label": "General Link Hover Color",
+ "default": "#666666"
+ },
+ {
+ "type": "range",
+ "id": "font_size",
+ "min": 10,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "General Font Size",
+ "default": 13
+ },
+ {
+ "type": "select",
+ "id": "font_weight",
+ "label": "General Font Weight",
+ "options": [
+ { "value": "300", "label": "Light (300)" },
+ { "value": "400", "label": "Regular (400)" },
+ { "value": "500", "label": "Medium (500)" },
+ { "value": "600", "label": "Semi-Bold (600)" },
+ { "value": "700", "label": "Bold (700)" }
+ ],
+ "default": "500"
+ },
+ {
+ "type": "range",
+ "id": "letter_spacing",
+ "min": 0,
+ "max": 20,
+ "step": 1,
+ "label": "General Letter Spacing",
+ "default": 5
+ },
+ {
+ "type": "select",
+ "id": "text_transform",
+ "label": "General Text Transform",
+ "options": [
+ { "value": "none", "label": "None" },
+ { "value": "uppercase", "label": "Uppercase" },
+ { "value": "lowercase", "label": "Lowercase" },
+ { "value": "capitalize", "label": "Capitalize" }
+ ],
+ "default": "uppercase"
+ },
+ {
+ "type": "header",
+ "content": "Navigation Items"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_build_box",
+ "label": "Show Build a Box",
+ "default": true
+ },
+ {
+ "type": "text",
+ "id": "build_box_text",
+ "label": "Build Box Text",
+ "default": "BUILD A BOX"
+ },
+ {
+ "type": "url",
+ "id": "build_box_link",
+ "label": "Build Box Link"
+ },
+ {
+ "type": "header",
+ "content": " Build a Box Styling"
+ },
+ {
+ "type": "select",
+ "id": "build_box_font_family",
+ "label": "Build Box Font Family",
+ "options": [
+ { "value": "bricolage", "label": "Bricolage Grotesque" },
+ { "value": "apercu", "label": "Apercu Pro" },
+ { "value": "system", "label": "System Default" }
+ ],
+ "default": "apercu"
+ },
+ {
+ "type": "color",
+ "id": "build_box_text_color",
+ "label": "Build Box Text Color",
+ "default": "#000000"
+ },
+ {
+ "type": "color",
+ "id": "build_box_border_color",
+ "label": "Build Box Border Color",
+ "default": "#000000"
+ },
+ {
+ "type": "range",
+ "id": "build_box_border_width",
+ "min": 1,
+ "max": 5,
+ "step": 1,
+ "unit": "px",
+ "label": "Build Box Border Width",
+ "default": 1
+ },
+ {
+ "type": "range",
+ "id": "build_box_padding_vertical",
+ "min": 2,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "Build Box Vertical Padding",
+ "default": 8
+ },
+ {
+ "type": "range",
+ "id": "build_box_padding_horizontal",
+ "min": 4,
+ "max": 40,
+ "step": 1,
+ "unit": "px",
+ "label": "Build Box Horizontal Padding",
+ "default": 16
+ },
+ {
+ "type": "checkbox",
+ "id": "enable_build_box_hover",
+ "label": "Enable Build Box Hover Effect",
+ "default": true
+ },
+ {
+ "type": "color",
+ "id": "build_box_hover_bg",
+ "label": "Build Box Hover Background",
+ "default": "#000000"
+ },
+ {
+ "type": "color",
+ "id": "build_box_hover_text",
+ "label": "Build Box Hover Text Color",
+ "default": "#FFFFFF"
+ },
+ {
+ "type": "color",
+ "id": "build_box_hover_border",
+ "label": "Build Box Hover Border Color",
+ "default": "#000000"
+ },
+ {
+ "type": "range",
+ "id": "build_box_font_size",
+ "min": 10,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "Build Box Font Size",
+ "default": 13
+ },
+ {
+ "type": "range",
+ "id": "build_box_font_weight",
+ "min": 300,
+ "max": 900,
+ "step": 100,
+ "label": "Build Box Font Weight",
+ "default": 500
+ },
+ {
+ "type": "range",
+ "id": "build_box_letter_spacing",
+ "min": 0,
+ "max": 20,
+ "step": 1,
+ "label": "Build Box Letter Spacing",
+ "default": 5
+ },
+ {
+ "type": "select",
+ "id": "build_box_text_transform",
+ "label": "Build Box Text Transform",
+ "options": [
+ { "value": "none", "label": "None" },
+ { "value": "uppercase", "label": "Uppercase" },
+ { "value": "lowercase", "label": "Lowercase" },
+ { "value": "capitalize", "label": "Capitalize" }
+ ],
+ "default": "uppercase"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_account",
+ "label": "Show Account",
+ "default": true
+ },
+ {
+ "type": "text",
+ "id": "account_text",
+ "label": "Account Text",
+ "default": "ACCOUNT"
+ },
+ {
+ "type": "header",
+ "content": " Account Link Styling"
+ },
+ {
+ "type": "select",
+ "id": "account_font_family",
+ "label": "Account Font Family",
+ "options": [
+ { "value": "bricolage", "label": "Bricolage Grotesque" },
+ { "value": "apercu", "label": "Apercu Pro" },
+ { "value": "system", "label": "System Default" }
+ ],
+ "default": "bricolage"
+ },
+ {
+ "type": "color",
+ "id": "account_text_color",
+ "label": "Account Text Color",
+ "default": "#000000"
+ },
+ {
+ "type": "checkbox",
+ "id": "enable_account_hover",
+ "label": "Enable Account Hover Effect",
+ "default": true
+ },
+ {
+ "type": "color",
+ "id": "account_hover_color",
+ "label": "Account Hover Color",
+ "default": "#666666"
+ },
+ {
+ "type": "range",
+ "id": "account_font_size",
+ "min": 10,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "Account Font Size",
+ "default": 13
+ },
+ {
+ "type": "range",
+ "id": "account_font_weight",
+ "min": 300,
+ "max": 900,
+ "step": 100,
+ "label": "Account Font Weight",
+ "default": 500
+ },
+ {
+ "type": "range",
+ "id": "account_letter_spacing",
+ "min": 0,
+ "max": 20,
+ "step": 1,
+ "label": "Account Letter Spacing",
+ "default": 5
+ },
+ {
+ "type": "select",
+ "id": "account_text_transform",
+ "label": "Account Text Transform",
+ "options": [
+ { "value": "none", "label": "None" },
+ { "value": "uppercase", "label": "Uppercase" },
+ { "value": "lowercase", "label": "Lowercase" },
+ { "value": "capitalize", "label": "Capitalize" }
+ ],
+ "default": "uppercase"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_search",
+ "label": "Show Search",
+ "default": false
+ },
+ {
+ "type": "text",
+ "id": "search_text",
+ "label": "Search Text",
+ "default": "SEARCH"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_cart",
+ "label": "Show Cart",
+ "default": true
+ },
+ {
+ "type": "text",
+ "id": "cart_text",
+ "label": "Cart Text",
+ "default": "CART"
+ },
+ {
+ "type": "header",
+ "content": " Cart Link Styling"
+ },
+ {
+ "type": "select",
+ "id": "cart_font_family",
+ "label": "Cart Font Family",
+ "options": [
+ { "value": "bricolage", "label": "Bricolage Grotesque" },
+ { "value": "apercu", "label": "Apercu Pro" },
+ { "value": "system", "label": "System Default" }
+ ],
+ "default": "bricolage"
+ },
+ {
+ "type": "color",
+ "id": "cart_text_color",
+ "label": "Cart Text Color",
+ "default": "#000000"
+ },
+ {
+ "type": "checkbox",
+ "id": "enable_cart_hover",
+ "label": "Enable Cart Hover Effect",
+ "default": true
+ },
+ {
+ "type": "color",
+ "id": "cart_hover_color",
+ "label": "Cart Hover Color",
+ "default": "#666666"
+ },
+ {
+ "type": "range",
+ "id": "cart_font_size",
+ "min": 10,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "Cart Font Size",
+ "default": 13
+ },
+ {
+ "type": "range",
+ "id": "cart_font_weight",
+ "min": 300,
+ "max": 900,
+ "step": 100,
+ "label": "Cart Font Weight",
+ "default": 500
+ },
+ {
+ "type": "range",
+ "id": "cart_letter_spacing",
+ "min": 0,
+ "max": 20,
+ "step": 1,
+ "label": "Cart Letter Spacing",
+ "default": 5
+ },
+ {
+ "type": "select",
+ "id": "cart_text_transform",
+ "label": "Cart Text Transform",
+ "options": [
+ { "value": "none", "label": "None" },
+ { "value": "uppercase", "label": "Uppercase" },
+ { "value": "lowercase", "label": "Lowercase" },
+ { "value": "capitalize", "label": "Capitalize" }
+ ],
+ "default": "uppercase"
+ },
+ {
+ "type": "header",
+ "content": " Spacing (Internal Padding)"
+ },
+ {
+ "type": "range",
+ "id": "padding_desktop",
+ "min": 8,
+ "max": 40,
+ "step": 2,
+ "unit": "px",
+ "label": "Padding Y (Desktop)",
+ "default": 20
+ },
+ {
+ "type": "range",
+ "id": "padding_desktop_sides",
+ "min": 16,
+ "max": 80,
+ "step": 4,
+ "unit": "px",
+ "label": "Padding X (Desktop)",
+ "default": 32
+ },
+ {
+ "type": "range",
+ "id": "padding_mobile",
+ "min": 6,
+ "max": 30,
+ "step": 2,
+ "unit": "px",
+ "label": "Padding Y (Mobile)",
+ "default": 14
+ },
+ {
+ "type": "range",
+ "id": "padding_mobile_sides",
+ "min": 12,
+ "max": 60,
+ "step": 2,
+ "unit": "px",
+ "label": "Padding X (Mobile)",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "nav_spacing",
+ "min": 12,
+ "max": 40,
+ "step": 2,
+ "unit": "px",
+ "label": "Nav Link Gap",
+ "default": 24
+ },
+ {
+ "type": "range",
+ "id": "utility_spacing",
+ "min": 12,
+ "max": 40,
+ "step": 2,
+ "unit": "px",
+ "label": "Utility Item Gap",
+ "default": 20
+ },
+ {
+ "type": "range",
+ "id": "button_border_radius",
+ "min": 0,
+ "max": 50,
+ "step": 1,
+ "unit": "px",
+ "label": "Button Radius",
+ "default": 20
+ },
+ {
+ "type": "header",
+ "content": " MOBILE NAV - General"
+ },
+ {
+ "type": "range",
+ "id": "drawer_padding",
+ "min": 0,
+ "max": 40,
+ "step": 2,
+ "unit": "px",
+ "label": "Drawer Inner Padding",
+ "default": 16
+ },
+ {
+ "type": "color",
+ "id": "drawer_background",
+ "label": "Drawer Background",
+ "default": "#FFFFFF"
+ },
+ {
+ "type": "header",
+ "content": " MOBILE NAV - Product Cards"
+ },
+ {
+ "type": "range",
+ "id": "card_image_width",
+ "min": 40,
+ "max": 120,
+ "step": 5,
+ "unit": "px",
+ "label": "Card Image Width",
+ "default": 80
+ },
+ {
+ "type": "range",
+ "id": "card_image_height",
+ "min": 40,
+ "max": 120,
+ "step": 5,
+ "unit": "px",
+ "label": "Card Image Height",
+ "default": 80
+ },
+ {
+ "type": "range",
+ "id": "card_image_radius",
+ "min": 0,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "Card Image Border Radius",
+ "default": 8
+ },
+ {
+ "type": "select",
+ "id": "card_image_fit",
+ "label": "Card Image Fit",
+ "options": [
+ { "value": "cover", "label": "Cover" },
+ { "value": "contain", "label": "Contain" },
+ { "value": "fill", "label": "Fill" }
+ ],
+ "default": "cover"
+ },
+ {
+ "type": "range",
+ "id": "card_padding",
+ "min": 4,
+ "max": 24,
+ "step": 2,
+ "unit": "px",
+ "label": "Card Internal Padding",
+ "default": 12
+ },
+ {
+ "type": "range",
+ "id": "card_gap",
+ "min": 4,
+ "max": 24,
+ "step": 2,
+ "unit": "px",
+ "label": "Card Image-Text Gap",
+ "default": 12
+ },
+ {
+ "type": "range",
+ "id": "card_spacing",
+ "min": 4,
+ "max": 24,
+ "step": 2,
+ "unit": "px",
+ "label": "Space Between Cards",
+ "default": 12
+ },
+ {
+ "type": "color",
+ "id": "card_background",
+ "label": "Card Background",
+ "default": "#F5F5F5"
+ },
+ {
+ "type": "range",
+ "id": "card_border_radius",
+ "min": 0,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "Card Border Radius",
+ "default": 12
+ },
+ {
+ "type": "checkbox",
+ "id": "show_card_border",
+ "label": "Show Card Border",
+ "default": false
+ },
+ {
+ "type": "color",
+ "id": "card_border_color",
+ "label": "Card Border Color",
+ "default": "#E5E5E5"
+ },
+ {
+ "type": "range",
+ "id": "card_border_thickness",
+ "min": 1,
+ "max": 3,
+ "step": 1,
+ "unit": "px",
+ "label": "Card Border Thickness",
+ "default": 1
+ },
+ {
+ "type": "header",
+ "content": " MOBILE NAV - Card Typography"
+ },
+ {
+ "type": "select",
+ "id": "card_title_font",
+ "label": "Card Title Font",
+ "options": [
+ { "value": "'Bricolage Grotesque', sans-serif", "label": "Bricolage Grotesque" },
+ { "value": "'Apercu Pro', sans-serif", "label": "Apercu Pro" },
+ { "value": "'Montserrat', sans-serif", "label": "Montserrat" },
+ { "value": "-apple-system, sans-serif", "label": "System" }
+ ],
+ "default": "'Bricolage Grotesque', sans-serif"
+ },
+ {
+ "type": "range",
+ "id": "card_title_size",
+ "min": 10,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "Card Title Size",
+ "default": 14
+ },
+ {
+ "type": "range",
+ "id": "card_title_weight",
+ "min": 300,
+ "max": 900,
+ "step": 100,
+ "label": "Card Title Weight",
+ "default": 600
+ },
+ {
+ "type": "range",
+ "id": "card_title_line_height",
+ "min": 100,
+ "max": 200,
+ "step": 10,
+ "unit": "%",
+ "label": "Card Title Line Height",
+ "default": 150
+ },
+ {
+ "type": "color",
+ "id": "card_title_color",
+ "label": "Card Title Color",
+ "default": "#810050"
+ },
+ {
+ "type": "select",
+ "id": "card_subtitle_font",
+ "label": "Card Subtitle Font",
+ "options": [
+ { "value": "'Bricolage Grotesque', sans-serif", "label": "Bricolage Grotesque" },
+ { "value": "'Apercu Pro', sans-serif", "label": "Apercu Pro" },
+ { "value": "'Montserrat', sans-serif", "label": "Montserrat" },
+ { "value": "-apple-system, sans-serif", "label": "System" }
+ ],
+ "default": "'Apercu Pro', sans-serif"
+ },
+ {
+ "type": "range",
+ "id": "card_subtitle_size",
+ "min": 10,
+ "max": 18,
+ "step": 1,
+ "unit": "px",
+ "label": "Card Subtitle Size",
+ "default": 14
+ },
+ {
+ "type": "range",
+ "id": "card_subtitle_weight",
+ "min": 300,
+ "max": 900,
+ "step": 100,
+ "label": "Card Subtitle Weight",
+ "default": 600
+ },
+ {
+ "type": "range",
+ "id": "card_subtitle_line_height",
+ "min": 100,
+ "max": 200,
+ "step": 10,
+ "unit": "%",
+ "label": "Card Subtitle Line Height",
+ "default": 150
+ },
+ {
+ "type": "color",
+ "id": "card_subtitle_color",
+ "label": "Card Subtitle Color",
+ "default": "#810050"
+ },
+ {
+ "type": "header",
+ "content": " MOBILE NAV - Shop All Button"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_shop_all",
+ "label": "Show Shop All Button",
+ "default": true
+ },
+ {
+ "type": "text",
+ "id": "shop_all_text",
+ "label": "Shop All Text",
+ "default": "SHOP ALL"
+ },
+ {
+ "type": "url",
+ "id": "shop_all_url",
+ "label": "Shop All URL"
+ },
+ {
+ "type": "range",
+ "id": "shop_all_margin",
+ "min": 8,
+ "max": 32,
+ "step": 2,
+ "unit": "px",
+ "label": "Shop All Bottom Margin",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "shop_all_padding_y",
+ "min": 4,
+ "max": 20,
+ "step": 2,
+ "unit": "px",
+ "label": "Shop All Padding Y",
+ "default": 10
+ },
+ {
+ "type": "range",
+ "id": "shop_all_padding_x",
+ "min": 12,
+ "max": 40,
+ "step": 2,
+ "unit": "px",
+ "label": "Shop All Padding X",
+ "default": 24
+ },
+ {
+ "type": "range",
+ "id": "shop_all_border_thickness",
+ "min": 1,
+ "max": 3,
+ "step": 1,
+ "unit": "px",
+ "label": "Shop All Border Thickness",
+ "default": 1
+ },
+ {
+ "type": "color",
+ "id": "shop_all_border_color",
+ "label": "Shop All Border Color",
+ "default": "#810050"
+ },
+ {
+ "type": "range",
+ "id": "shop_all_border_radius",
+ "min": 0,
+ "max": 30,
+ "step": 1,
+ "unit": "px",
+ "label": "Shop All Border Radius",
+ "default": 20
+ },
+ {
+ "type": "color",
+ "id": "shop_all_text_color",
+ "label": "Shop All Text Color",
+ "default": "#810050"
+ },
+ {
+ "type": "range",
+ "id": "shop_all_font_size",
+ "min": 10,
+ "max": 18,
+ "step": 1,
+ "unit": "px",
+ "label": "Shop All Font Size",
+ "default": 14
+ },
+ {
+ "type": "range",
+ "id": "shop_all_font_weight",
+ "min": 300,
+ "max": 900,
+ "step": 100,
+ "label": "Shop All Font Weight",
+ "default": 600
+ },
+ {
+ "type": "select",
+ "id": "shop_all_text_transform",
+ "label": "Shop All Text Transform",
+ "options": [
+ { "value": "none", "label": "None" },
+ { "value": "uppercase", "label": "Uppercase" },
+ { "value": "lowercase", "label": "Lowercase" }
+ ],
+ "default": "uppercase"
+ },
+ {
+ "type": "color",
+ "id": "shop_all_hover_bg",
+ "label": "Shop All Hover Background",
+ "default": "#810050"
+ },
+ {
+ "type": "color",
+ "id": "shop_all_hover_text",
+ "label": "Shop All Hover Text",
+ "default": "#FFFFFF"
+ },
+ {
+ "type": "color",
+ "id": "shop_all_hover_border",
+ "label": "Shop All Hover Border",
+ "default": "#810050"
+ },
+ {
+ "type": "header",
+ "content": " MOBILE NAV - Divider"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_divider",
+ "label": "Show First Divider (after Shop All)",
+ "default": true
+ },
+ {
+ "type": "checkbox",
+ "id": "show_second_divider",
+ "label": "Show Second Divider (after links)",
+ "default": true
+ },
+ {
+ "type": "color",
+ "id": "divider_color",
+ "label": "Divider Color",
+ "default": "#E5E5E5"
+ },
+ {
+ "type": "range",
+ "id": "divider_thickness",
+ "min": 1,
+ "max": 3,
+ "step": 1,
+ "unit": "px",
+ "label": "Divider Thickness",
+ "default": 1
+ },
+ {
+ "type": "range",
+ "id": "divider_margin",
+ "min": 8,
+ "max": 32,
+ "step": 2,
+ "unit": "px",
+ "label": "Divider Margin",
+ "default": 16
+ },
+ {
+ "type": "header",
+ "content": " MOBILE NAV - Secondary Links"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_build_box_link",
+ "label": "Show Build a Box Link",
+ "default": true
+ },
+ {
+ "type": "text",
+ "id": "mobile_build_box_text",
+ "label": "Build a Box Text",
+ "default": "Build a Box"
+ },
+ {
+ "type": "url",
+ "id": "mobile_build_box_url",
+ "label": "Build a Box URL"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_contact_link",
+ "label": "Show Contact Link",
+ "default": true
+ },
+ {
+ "type": "text",
+ "id": "contact_text",
+ "label": "Contact Text",
+ "default": "Contact Us"
+ },
+ {
+ "type": "url",
+ "id": "contact_url",
+ "label": "Contact URL"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_account_link",
+ "label": "Show Account Link",
+ "default": true
+ },
+ {
+ "type": "text",
+ "id": "mobile_account_text",
+ "label": "Account Text",
+ "default": "Account"
+ },
+ {
+ "type": "color",
+ "id": "secondary_link_color",
+ "label": "Secondary Link Color",
+ "default": "#810050"
+ },
+ {
+ "type": "color",
+ "id": "secondary_link_hover_color",
+ "label": "Secondary Link Hover Color",
+ "default": "#5A0036"
+ },
+ {
+ "type": "range",
+ "id": "secondary_link_size",
+ "min": 12,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "Secondary Link Size",
+ "default": 14
+ },
+ {
+ "type": "range",
+ "id": "secondary_link_weight",
+ "min": 300,
+ "max": 900,
+ "step": 100,
+ "label": "Secondary Link Weight",
+ "default": 500
+ },
+ {
+ "type": "range",
+ "id": "secondary_link_spacing",
+ "min": 4,
+ "max": 20,
+ "step": 2,
+ "unit": "px",
+ "label": "Secondary Link Spacing",
+ "default": 8
+ },
+ {
+ "type": "range",
+ "id": "secondary_link_padding",
+ "min": 4,
+ "max": 20,
+ "step": 2,
+ "unit": "px",
+ "label": "Secondary Link Padding",
+ "default": 8
+ },
+ {
+ "type": "range",
+ "id": "secondary_section_margin",
+ "min": 8,
+ "max": 40,
+ "step": 2,
+ "unit": "px",
+ "label": "Secondary Section Bottom Margin",
+ "default": 24
+ },
+ {
+ "type": "header",
+ "content": " MOBILE NAV - Bottom Section"
+ },
+ {
+ "type": "range",
+ "id": "bottom_section_gap",
+ "min": 8,
+ "max": 24,
+ "step": 2,
+ "unit": "px",
+ "label": "Bottom Section Gap",
+ "default": 16
+ },
+ {
+ "type": "range",
+ "id": "bottom_section_padding",
+ "min": 8,
+ "max": 32,
+ "step": 2,
+ "unit": "px",
+ "label": "Bottom Section Top Padding",
+ "default": 16
+ },
+ {
+ "type": "header",
+ "content": " MOBILE NAV - Socials Button"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_socials_button",
+ "label": "Show Socials Button",
+ "default": true
+ },
+ {
+ "type": "text",
+ "id": "socials_text",
+ "label": "Socials Button Text",
+ "default": "Find us on socials"
+ },
+ {
+ "type": "url",
+ "id": "socials_url",
+ "label": "Socials URL"
+ },
+ {
+ "type": "range",
+ "id": "socials_padding_y",
+ "min": 6,
+ "max": 20,
+ "step": 2,
+ "unit": "px",
+ "label": "Socials Padding Y",
+ "default": 10
+ },
+ {
+ "type": "range",
+ "id": "socials_padding_x",
+ "min": 12,
+ "max": 40,
+ "step": 2,
+ "unit": "px",
+ "label": "Socials Padding X",
+ "default": 20
+ },
+ {
+ "type": "range",
+ "id": "socials_border_thickness",
+ "min": 1,
+ "max": 3,
+ "step": 1,
+ "unit": "px",
+ "label": "Socials Border Thickness",
+ "default": 1
+ },
+ {
+ "type": "color",
+ "id": "socials_border_color",
+ "label": "Socials Border Color",
+ "default": "#810050"
+ },
+ {
+ "type": "range",
+ "id": "socials_border_radius",
+ "min": 0,
+ "max": 30,
+ "step": 1,
+ "unit": "px",
+ "label": "Socials Border Radius",
+ "default": 20
+ },
+ {
+ "type": "color",
+ "id": "socials_text_color",
+ "label": "Socials Text Color",
+ "default": "#810050"
+ },
+ {
+ "type": "range",
+ "id": "socials_font_size",
+ "min": 12,
+ "max": 18,
+ "step": 1,
+ "unit": "px",
+ "label": "Socials Font Size",
+ "default": 14
+ },
+ {
+ "type": "range",
+ "id": "socials_font_weight",
+ "min": 300,
+ "max": 900,
+ "step": 100,
+ "label": "Socials Font Weight",
+ "default": 500
+ },
+ {
+ "type": "color",
+ "id": "socials_hover_bg",
+ "label": "Socials Hover Background",
+ "default": "#810050"
+ },
+ {
+ "type": "color",
+ "id": "socials_hover_text",
+ "label": "Socials Hover Text",
+ "default": "#FFFFFF"
+ },
+ {
+ "type": "color",
+ "id": "socials_hover_border",
+ "label": "Socials Hover Border",
+ "default": "#810050"
+ },
+ {
+ "type": "header",
+ "content": " MOBILE NAV - Country Selector"
+ },
+ {
+ "type": "checkbox",
+ "id": "show_country_selector",
+ "label": "Show Country Selector",
+ "default": true
+ },
+ {
+ "type": "range",
+ "id": "country_padding",
+ "min": 6,
+ "max": 20,
+ "step": 2,
+ "unit": "px",
+ "label": "Country Selector Padding",
+ "default": 10
+ },
+ {
+ "type": "color",
+ "id": "country_background",
+ "label": "Country Background",
+ "default": "#FFFFFF"
+ },
+ {
+ "type": "range",
+ "id": "country_border_thickness",
+ "min": 1,
+ "max": 3,
+ "step": 1,
+ "unit": "px",
+ "label": "Country Border Thickness",
+ "default": 1
+ },
+ {
+ "type": "color",
+ "id": "country_border_color",
+ "label": "Country Border Color",
+ "default": "#E5E5E5"
+ },
+ {
+ "type": "color",
+ "id": "country_hover_border",
+ "label": "Country Hover Border",
+ "default": "#810050"
+ },
+ {
+ "type": "range",
+ "id": "country_border_radius",
+ "min": 0,
+ "max": 20,
+ "step": 1,
+ "unit": "px",
+ "label": "Country Border Radius",
+ "default": 8
+ },
+ {
+ "type": "color",
+ "id": "country_text_color",
+ "label": "Country Text Color",
+ "default": "#000000"
+ },
+ {
+ "type": "range",
+ "id": "country_font_size",
+ "min": 12,
+ "max": 18,
+ "step": 1,
+ "unit": "px",
+ "label": "Country Font Size",
+ "default": 14
+ },
+ {
+ "type": "color",
+ "id": "country_dropdown_background",
+ "label": "Country Dropdown Background",
+ "default": "#FFFFFF"
+ },
+ {
+ "type": "color",
+ "id": "country_active_background",
+ "label": "Country Active Background",
+ "default": "#F5F5F5"
+ }
+ ],
+ "blocks": [
+ {
+ "type": "product_card",
+ "name": "Product Card",
+ "settings": [
+ {
+ "type": "product",
+ "id": "product",
+ "label": "Select Product",
+ "info": "Product image will auto-sync. Title will also sync unless you add custom title below."
+ },
+ {
+ "type": "text",
+ "id": "custom_title",
+ "label": "Custom Title (Optional)",
+ "info": "Leave blank to use product's title. Add text to override."
+ },
+ {
+ "type": "text",
+ "id": "card_subtitle",
+ "label": "Subtitle",
+ "default": "- Product Description"
+ }
+ ]
+ }
+ ],
+ "presets": [
+ {
+ "name": "Custom Header",
+ "blocks": [
+ {
+ "type": "product_card"
+ },
+ {
+ "type": "product_card"
+ },
+ {
+ "type": "product_card"
+ },
+ {
+ "type": "product_card"
+ }
+ ]
+ }
+ ]
+}
+{% endschema %}

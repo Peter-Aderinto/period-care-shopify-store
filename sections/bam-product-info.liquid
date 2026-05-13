@@ -1,0 +1,1419 @@
+<style>
+  {{ section.settings.heading_font | font_face }}
+</style>
+
+<style>
+  /* === SECTION OUTER (white padding) === */
+  #bam-info-{{ section.id }}.bam-product-info {
+    box-sizing: border-box;
+  }
+
+  #bam-info-{{ section.id }} .bam-product-info__wrapper {
+    width: 100%;
+  }
+
+  /* === CONTENT BOX === */
+  #bam-info-{{ section.id }} .bam-product-info__content {
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+  }
+
+  /* === DESKTOP (>= 750px) === */
+  @media screen and (min-width: 750px) {
+    #bam-info-{{ section.id }}.bam-product-info {
+      padding: {{ section.settings.outer_padding_top_desktop }}px {{ section.settings.outer_padding_horizontal_desktop }}px {{ section.settings.outer_padding_bottom_desktop }}px;
+    }
+
+    /* No background on wrapper — gap shows white */
+    #bam-info-{{ section.id }} .bam-product-info__wrapper {
+      background: transparent !important;
+    }
+
+    #bam-info-{{ section.id }} .bam-product-info__content {
+      flex-direction: row;
+      gap: {{ section.settings.content_gap_desktop }}px;
+      border: none;
+    }
+
+    #bam-info-{{ section.id }} .bam-product-info__text-wrapper {
+      flex: 1 1 50%;
+      order: 1;
+      padding: {{ section.settings.inner_padding_vertical_desktop }}px {{ section.settings.inner_padding_horizontal_desktop }}px;
+      background-color: {{ section.settings.background_color }};
+      border: none;
+      box-sizing: border-box;
+      overflow: hidden;
+      border-top-left-radius: {{ section.settings.text_col_top_radius_desktop }}px;
+      border-top-right-radius: {{ section.settings.text_col_top_radius_desktop }}px;
+      border-bottom-left-radius: {{ section.settings.text_col_bottom_radius_desktop }}px;
+      border-bottom-right-radius: {{ section.settings.text_col_bottom_radius_desktop }}px;
+    }
+
+    #bam-info-{{ section.id }} .bam-product-info__image-wrapper {
+      flex: 1 1 50%;
+      order: 2;
+      padding: 0;
+      overflow: hidden;
+      border-top-left-radius: {{ section.settings.image_col_top_radius_desktop }}px;
+      border-top-right-radius: {{ section.settings.image_col_top_radius_desktop }}px;
+      border-bottom-left-radius: {{ section.settings.image_col_bottom_radius_desktop }}px;
+      border-bottom-right-radius: {{ section.settings.image_col_bottom_radius_desktop }}px;
+    }
+
+    #bam-info-{{ section.id }} .bam-product-info__image-wrapper img {
+      border-radius: inherit;
+    }
+  }
+
+  /* === MOBILE (< 750px) === */
+  @media screen and (max-width: 749px) {
+    #bam-info-{{ section.id }}.bam-product-info {
+      padding: {{ section.settings.outer_padding_top_mobile }}px {{ section.settings.outer_padding_horizontal_mobile }}px {{ section.settings.outer_padding_bottom_mobile }}px;
+    }
+
+    #bam-info-{{ section.id }} .bam-product-info__wrapper {
+      border-radius: 12px !important;
+      overflow: hidden !important;
+    }
+
+    #bam-info-{{ section.id }} .bam-product-info__content {
+      flex-direction: column;
+      border: none;
+      overflow: hidden;
+      border-radius: 12px !important;
+    }
+
+    #bam-info-{{ section.id }} .bam-product-info__image-wrapper {
+      order: 1;
+      padding: 0;
+      overflow: hidden;
+      border-radius: 0 !important;
+    }
+
+    #bam-info-{{ section.id }} .bam-product-info__image-wrapper img {
+      border-radius: 0 !important;
+    }
+
+    #bam-info-{{ section.id }} .bam-product-info__text-wrapper {
+      order: 2;
+      padding: {{ section.settings.inner_padding_vertical_mobile }}px {{ section.settings.inner_padding_horizontal_mobile }}px;
+      background-color: {{ section.settings.background_color }};
+      border-radius: 0 !important;
+    }
+  }
+
+  /* === HEADING === */
+  #bam-info-{{ section.id }} .bam-product-info__heading {
+    margin: 0 0 {{ section.settings.heading_margin_bottom }}px 0;
+    font-family: {{ section.settings.heading_font.family }}, {{ section.settings.heading_font.fallback_families }};
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: {{ section.settings.heading_weight }};
+    line-height: {{ section.settings.heading_line_height }};
+    color: {{ section.settings.heading_color }};
+  }
+
+  @media screen and (max-width: 749px) {
+    #bam-info-{{ section.id }} .bam-product-info__heading {
+      font-size: {{ section.settings.heading_size_mobile }}px;
+      margin-bottom: {{ section.settings.heading_margin_bottom_mobile }}px;
+    }
+  }
+
+  /* === SUBHEADING === */
+  #bam-info-{{ section.id }} .bam-product-info__subheading {
+    margin: 0 0 {{ section.settings.subheading_margin_bottom }}px 0;
+    font-family: '{{ section.settings.subheading_font_custom }}', sans-serif;
+    font-size: {{ section.settings.subheading_size }}px;
+    font-weight: {{ section.settings.subheading_weight }};
+    line-height: {{ section.settings.subheading_line_height }};
+    color: {{ section.settings.subheading_color }};
+  }
+
+  @media screen and (max-width: 749px) {
+    #bam-info-{{ section.id }} .bam-product-info__subheading {
+      font-size: {{ section.settings.subheading_size_mobile }}px;
+    }
+  }
+
+  /* === FEATURES === */
+  #bam-info-{{ section.id }} .bam-product-info__features {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  #bam-info-{{ section.id }} .bam-feature__row {
+    display: flex;
+    flex-direction: column;
+    gap: {{ section.settings.feature_title_gap }}px;
+    padding: {{ section.settings.divider_spacing_above }}px 0 {{ section.settings.divider_spacing_below }}px 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    #bam-info-{{ section.id }} .bam-feature__row {
+      flex-direction: row;
+      align-items: baseline;
+      gap: {{ section.settings.feature_row_gap_desktop }}px;
+    }
+
+    #bam-info-{{ section.id }} .bam-feature__title {
+      flex: 0 0 {{ section.settings.feature_title_width_desktop }}%;
+    }
+
+    #bam-info-{{ section.id }} .bam-feature__description {
+      flex: 1;
+    }
+  }
+
+  #bam-info-{{ section.id }} .bam-feature__title {
+    margin: 0;
+    font-family: '{{ section.settings.feature_title_font_custom }}', sans-serif;
+    font-size: {{ section.settings.feature_title_size }}px;
+    font-weight: {{ section.settings.feature_title_weight }};
+    line-height: {{ section.settings.feature_title_line_height }};
+    color: {{ section.settings.feature_title_color }};
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  #bam-info-{{ section.id }} .bam-feature__description {
+    margin: 0;
+    font-family: '{{ section.settings.feature_text_font_custom }}', sans-serif;
+    font-size: {{ section.settings.feature_text_size }}px;
+    font-weight: {{ section.settings.feature_text_weight }};
+    line-height: {{ section.settings.feature_text_line_height }};
+    color: {{ section.settings.feature_text_color }};
+    text-align: {{ section.settings.feature_text_align_mobile }};
+  }
+
+  @media screen and (min-width: 750px) {
+    #bam-info-{{ section.id }} .bam-feature__description {
+      text-align: {{ section.settings.feature_text_align_desktop }};
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #bam-info-{{ section.id }} .bam-feature__title {
+      font-size: {{ section.settings.feature_title_size_mobile }}px;
+    }
+    #bam-info-{{ section.id }} .bam-feature__description {
+      font-size: {{ section.settings.feature_text_size_mobile }}px;
+    }
+  }
+
+  #bam-info-{{ section.id }} .bam-feature__description p {
+    margin: 0;
+  }
+
+  /* === DIVIDER === */
+  #bam-info-{{ section.id }} .bam-feature__divider {
+    width: 100%;
+    height: {{ section.settings.divider_width }}px;
+    background-color: {{ section.settings.divider_color }};
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* === FYI === */
+  #bam-info-{{ section.id }} .bam-fyi {
+    padding-top: 0;
+  }
+
+  #bam-info-{{ section.id }} .bam-fyi__divider {
+    padding-top: {{ section.settings.fyi_divider_spacing_above }}px;
+    padding-bottom: {{ section.settings.fyi_divider_spacing_below }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #bam-info-{{ section.id }} .bam-fyi__divider {
+      padding-top: {{ section.settings.fyi_divider_spacing_above_desktop }}px;
+      padding-bottom: {{ section.settings.fyi_divider_spacing_below_desktop }}px;
+    }
+  }
+
+  #bam-info-{{ section.id }} .bam-fyi__row {
+    display: flex;
+    flex-direction: column;
+    gap: {{ section.settings.fyi_title_gap }}px;
+    padding-top: {{ section.settings.fyi_content_spacing_top }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #bam-info-{{ section.id }} .bam-fyi__row {
+      flex-direction: row;
+      align-items: baseline;
+      gap: {{ section.settings.feature_row_gap_desktop }}px;
+    }
+
+    #bam-info-{{ section.id }} .bam-fyi__title {
+      flex: 0 0 {{ section.settings.feature_title_width_desktop }}%;
+    }
+
+    #bam-info-{{ section.id }} .bam-fyi__content {
+      flex: 1;
+    }
+  }
+
+  #bam-info-{{ section.id }} .bam-fyi__title {
+    margin: 0;
+    font-family: '{{ section.settings.fyi_title_font_custom }}', sans-serif;
+    font-size: {{ section.settings.fyi_title_size }}px;
+    font-weight: {{ section.settings.fyi_title_weight }};
+    line-height: {{ section.settings.fyi_title_line_height }};
+    color: {{ section.settings.fyi_title_color }};
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  #bam-info-{{ section.id }} .bam-fyi__content {
+    font-family: '{{ section.settings.fyi_text_font_custom }}', sans-serif;
+    font-size: {{ section.settings.fyi_text_size }}px;
+    font-weight: {{ section.settings.fyi_text_weight }};
+    line-height: {{ section.settings.fyi_text_line_height }};
+    color: {{ section.settings.fyi_text_color }};
+    text-align: {{ section.settings.fyi_text_align_mobile }};
+  }
+
+  @media screen and (min-width: 750px) {
+    #bam-info-{{ section.id }} .bam-fyi__content {
+      text-align: {{ section.settings.fyi_text_align_desktop }};
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #bam-info-{{ section.id }} .bam-fyi__title {
+      font-size: {{ section.settings.fyi_title_size_mobile }}px;
+    }
+    #bam-info-{{ section.id }} .bam-fyi__content {
+      font-size: {{ section.settings.fyi_text_size_mobile }}px;
+    }
+  }
+
+  #bam-info-{{ section.id }} .bam-fyi__content p {
+    margin: 0;
+  }
+
+  /* === IMAGE === */
+  #bam-info-{{ section.id }} .bam-product-info__image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border: none;
+  }
+
+  /* === LARGE DESKTOP PROPORTIONAL SCALING (≥ 1200px) === */
+  /* Values match settings exactly at 1440px, scale proportionally above, capped at 1.4x */
+  @media screen and (min-width: 1200px) {
+    /* Outer padding */
+    #bam-info-{{ section.id }}.bam-product-info {
+      padding-top: clamp({{ section.settings.outer_padding_top_desktop }}px, {{ section.settings.outer_padding_top_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.outer_padding_top_desktop | times: 1.6 | round: 1 }}px);
+      padding-right: clamp({{ section.settings.outer_padding_horizontal_desktop }}px, {{ section.settings.outer_padding_horizontal_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.outer_padding_horizontal_desktop | times: 1.6 | round: 1 }}px);
+      padding-bottom: clamp({{ section.settings.outer_padding_bottom_desktop }}px, {{ section.settings.outer_padding_bottom_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.outer_padding_bottom_desktop | times: 1.6 | round: 1 }}px);
+      padding-left: clamp({{ section.settings.outer_padding_horizontal_desktop }}px, {{ section.settings.outer_padding_horizontal_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.outer_padding_horizontal_desktop | times: 1.6 | round: 1 }}px);
+    }
+
+    /* Column gap */
+    #bam-info-{{ section.id }} .bam-product-info__content {
+      gap: clamp({{ section.settings.content_gap_desktop }}px, {{ section.settings.content_gap_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.content_gap_desktop | times: 1.6 | round: 1 }}px);
+    }
+
+    /* Inner padding */
+    #bam-info-{{ section.id }} .bam-product-info__text-wrapper {
+      padding: clamp({{ section.settings.inner_padding_vertical_desktop }}px, {{ section.settings.inner_padding_vertical_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.inner_padding_vertical_desktop | times: 1.6 | round: 1 }}px)
+               clamp({{ section.settings.inner_padding_horizontal_desktop }}px, {{ section.settings.inner_padding_horizontal_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.inner_padding_horizontal_desktop | times: 1.6 | round: 1 }}px);
+    }
+
+    /* Heading */
+    #bam-info-{{ section.id }} .bam-product-info__heading {
+      font-size: clamp({{ section.settings.heading_size }}px, {{ section.settings.heading_size | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.heading_size | times: 1.6 | round: 1 }}px);
+      margin-bottom: clamp({{ section.settings.heading_margin_bottom }}px, {{ section.settings.heading_margin_bottom | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.heading_margin_bottom | times: 1.6 | round: 1 }}px);
+    }
+
+    /* Subheading */
+    #bam-info-{{ section.id }} .bam-product-info__subheading {
+      font-size: clamp({{ section.settings.subheading_size }}px, {{ section.settings.subheading_size | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.subheading_size | times: 1.6 | round: 1 }}px);
+      margin-bottom: clamp({{ section.settings.subheading_margin_bottom }}px, {{ section.settings.subheading_margin_bottom | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.subheading_margin_bottom | times: 1.6 | round: 1 }}px);
+    }
+
+    /* Feature title */
+    #bam-info-{{ section.id }} .bam-feature__title {
+      font-size: clamp({{ section.settings.feature_title_size }}px, {{ section.settings.feature_title_size | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.feature_title_size | times: 1.6 | round: 1 }}px);
+    }
+
+    /* Feature description */
+    #bam-info-{{ section.id }} .bam-feature__description {
+      font-size: clamp({{ section.settings.feature_text_size }}px, {{ section.settings.feature_text_size | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.feature_text_size | times: 1.6 | round: 1 }}px);
+    }
+
+    /* FYI title */
+    #bam-info-{{ section.id }} .bam-fyi__title {
+      font-size: clamp({{ section.settings.fyi_title_size }}px, {{ section.settings.fyi_title_size | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.fyi_title_size | times: 1.6 | round: 1 }}px);
+    }
+
+    /* FYI content */
+    #bam-info-{{ section.id }} .bam-fyi__content {
+      font-size: clamp({{ section.settings.fyi_text_size }}px, {{ section.settings.fyi_text_size | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.fyi_text_size | times: 1.6 | round: 1 }}px);
+    }
+
+    /* Feature row spacing */
+    #bam-info-{{ section.id }} .bam-feature__row {
+      padding-top: clamp({{ section.settings.divider_spacing_above }}px, {{ section.settings.divider_spacing_above | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.divider_spacing_above | times: 1.6 | round: 1 }}px);
+      padding-bottom: clamp({{ section.settings.divider_spacing_below }}px, {{ section.settings.divider_spacing_below | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.divider_spacing_below | times: 1.6 | round: 1 }}px);
+    }
+
+    /* FYI divider spacing */
+    #bam-info-{{ section.id }} .bam-fyi__divider {
+      padding-top: clamp({{ section.settings.fyi_divider_spacing_above_desktop }}px, {{ section.settings.fyi_divider_spacing_above_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.fyi_divider_spacing_above_desktop | times: 1.6 | round: 1 }}px);
+      padding-bottom: clamp({{ section.settings.fyi_divider_spacing_below_desktop }}px, {{ section.settings.fyi_divider_spacing_below_desktop | times: 100.0 | divided_by: 1200.0 | round: 4 }}vw, {{ section.settings.fyi_divider_spacing_below_desktop | times: 1.6 | round: 1 }}px);
+    }
+  }
+</style>
+
+<div id="bam-info-{{ section.id }}" class="bam-product-info">
+  <div class="bam-product-info__wrapper" style="background-color: {{ section.settings.background_color }};">
+    <div class="bam-product-info__content">
+
+      <!-- Text column -->
+      <div class="bam-product-info__text-wrapper">
+        {% if section.settings.heading != blank %}
+          <h2 class="bam-product-info__heading">
+            {{ section.settings.heading }}
+          </h2>
+        {% endif %}
+
+        {% if section.settings.subheading != blank %}
+          <p class="bam-product-info__subheading">
+            {{ section.settings.subheading }}
+          </p>
+        {% endif %}
+
+        <div class="bam-product-info__features">
+          {% for block in section.blocks %}
+            {% case block.type %}
+              {% when 'feature' %}
+                <div class="bam-feature" {{ block.shopify_attributes }}>
+                  <div class="bam-feature__row">
+                    {% if block.settings.title != blank %}
+                      <h3 class="bam-feature__title">
+                        {{ block.settings.title }}
+                      </h3>
+                    {% endif %}
+                    {% if block.settings.description != blank %}
+                      <div class="bam-feature__description">
+                        {{ block.settings.description }}
+                      </div>
+                    {% endif %}
+                  </div>
+                  {% if block.settings.show_divider %}
+                    <div class="bam-feature__divider" style="display:block;width:100%;height:{{ section.settings.divider_width }}px;background-color:{{ section.settings.divider_color }};border:none;margin:0;padding:0;"></div>
+                  {% endif %}
+                </div>
+            {% endcase %}
+          {% endfor %}
+        </div>
+
+        {% if section.settings.show_fyi %}
+          <div class="bam-fyi">
+            <div class="bam-fyi__row">
+              {% if section.settings.fyi_title != blank %}
+                <h3 class="bam-fyi__title">
+                  {{ section.settings.fyi_title }}
+                </h3>
+              {% endif %}
+              {% if section.settings.fyi_content != blank %}
+                <div class="bam-fyi__content">
+                  {{ section.settings.fyi_content }}
+                </div>
+              {% endif %}
+            </div>
+            <div class="bam-fyi__divider">
+              <div class="bam-feature__divider" style="display:block;width:100%;height:{{ section.settings.divider_width }}px;background-color:{{ section.settings.divider_color }};border:none;margin:0;padding:0;"></div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Image column -->
+      {% if section.settings.image != blank %}
+        <div class="bam-product-info__image-wrapper">
+          <img
+            srcset="
+              {%- if section.settings.image.width >= 375 -%}{{ section.settings.image | image_url: width: 375 }} 375w,{%- endif -%}
+              {%- if section.settings.image.width >= 550 -%}{{ section.settings.image | image_url: width: 550 }} 550w,{%- endif -%}
+              {%- if section.settings.image.width >= 750 -%}{{ section.settings.image | image_url: width: 750 }} 750w,{%- endif -%}
+              {%- if section.settings.image.width >= 1100 -%}{{ section.settings.image | image_url: width: 1100 }} 1100w,{%- endif -%}
+              {{ section.settings.image | image_url }} {{ section.settings.image.width }}w
+            "
+            src="{{ section.settings.image | image_url: width: 750 }}"
+            loading="lazy"
+            alt="{{ section.settings.image.alt | escape }}"
+            width="{{ section.settings.image.width }}"
+            height="{{ section.settings.image.height }}"
+            style="border: none;"
+          >
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "BAM Product Info",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Layout"
+    },
+    {
+      "type": "range",
+      "id": "layout_max_width",
+      "min": 1200,
+      "max": 1920,
+      "step": 20,
+      "unit": "px",
+      "label": "Layout max width",
+      "default": 1600,
+      "info": "Maximum width of the two-column layout. Increase for larger screens."
+    },
+    {
+      "type": "range",
+      "id": "large_desktop_text_scale",
+      "min": 100,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Large desktop text scale",
+      "default": 130,
+      "info": "Scale up all text, padding, and spacing on screens ≥ 1200px wide. 100% = no change."
+    },
+    {
+      "type": "header",
+      "content": "Outer Padding — Desktop (white space)"
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_top_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding (desktop)",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding (desktop)",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_horizontal_desktop",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Left/right padding (desktop)",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Outer Padding — Mobile (white space)"
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding (mobile)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding (mobile)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_horizontal_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left/right padding (mobile)",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Inner Content Padding"
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_horizontal_desktop",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Left/right padding (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_vertical_desktop",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top/bottom padding (desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_horizontal_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left/right padding (mobile)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_vertical_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Top/bottom padding (mobile)",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Desktop Layout"
+    },
+    {
+      "type": "range",
+      "id": "content_gap_desktop",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap between text & image",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "image_width_desktop",
+      "min": 30,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "label": "Image column width",
+      "default": 45
+    },
+    {
+      "type": "header",
+      "content": "Colors & Borders"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#F3EEF2"
+    },
+
+    {
+      "type": "header",
+      "content": "Text Column Radius — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "text_col_top_radius_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Top corners radius",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_col_bottom_radius_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom corners radius",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Text Column Radius — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "text_col_top_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Top corners radius",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "text_col_bottom_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom corners radius",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Image Column Radius — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "image_col_top_radius_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Top corners radius",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_col_bottom_radius_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom corners radius",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Image Column Radius — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "image_col_top_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Top corners radius",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_col_bottom_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom corners radius",
+      "default": 0
+    },
+
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "default": "BAM. No nonsense. Period.",
+      "label": "Heading text"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Font family",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 14,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (desktop)",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 14,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (mobile)",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "heading_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Font weight",
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "min": 0.8,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Line height",
+      "default": 1.2
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space below heading (desktop)",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space below heading (mobile)",
+      "default": 8
+    },
+
+    {
+      "type": "header",
+      "content": "Subheading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subheading",
+      "default": "Only organic cotton & bamboo against skin. Nothing unnecessary.",
+      "label": "Subheading text"
+    },
+    {
+      "type": "select",
+      "id": "subheading_font_custom",
+      "label": "Font family",
+      "options": [
+        { "value": "Apercu Pro", "label": "Apercu Pro" },
+        { "value": "Bricolage Grotesque", "label": "Bricolage Grotesque" },
+        { "value": "Assistant", "label": "Assistant" },
+        { "value": "Helvetica Neue", "label": "Helvetica Neue" },
+        { "value": "Arial", "label": "Arial" }
+      ],
+      "default": "Apercu Pro"
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_mobile",
+      "min": 10,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (mobile)",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "subheading_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Font weight",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "subheading_line_height",
+      "min": 0.8,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Line height",
+      "default": 1.5
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Color",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "subheading_margin_bottom",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Space below subheading",
+      "default": 24
+    },
+
+    {
+      "type": "header",
+      "content": "Feature Title Typography"
+    },
+    {
+      "type": "select",
+      "id": "feature_title_font_custom",
+      "label": "Font family",
+      "options": [
+        { "value": "Apercu Pro", "label": "Apercu Pro" },
+        { "value": "Bricolage Grotesque", "label": "Bricolage Grotesque" },
+        { "value": "Assistant", "label": "Assistant" },
+        { "value": "Helvetica Neue", "label": "Helvetica Neue" },
+        { "value": "Arial", "label": "Arial" }
+      ],
+      "default": "Apercu Pro"
+    },
+    {
+      "type": "range",
+      "id": "feature_title_size",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (desktop)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "feature_title_size_mobile",
+      "min": 8,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (mobile)",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "feature_title_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Font weight",
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "feature_title_line_height",
+      "min": 0.8,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Line height",
+      "default": 1.4
+    },
+    {
+      "type": "color",
+      "id": "feature_title_color",
+      "label": "Color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "feature_title_gap",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Gap between title & description (mobile)",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "feature_row_gap_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap between title & description (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "feature_title_width_desktop",
+      "min": 15,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "label": "Title column width (desktop)",
+      "default": 25
+    },
+
+    {
+      "type": "header",
+      "content": "Feature Description Typography"
+    },
+    {
+      "type": "select",
+      "id": "feature_text_font_custom",
+      "label": "Font family",
+      "options": [
+        { "value": "Apercu Pro", "label": "Apercu Pro" },
+        { "value": "Bricolage Grotesque", "label": "Bricolage Grotesque" },
+        { "value": "Assistant", "label": "Assistant" },
+        { "value": "Helvetica Neue", "label": "Helvetica Neue" },
+        { "value": "Arial", "label": "Arial" }
+      ],
+      "default": "Apercu Pro"
+    },
+    {
+      "type": "range",
+      "id": "feature_text_size",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (desktop)",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "feature_text_size_mobile",
+      "min": 8,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "feature_text_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Font weight",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "feature_text_line_height",
+      "min": 0.8,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Line height",
+      "default": 1.5
+    },
+    {
+      "type": "color",
+      "id": "feature_text_color",
+      "label": "Color",
+      "default": "#333333"
+    },
+    {
+      "type": "select",
+      "id": "feature_text_align_desktop",
+      "label": "Text alignment (desktop)",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "feature_text_align_mobile",
+      "label": "Text alignment (mobile)",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+
+    {
+      "type": "header",
+      "content": "Divider Lines"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "divider_width",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Divider thickness",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "divider_spacing_above",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space above divider",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "divider_spacing_below",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space below divider",
+      "default": 16
+    },
+
+    {
+      "type": "header",
+      "content": "FYI Section"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_fyi",
+      "default": true,
+      "label": "Show FYI section"
+    },
+    {
+      "type": "text",
+      "id": "fyi_title",
+      "default": "FYI:",
+      "label": "FYI title text"
+    },
+    {
+      "type": "select",
+      "id": "fyi_title_font_custom",
+      "label": "Title font family",
+      "options": [
+        { "value": "Apercu Pro", "label": "Apercu Pro" },
+        { "value": "Bricolage Grotesque", "label": "Bricolage Grotesque" },
+        { "value": "Assistant", "label": "Assistant" },
+        { "value": "Helvetica Neue", "label": "Helvetica Neue" },
+        { "value": "Arial", "label": "Arial" }
+      ],
+      "default": "Apercu Pro"
+    },
+    {
+      "type": "range",
+      "id": "fyi_title_size",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Title font size (desktop)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "fyi_title_size_mobile",
+      "min": 8,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "label": "Title font size (mobile)",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "fyi_title_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Title font weight",
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "fyi_title_line_height",
+      "min": 0.8,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Title line height",
+      "default": 1.4
+    },
+    {
+      "type": "color",
+      "id": "fyi_title_color",
+      "label": "Title color",
+      "default": "#810050"
+    },
+    {
+      "type": "range",
+      "id": "fyi_title_gap",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Space below FYI title",
+      "default": 4
+    },
+    {
+      "type": "richtext",
+      "id": "fyi_content",
+      "default": "<p>Plastic-free against skin • Dermatologist-tested<br/>Responsibly made • Designed like beauty, not hygiene</p>",
+      "label": "FYI content text"
+    },
+    {
+      "type": "select",
+      "id": "fyi_text_font_custom",
+      "label": "Content font family",
+      "options": [
+        { "value": "Apercu Pro", "label": "Apercu Pro" },
+        { "value": "Bricolage Grotesque", "label": "Bricolage Grotesque" },
+        { "value": "Assistant", "label": "Assistant" },
+        { "value": "Helvetica Neue", "label": "Helvetica Neue" },
+        { "value": "Arial", "label": "Arial" }
+      ],
+      "default": "Apercu Pro"
+    },
+    {
+      "type": "range",
+      "id": "fyi_text_size",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Content font size (desktop)",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "fyi_text_size_mobile",
+      "min": 8,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "label": "Content font size (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "fyi_text_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Content font weight",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "fyi_text_line_height",
+      "min": 0.8,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Content line height",
+      "default": 1.5
+    },
+    {
+      "type": "color",
+      "id": "fyi_text_color",
+      "label": "Content color",
+      "default": "#333333"
+    },
+    {
+      "type": "select",
+      "id": "fyi_text_align_desktop",
+      "label": "Content alignment (desktop)",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "fyi_text_align_mobile",
+      "label": "Content alignment (mobile)",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "fyi_content_spacing_top",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space above FYI content",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "FYI Divider Spacing"
+    },
+    {
+      "type": "range",
+      "id": "fyi_divider_spacing_above",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space above divider (mobile)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "fyi_divider_spacing_below",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space below divider (mobile)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "fyi_divider_spacing_above_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space above divider (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "fyi_divider_spacing_below_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space below divider (desktop)",
+      "default": 16
+    },
+
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "default": "GOOD FOR:",
+          "label": "Title"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "default": "<p>Everyday protection, light flow days.<br/>Designed for real daily use — comfortable enough to forget it's there.</p>",
+          "label": "Description"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_divider",
+          "default": true,
+          "label": "Show divider line below"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "BAM Product Info",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "title": "GOOD FOR:",
+            "description": "<p>Everyday protection, light flow days.<br/>Designed for real daily use — comfortable enough to forget it's there.</p>",
+            "show_divider": true
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "FEELS LIKE:",
+            "description": "<p>Ultra-soft, breathable cotton against skin.<br/>No plastic feel. No heat. Just light, clean comfort all day.</p>",
+            "show_divider": true
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "MADE WITH:",
+            "description": "<p>100% GOTS-certified organic cotton.<br/>Only what belongs against your skin — nothing synthetic, nothing extra.</p>",
+            "show_divider": true
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "FREE FROM:",
+            "description": "<p>No fragrance, no dyes, no chlorine bleach. Nothing added that doesn't belong.</p>",
+            "show_divider": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+

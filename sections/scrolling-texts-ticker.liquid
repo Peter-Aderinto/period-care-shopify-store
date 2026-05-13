@@ -1,0 +1,529 @@
+{% comment %}
+  SCROLLING TEXTS TICKER
+  - Infinite horizontal marquee of short benefit phrases
+  - Smooth CSS animation, duplicated content for seamless loop
+  - Respects prefers-reduced-motion
+  - Up to 8 phrase blocks via the customizer
+{% endcomment %}
+
+{%- assign s = section.settings -%}
+
+{%- comment -%} Collect non-blank phrases {%- endcomment -%}
+{%- assign phrases = '' -%}
+{%- assign phrase_count = 0 -%}
+{%- for block in section.blocks -%}
+  {%- if block.settings.phrase != blank -%}
+    {%- assign phrase_count = phrase_count | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<style>
+  /* === OUTER WRAPPER (white padding layer) === */
+  .ticker-outer-{{ section.id }} {
+    width: 100%;
+    background: #ffffff;
+    padding: {{ s.outer_padding_top_desktop }}px {{ s.outer_padding_right_desktop }}px {{ s.outer_padding_bottom_desktop }}px {{ s.outer_padding_left_desktop }}px;
+    box-sizing: border-box;
+  }
+
+  /* === INNER SECTION (colored background) === */
+  .ticker-section-{{ section.id }} {
+    width: 100%;
+    background-color: {{ s.bg_color }};
+    border-radius: {{ s.border_radius_desktop }}px;
+    overflow: hidden;
+    height: {{ s.section_height_desktop }}px;
+    padding-top: {{ s.inner_padding_top_desktop }}px;
+    padding-bottom: {{ s.inner_padding_bottom_desktop }}px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  /* === TICKER TRACK === */
+  .ticker-track-{{ section.id }} {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: tickerScroll-{{ section.id }} var(--ticker-duration-{{ section.id }}) linear infinite;
+    animation-direction: {{ s.scroll_direction }};
+  }
+
+  @keyframes tickerScroll-{{ section.id }} {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* === PHRASE ITEM === */
+  .ticker-phrase-{{ section.id }} {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-left: calc({{ s.phrase_gap }}px / 2);
+    padding-right: calc({{ s.phrase_gap }}px / 2);
+    {% if s.font_family == 'bricolage' %}
+      font-family: "Bricolage Grotesque", "bricolage-grotesque", sans-serif;
+    {% else %}
+      font-family: "Apercu Pro", "apercu-pro", sans-serif;
+    {% endif %}
+    font-size: {{ s.font_size_desktop }}px;
+    font-style: normal;
+    font-weight: {{ s.font_weight_desktop }};
+    line-height: {{ s.line_height_desktop }};
+    color: {{ s.text_color }};
+    user-select: none;
+  }
+
+  /* === DURATION VARIABLE === */
+  .ticker-track-{{ section.id }} {
+    --ticker-duration-{{ section.id }}: {{ s.scroll_speed }}s;
+  }
+
+  /* === REDUCED MOTION === */
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track-{{ section.id }} {
+      animation-play-state: paused;
+    }
+  }
+
+  /* === MOBILE === */
+  @media screen and (max-width: 749px) {
+    .ticker-outer-{{ section.id }} {
+      padding: {{ s.outer_padding_top_mobile }}px {{ s.outer_padding_right_mobile }}px {{ s.outer_padding_bottom_mobile }}px {{ s.outer_padding_left_mobile }}px;
+    }
+
+    .ticker-section-{{ section.id }} {
+      height: {{ s.section_height_mobile }}px;
+      border-radius: {{ s.border_radius_mobile }}px;
+      padding-top: {{ s.inner_padding_top_mobile }}px;
+      padding-bottom: {{ s.inner_padding_bottom_mobile }}px;
+    }
+
+    .ticker-phrase-{{ section.id }} {
+      font-size: {{ s.font_size_mobile }}px;
+      font-weight: {{ s.font_weight_mobile }};
+      line-height: {{ s.line_height_mobile }};
+      color: {{ s.text_color_mobile }};
+    }
+  }
+</style>
+
+<div class="ticker-outer-{{ section.id }}">
+  <div class="ticker-section-{{ section.id }}" aria-label="Scrolling benefits ticker" role="marquee">
+    {%- if phrase_count > 0 -%}
+      <div class="ticker-track-{{ section.id }}" data-ticker-track="{{ section.id }}">
+        {%- comment -%} First set of phrases {%- endcomment -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.phrase != blank -%}
+            <span class="ticker-phrase-{{ section.id }}" {{ block.shopify_attributes }}>{{ block.settings.phrase }}</span>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- comment -%} Duplicate for seamless loop {%- endcomment -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.phrase != blank -%}
+            <span class="ticker-phrase-{{ section.id }}" aria-hidden="true">{{ block.settings.phrase }}</span>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <div class="ticker-track-{{ section.id }}" data-ticker-track="{{ section.id }}">
+        <span class="ticker-phrase-{{ section.id }}">Add phrases in the section settings</span>
+        <span class="ticker-phrase-{{ section.id }}" aria-hidden="true">Add phrases in the section settings</span>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<script>
+  (function() {
+    /**
+     * Dynamically sizes the ticker so the duplicate fills
+     * the viewport seamlessly no matter how many phrases exist.
+     */
+    var track = document.querySelector('[data-ticker-track="{{ section.id }}"]');
+    if (!track) return;
+
+    function initTicker() {
+      /* Measure one full set of phrases (first half of children) */
+      var children = Array.from(track.children);
+      var half = Math.ceil(children.length / 2);
+      var contentWidth = 0;
+      for (var i = 0; i < half; i++) {
+        contentWidth += children[i].offsetWidth;
+      }
+
+      /* If one set is narrower than the viewport, clone more sets */
+      var viewport = track.parentElement.offsetWidth;
+      if (contentWidth > 0 && contentWidth < viewport * 2) {
+        var clonesNeeded = Math.ceil((viewport * 2) / contentWidth);
+        /* Remove existing duplicate (second half) */
+        while (track.children.length > half) {
+          track.removeChild(track.lastChild);
+        }
+        /* Re-clone as many times as needed */
+        var originals = Array.from(track.children);
+        for (var c = 0; c < clonesNeeded; c++) {
+          originals.forEach(function(el) {
+            var clone = el.cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            track.appendChild(clone);
+          });
+        }
+      }
+    }
+
+    /* Run on load */
+    if (document.readyState === 'complete') {
+      initTicker();
+    } else {
+      window.addEventListener('load', initTicker);
+    }
+
+    /* Re-run on Shopify section reload */
+    document.addEventListener('shopify:section:load', function(e) {
+      if (e.target && e.target.querySelector('[data-ticker-track="{{ section.id }}"]')) {
+        initTicker();
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Scrolling Texts Ticker",
+  "class": "section-scrolling-ticker",
+  "settings": [
+    { "type": "header", "content": "Section Height" },
+    {
+      "type": "range",
+      "id": "section_height_desktop",
+      "min": 30,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "label": "Desktop height",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_height_mobile",
+      "min": 30,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile height",
+      "default": 48
+    },
+
+    { "type": "header", "content": "Colors" },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#F3EEF2"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color (desktop)",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "text_color_mobile",
+      "label": "Text color (mobile)",
+      "default": "#121212"
+    },
+
+    { "type": "header", "content": "Typography – Desktop" },
+    {
+      "type": "select",
+      "id": "font_family",
+      "label": "Font family",
+      "options": [
+        { "value": "apercu", "label": "Apercu Pro" },
+        { "value": "bricolage", "label": "Bricolage Grotesque" }
+      ],
+      "default": "apercu"
+    },
+    {
+      "type": "range",
+      "id": "font_size_desktop",
+      "min": 12,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (desktop)",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "font_weight_desktop",
+      "label": "Font weight (desktop)",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "line_height_desktop",
+      "min": 1.0,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Line height (desktop)",
+      "default": 1.4
+    },
+
+    { "type": "header", "content": "Typography – Mobile" },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "min": 10,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (mobile)",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "font_weight_mobile",
+      "label": "Font weight (mobile)",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "line_height_mobile",
+      "min": 1.0,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Line height (mobile)",
+      "default": 1.4
+    },
+
+    { "type": "header", "content": "Border Radius" },
+    {
+      "type": "range",
+      "id": "border_radius_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Desktop border radius",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "border_radius_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile border radius",
+      "default": 0
+    },
+
+    { "type": "header", "content": "Outer Padding – Desktop (white)" },
+    {
+      "type": "range",
+      "id": "outer_padding_top_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_left_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_right_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 0
+    },
+
+    { "type": "header", "content": "Outer Padding – Mobile (white)" },
+    {
+      "type": "range",
+      "id": "outer_padding_top_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_bottom_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_left_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "outer_padding_right_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 0
+    },
+
+    { "type": "header", "content": "Inner Padding (Desktop)" },
+    {
+      "type": "range",
+      "id": "inner_padding_top_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Inner top padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_bottom_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Inner bottom padding",
+      "default": 0
+    },
+
+    { "type": "header", "content": "Inner Padding (Mobile)" },
+    {
+      "type": "range",
+      "id": "inner_padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Inner top padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "inner_padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Inner bottom padding",
+      "default": 0
+    },
+
+    { "type": "header", "content": "Scroll Behavior" },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "min": 5,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "label": "Scroll duration (lower = faster)",
+      "default": 30,
+      "info": "Total seconds for one full cycle. 10 = fast, 30 = medium, 60+ = slow."
+    },
+    {
+      "type": "select",
+      "id": "scroll_direction",
+      "label": "Scroll direction",
+      "options": [
+        { "value": "normal", "label": "Left (default)" },
+        { "value": "reverse", "label": "Right" }
+      ],
+      "default": "normal"
+    },
+
+    { "type": "header", "content": "Phrase Spacing" },
+    {
+      "type": "range",
+      "id": "phrase_gap",
+      "min": 16,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap between phrases",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "phrase",
+      "name": "Phrase",
+      "settings": [
+        {
+          "type": "text",
+          "id": "phrase",
+          "label": "Phrase text",
+          "default": "Benefit phrase"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Scrolling Texts Ticker",
+      "blocks": [
+        { "type": "phrase", "settings": { "phrase": "No frills. No fluff" } },
+        { "type": "phrase", "settings": { "phrase": "Made of Bamboo" } },
+        { "type": "phrase", "settings": { "phrase": "For Sensitive Skin" } },
+        { "type": "phrase", "settings": { "phrase": "Super soft" } },
+        { "type": "phrase", "settings": { "phrase": "Natural ingredients" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

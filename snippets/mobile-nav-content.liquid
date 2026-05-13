@@ -1,0 +1,494 @@
+{% comment %}
+  Custom Mobile Navigation Content
+{% endcomment %}
+
+<div class="custom-mobile-nav">
+  
+  {% comment %} PRODUCT NAVIGATION CARDS {% endcomment %}
+  {% if section.blocks.size > 0 %}
+    <div class="custom-mobile-nav__cards">
+      {% for block in section.blocks %}
+        {% if block.type == 'product_card' %}
+          {% assign product = block.settings.product %}
+          {% if product != blank %}
+            <a href="{{ product.url }}" class="custom-mobile-nav__card" {{ block.shopify_attributes }}>
+              {% if product.featured_image %}
+                <div class="custom-mobile-nav__card-image">
+                  {{ product.featured_image | image_url: width: 200 | image_tag:
+                     loading: 'lazy',
+                     alt: product.title
+                  }}
+                </div>
+              {% endif %}
+              <div class="custom-mobile-nav__card-content">
+                {% if block.settings.custom_title != blank %}
+                  <h3 class="custom-mobile-nav__card-title">{{ block.settings.custom_title }}</h3>
+                {% else %}
+                  <h3 class="custom-mobile-nav__card-title">{{ product.title }}</h3>
+                {% endif %}
+                {% if block.settings.card_subtitle != blank %}
+                  <p class="custom-mobile-nav__card-subtitle">{{ block.settings.card_subtitle }}</p>
+                {% endif %}
+              </div>
+            </a>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% comment %} SHOP ALL BUTTON {% endcomment %}
+  {% if section.settings.show_shop_all %}
+    <div class="custom-mobile-nav__shop-all">
+      <a href="{{ section.settings.shop_all_url }}" class="custom-mobile-nav__shop-all-btn">
+        {{ section.settings.shop_all_text }}
+      </a>
+    </div>
+  {% endif %}
+
+  {% comment %} FIRST DIVIDER {% endcomment %}
+  {% if section.settings.show_divider %}
+    <div class="custom-mobile-nav__divider"></div>
+  {% endif %}
+
+  {% comment %} SECONDARY LINKS {% endcomment %}
+  <div class="custom-mobile-nav__secondary-links">
+    {% if section.settings.show_build_box_link %}
+      <a href="{{ section.settings.mobile_build_box_url }}" class="custom-mobile-nav__secondary-link">
+        {{ section.settings.mobile_build_box_text }}
+      </a>
+    {% endif %}
+    {% if section.settings.show_contact_link %}
+      <a href="{{ section.settings.contact_url }}" class="custom-mobile-nav__secondary-link">
+        {{ section.settings.contact_text }}
+      </a>
+    {% endif %}
+    {% if section.settings.show_account_link %}
+      <a href="{{ routes.account_url }}" class="custom-mobile-nav__secondary-link">
+        {{ section.settings.mobile_account_text }}
+      </a>
+    {% endif %}
+  </div>
+
+  {% comment %} SECOND DIVIDER {% endcomment %}
+  {% if section.settings.show_second_divider %}
+    <div class="custom-mobile-nav__divider custom-mobile-nav__divider--second"></div>
+  {% endif %}
+
+  {% comment %} BOTTOM SECTION â€” socials left, country selector right {% endcomment %}
+  <div class="custom-mobile-nav__bottom">
+    
+    {% comment %} SOCIALS BUTTON + WEGLOT SLOT {% endcomment %}
+    <div class="drawer-follow-row">
+      <div class="drawer-follow-left">
+        {% if section.settings.show_socials_button %}
+          <a href="{{ section.settings.socials_url }}" class="custom-mobile-nav__socials-btn">
+            {{ section.settings.socials_text }}
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="drawer-follow-spacer"></div>
+
+      <div class="drawer-follow-right">
+        <div id="weglot-switcher-slot-mobile"></div>
+      </div>
+    </div>
+
+    {% comment %} COUNTRY SELECTOR {% endcomment %}
+    {% if section.settings.show_country_selector %}
+      <div class="custom-mobile-nav__country-selector">
+        {% form 'localization', class: 'custom-mobile-nav__localization-form' %}
+          <div class="custom-mobile-nav__country-wrapper">
+            <button type="button" class="custom-mobile-nav__country-toggle" aria-expanded="false" aria-controls="country-list">
+              <span class="custom-mobile-nav__country-flag">
+                {{ localization.country | image_url: width: 32 | image_tag: loading: 'lazy', alt: localization.country.name }}
+              </span>
+              <span class="custom-mobile-nav__country-code">{{ localization.country.iso_code }}</span>
+              <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" class="custom-mobile-nav__country-arrow">
+                <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            
+            <div id="country-list" class="custom-mobile-nav__country-list" hidden>
+              {% for country in localization.available_countries %}
+                <button type="submit" name="country_code" value="{{ country.iso_code }}" class="custom-mobile-nav__country-option {% if country.iso_code == localization.country.iso_code %}is-active{% endif %}">
+                  <span class="custom-mobile-nav__country-flag">
+                    {{ country | image_url: width: 32 | image_tag: loading: 'lazy', alt: country.name }}
+                  </span>
+                  <span class="custom-mobile-nav__country-name">{{ country.name }} ({{ country.iso_code }})</span>
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        {% endform %}
+      </div>
+    {% endif %}
+
+  </div>
+
+</div>
+
+<style>
+  /* ===================================
+     SCOPED MOBILE NAV STYLES
+     ================================== */
+  .custom-mobile-nav {
+    width: 100%;
+    padding: {{ section.settings.drawer_padding }}px;
+    background-color: {{ section.settings.drawer_background }};
+  }
+
+  /* ===================================
+     PRODUCT CARDS
+     ================================== */
+  .custom-mobile-nav__cards {
+    display: flex;
+    flex-direction: column;
+    gap: {{ section.settings.card_spacing }}px;
+    margin-bottom: {{ section.settings.card_spacing }}px;
+  }
+
+  .custom-mobile-nav__card {
+    display: flex;
+    align-items: center;
+    gap: {{ section.settings.card_gap }}px;
+    padding: {{ section.settings.card_padding }}px;
+    background-color: {{ section.settings.card_background }};
+    border-radius: {{ section.settings.card_border_radius }}px;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    {% if section.settings.show_card_border %}
+    border: {{ section.settings.card_border_thickness }}px solid {{ section.settings.card_border_color }};
+    {% endif %}
+  }
+
+  .custom-mobile-nav__card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .custom-mobile-nav__card-image {
+    flex-shrink: 0;
+    width: {{ section.settings.card_image_width }}px;
+    height: {{ section.settings.card_image_height }}px;
+    border-radius: {{ section.settings.card_image_radius }}px;
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+
+  .custom-mobile-nav__card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: {{ section.settings.card_image_fit }};
+    display: block;
+  }
+
+  .custom-mobile-nav__card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .custom-mobile-nav__card-title {
+    font-family: {{ section.settings.card_title_font }};
+    font-size: {{ section.settings.card_title_size }}px;
+    font-weight: {{ section.settings.card_title_weight }};
+    line-height: {{ section.settings.card_title_line_height }}%;
+    color: {{ section.settings.card_title_color }};
+    margin: 0;
+  }
+
+  .custom-mobile-nav__card-subtitle {
+    font-family: {{ section.settings.card_subtitle_font }};
+    font-size: {{ section.settings.card_subtitle_size }}px;
+    font-weight: {{ section.settings.card_subtitle_weight }};
+    line-height: {{ section.settings.card_subtitle_line_height }}%;
+    color: {{ section.settings.card_subtitle_color }};
+    margin: 0;
+  }
+
+  /* ===================================
+     SHOP ALL BUTTON
+     ================================== */
+  .custom-mobile-nav__shop-all {
+    display: flex;
+    justify-content: center;
+    margin-bottom: {{ section.settings.shop_all_margin }}px;
+  }
+
+  .custom-mobile-nav__shop-all-btn {
+    display: inline-block;
+    padding: {{ section.settings.shop_all_padding_y }}px {{ section.settings.shop_all_padding_x }}px;
+    border: {{ section.settings.shop_all_border_thickness }}px solid {{ section.settings.shop_all_border_color }};
+    border-radius: {{ section.settings.shop_all_border_radius }}px;
+    color: {{ section.settings.shop_all_text_color }};
+    font-size: {{ section.settings.shop_all_font_size }}px;
+    font-weight: {{ section.settings.shop_all_font_weight }};
+    text-decoration: none;
+    text-transform: {{ section.settings.shop_all_text_transform }};
+    letter-spacing: 0.05em;
+    transition: all 0.2s ease;
+  }
+
+  .custom-mobile-nav__shop-all-btn:hover {
+    background-color: {{ section.settings.shop_all_hover_bg }};
+    color: {{ section.settings.shop_all_hover_text }};
+    border-color: {{ section.settings.shop_all_hover_border }};
+  }
+
+  /* ===================================
+     DIVIDERS (TWO OF THEM)
+     ================================== */
+  .custom-mobile-nav__divider {
+    display: block !important;
+    width: 100% !important;
+    height: {{ section.settings.divider_thickness }}px !important;
+    background-color: {{ section.settings.divider_color }} !important;
+    margin: {{ section.settings.divider_margin }}px 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    flex-shrink: 0;
+    border: none;
+  }
+
+  .custom-mobile-nav__divider--second {
+    display: block !important;
+    width: 100% !important;
+    height: {{ section.settings.divider_thickness }}px !important;
+    background-color: {{ section.settings.divider_color }} !important;
+    margin: {{ section.settings.divider_margin }}px 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    border: none;
+  }
+
+  /* ===================================
+     SECONDARY LINKS
+     ================================== */
+  .custom-mobile-nav__secondary-links {
+    display: flex;
+    flex-direction: column;
+    gap: {{ section.settings.secondary_link_spacing }}px;
+    margin-bottom: {{ section.settings.secondary_section_margin }}px;
+  }
+
+  .custom-mobile-nav__secondary-link {
+    color: {{ section.settings.secondary_link_color }};
+    font-size: {{ section.settings.secondary_link_size }}px;
+    font-weight: {{ section.settings.secondary_link_weight }};
+    text-decoration: none;
+    padding: {{ section.settings.secondary_link_padding }}px 0;
+    transition: color 0.2s ease;
+  }
+
+  .custom-mobile-nav__secondary-link:hover {
+    color: {{ section.settings.secondary_link_hover_color }};
+  }
+
+  /* ===================================
+     BOTTOM SECTION
+     Socials pill LEFT, country selector RIGHT
+     Side by side on one row
+     ================================== */
+  .custom-mobile-nav__bottom {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: {{ section.settings.bottom_section_gap }}px;
+    margin-top: auto;
+    padding-top: {{ section.settings.bottom_section_padding }}px;
+    padding-bottom: {{ section.settings.bottom_section_padding }}px;
+  }
+
+  /* ===================================
+     FOLLOW ROW - socials + Weglot slot side by side
+     ================================== */
+  .drawer-follow-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .drawer-follow-left {
+    flex-shrink: 0;
+  }
+
+  .drawer-follow-spacer {
+    flex: 1;
+  }
+
+  .drawer-follow-right {
+    flex-shrink: 0;
+  }
+
+  /* ===================================
+     SOCIALS BUTTON
+     Auto width â€” only as wide as its content
+     ================================== */
+  .custom-mobile-nav__socials-btn {
+    display: inline-block;
+    width: auto;
+    flex-shrink: 0;
+    padding: {{ section.settings.socials_padding_y }}px {{ section.settings.socials_padding_x }}px;
+    border: {{ section.settings.socials_border_thickness }}px solid {{ section.settings.socials_border_color }};
+    border-radius: {{ section.settings.socials_border_radius }}px;
+    color: {{ section.settings.socials_text_color }};
+    font-size: {{ section.settings.socials_font_size }}px;
+    font-weight: {{ section.settings.socials_font_weight }};
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .custom-mobile-nav__socials-btn:hover {
+    background-color: {{ section.settings.socials_hover_bg }};
+    color: {{ section.settings.socials_hover_text }};
+    border-color: {{ section.settings.socials_hover_border }};
+  }
+
+  /* ===================================
+     COUNTRY SELECTOR
+     Compact pill â€” right side of bottom row
+     ================================== */
+  .custom-mobile-nav__country-selector {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .custom-mobile-nav__localization-form {
+    width: auto;
+  }
+
+  .custom-mobile-nav__country-wrapper {
+    position: relative;
+  }
+
+  .custom-mobile-nav__country-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    padding: {{ section.settings.country_padding }}px {{ section.settings.country_padding | plus: 4 }}px;
+    background-color: {{ section.settings.country_background }};
+    border: {{ section.settings.country_border_thickness }}px solid {{ section.settings.country_border_color }};
+    border-radius: {{ section.settings.country_border_radius }}px;
+    color: {{ section.settings.country_text_color }};
+    font-size: {{ section.settings.country_font_size }}px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .custom-mobile-nav__country-toggle:hover {
+    border-color: {{ section.settings.country_hover_border }};
+  }
+
+  .custom-mobile-nav__country-flag {
+    width: 20px;
+    height: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .custom-mobile-nav__country-flag img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .custom-mobile-nav__country-code {
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .custom-mobile-nav__country-arrow {
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .custom-mobile-nav__country-toggle[aria-expanded="true"] .custom-mobile-nav__country-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Dropdown opens UPWARD (above the button) so it doesn't get clipped */
+  .custom-mobile-nav__country-list {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    left: auto;
+    min-width: 200px;
+    max-height: 200px;
+    overflow-y: auto;
+    background-color: {{ section.settings.country_dropdown_background }};
+    border: 1px solid {{ section.settings.country_border_color }};
+    border-radius: {{ section.settings.country_border_radius }}px;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 20;
+  }
+
+  .custom-mobile-nav__country-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    color: {{ section.settings.country_text_color }};
+    font-size: {{ section.settings.country_font_size }}px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .custom-mobile-nav__country-option:last-child {
+    border-bottom: none;
+  }
+
+  .custom-mobile-nav__country-option:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+
+  .custom-mobile-nav__country-option.is-active {
+    background-color: {{ section.settings.country_active_background }};
+    font-weight: 600;
+  }
+
+  .custom-mobile-nav__country-name {
+    flex: 1;
+  }
+</style>
+
+<script>
+  // Country selector toggle
+  (function() {
+    const toggle = document.querySelector('.custom-mobile-nav__country-toggle');
+    const list = document.querySelector('.custom-mobile-nav__country-list');
+    
+    if (toggle && list) {
+      toggle.addEventListener('click', function() {
+        const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', !isExpanded);
+        list.hidden = isExpanded;
+      });
+
+      // Close when clicking outside
+      document.addEventListener('click', function(e) {
+        if (!toggle.contains(e.target) && !list.contains(e.target)) {
+          toggle.setAttribute('aria-expanded', 'false');
+          list.hidden = true;
+        }
+      });
+    }
+  })();
+</script>

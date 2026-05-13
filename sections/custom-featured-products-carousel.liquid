@@ -1,0 +1,870 @@
+{% comment %}
+  Custom Featured Products Carousel - Rhode Inspired
+  Clean, minimal product carousel with category labels and compact cards
+{% endcomment %}
+
+{{ 'custom-featured-products-carousel.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign collection_handle = section.settings.collection
+  assign products_count = section.settings.products_count | default: 12
+  assign desktop_cards = section.settings.desktop_cards_per_view | default: 4
+  assign tablet_cards = section.settings.tablet_cards_per_view | default: 3
+  assign mobile_cards = section.settings.mobile_cards_per_view | default: 1.3
+  assign enable_hover_image = section.settings.enable_hover_image
+  assign image_transition = section.settings.image_transition | default: 'fade'
+  assign show_buy_button_desktop = section.settings.show_buy_button_desktop
+  assign show_buy_button_mobile = section.settings.show_buy_button_mobile
+  assign mobile_buy_behavior = section.settings.mobile_buy_behavior | default: 'always'
+  assign mobile_image_swap = section.settings.mobile_image_swap
+  assign enable_arrows = section.settings.enable_arrows
+  assign enable_drag = section.settings.enable_drag
+  assign card_gap_desktop = section.settings.card_gap_desktop | default: 16
+  assign card_gap_mobile = section.settings.card_gap_mobile | default: 12
+  assign show_progress_desktop = section.settings.show_progress_desktop
+  assign show_progress_mobile = section.settings.show_progress_mobile
+  assign show_category_badges = section.settings.show_category_badges
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --carousel-max-width: {{ section.settings.max_width }}px;
+    --carousel-padding-desktop: {{ section.settings.section_padding_desktop }}px;
+    --carousel-padding-mobile: {{ section.settings.section_padding_mobile }}px;
+    --card-gap-desktop: {{ card_gap_desktop }}px;
+    --card-gap-mobile: {{ card_gap_mobile }}px;
+    --image-aspect-ratio: {{ section.settings.image_aspect_ratio }};
+    --image-fit: {{ section.settings.image_fit }};
+    --title-size-desktop: {{ section.settings.title_size_desktop }}px;
+    --title-size-mobile: {{ section.settings.title_size_mobile }}px;
+    --subtitle-size: {{ section.settings.subtitle_size }}px;
+    --price-size: {{ section.settings.price_size }}px;
+    --text-align: {{ section.settings.text_alignment }};
+    --progress-height: {{ section.settings.progress_bar_height }}px;
+    --progress-color: {{ section.settings.progress_bar_color }};
+    --progress-bg: {{ section.settings.progress_bar_bg_color }};
+    --desktop-cards: {{ desktop_cards }};
+    --tablet-cards: {{ tablet_cards }};
+    --mobile-cards: {{ mobile_cards }};
+  }
+{%- endstyle -%}
+
+<section class="featured-products" 
+         data-section-id="{{ section.id }}"
+         data-enable-drag="{{ enable_drag }}"
+         data-enable-arrows="{{ enable_arrows }}"
+         data-hover-image="{{ enable_hover_image }}"
+         data-image-transition="{{ image_transition }}"
+         data-mobile-image-swap="{{ mobile_image_swap }}"
+         data-mobile-buy-behavior="{{ mobile_buy_behavior }}">
+  
+  <div class="featured-products__container">
+    <div class="featured-products__inner">
+      
+      {%- if enable_arrows -%}
+        <button class="carousel-arrow carousel-arrow--prev" aria-label="Previous products">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      {%- endif -%}
+
+      <div class="featured-products__track-wrapper">
+        <div class="featured-products__track" data-carousel-track>
+          
+          {%- liquid
+            if section.settings.product_source == 'collection' and collection_handle != blank
+              assign all_products = collections[collection_handle].products
+            else
+              assign all_products = section.blocks
+            endif
+          -%}
+
+          {%- for item in all_products limit: products_count -%}
+            {%- liquid
+              if section.settings.product_source == 'collection'
+                assign current_product = item
+                assign product_title = item.title
+                assign product_url = item.url
+                assign product_price = item.price
+                assign primary_image = item.featured_image
+                assign hover_image = item.images[1]
+                assign product_tag = item.tags | first
+                assign category_label = nil
+                assign category_type = nil
+                
+                for tag in item.tags
+                  if tag contains 'category:'
+                    assign category_label = tag | remove: 'category:' | strip
+                  endif
+                  if tag contains 'badge:'
+                    assign category_type = tag | remove: 'badge:' | strip
+                  endif
+                endfor
+              else
+                assign current_product = item.settings.product
+                if current_product.title == blank
+                  continue
+                endif
+                assign product_title = current_product.title
+                assign product_url = current_product.url
+                assign product_price = current_product.price
+                assign primary_image = current_product.featured_image
+                assign hover_image = current_product.images[1]
+                assign product_tag = item.settings.subtitle
+                assign category_label = item.settings.category_label
+                assign category_type = item.settings.category_type
+              endif
+            -%}
+
+            <div class="product-card" 
+                 data-product-id="{{ current_product.id }}"
+                 data-card-index="{{ forloop.index0 }}">
+              
+              <a href="{{ product_url }}" class="product-card__link">
+                {%- if show_category_badges and category_label != blank -%}
+                  <span class="product-card__category{% if category_type %} product-card__category--{{ category_type }}{% endif %}">
+                    {{ category_label }}
+                  </span>
+                {%- endif -%}
+
+                <div class="product-card__media">
+                  <div class="product-card__image-wrapper">
+                    {%- if primary_image -%}
+                      <img 
+                        src="{{ primary_image | image_url: width: 600 }}"
+                        srcset="{{ primary_image | image_url: width: 300 }} 300w,
+                                {{ primary_image | image_url: width: 500 }} 500w,
+                                {{ primary_image | image_url: width: 600 }} 600w"
+                        sizes="(min-width: 1024px) 280px, (min-width: 768px) 260px, 240px"
+                        alt="{{ primary_image.alt | escape }}"
+                        class="product-card__image product-card__image--primary"
+                        loading="lazy"
+                        width="{{ primary_image.width }}"
+                        height="{{ primary_image.height }}">
+                    {%- endif -%}
+
+                    {%- if hover_image and enable_hover_image -%}
+                      <img 
+                        src="{{ hover_image | image_url: width: 600 }}"
+                        srcset="{{ hover_image | image_url: width: 300 }} 300w,
+                                {{ hover_image | image_url: width: 500 }} 500w,
+                                {{ hover_image | image_url: width: 600 }} 600w"
+                        sizes="(min-width: 1024px) 280px, (min-width: 768px) 260px, 240px"
+                        alt="{{ hover_image.alt | escape }}"
+                        class="product-card__image product-card__image--hover"
+                        data-transition="{{ image_transition }}"
+                        loading="lazy"
+                        width="{{ hover_image.width }}"
+                        height="{{ hover_image.height }}">
+                    {%- endif -%}
+                  </div>
+                </div>
+
+                <div class="product-card__info">
+                  <h3 class="product-card__title">{{ product_title }}</h3>
+                  
+                  {%- if product_tag and product_tag != blank -%}
+                    <p class="product-card__subtitle">{{ product_tag }}</p>
+                  {%- endif -%}
+                  
+                  <div class="product-card__price">
+                    <span class="price">{{ product_price | money }}</span>
+                  </div>
+                </div>
+              </a>
+
+              {%- if show_buy_button_desktop or show_buy_button_mobile -%}
+                <button 
+                  class="product-card__buy-button"
+                  data-product-id="{{ current_product.variants.first.id }}"
+                  data-product-handle="{{ current_product.handle }}"
+                  aria-label="Add {{ product_title }} to cart">
+                  {{ section.settings.button_text | default: 'Add to Cart' }}
+                </button>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+
+        </div>
+      </div>
+
+      {%- if enable_arrows -%}
+        <button class="carousel-arrow carousel-arrow--next" aria-label="Next products">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      {%- endif -%}
+
+    </div>
+
+    {%- if show_progress_desktop or show_progress_mobile -%}
+      <div class="carousel-progress" 
+           data-show-desktop="{{ show_progress_desktop }}"
+           data-show-mobile="{{ show_progress_mobile }}">
+        <div class="carousel-progress__track">
+          <div class="carousel-progress__bar" data-progress-bar></div>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+(function() {
+  class FeaturedProductsCarousel {
+    constructor(section) {
+      this.section = section;
+      this.track = section.querySelector('[data-carousel-track]');
+      this.cards = Array.from(section.querySelectorAll('.product-card'));
+      this.progressBar = section.querySelector('[data-progress-bar]');
+      this.prevArrow = section.querySelector('.carousel-arrow--prev');
+      this.nextArrow = section.querySelector('.carousel-arrow--next');
+      
+      this.enableDrag = section.dataset.enableDrag === 'true';
+      this.enableHoverImage = section.dataset.hoverImage === 'true';
+      this.imageTransition = section.dataset.imageTransition;
+      this.mobileImageSwap = section.dataset.mobileImageSwap === 'true';
+      this.mobileBuyBehavior = section.dataset.mobileBuyBehavior;
+      
+      this.isDragging = false;
+      this.startX = 0;
+      this.scrollLeft = 0;
+      this.isMobile = window.innerWidth < 768;
+      
+      this.init();
+    }
+
+    init() {
+      this.setupDragScroll();
+      this.setupArrowNavigation();
+      this.setupProgressTracker();
+      this.setupMobileBehavior();
+      this.setupBuyButtons();
+      
+      window.addEventListener('resize', () => {
+        this.isMobile = window.innerWidth < 768;
+        this.updateProgress();
+      });
+    }
+
+    setupDragScroll() {
+      if (!this.enableDrag || !this.track) return;
+
+      this.track.style.cursor = 'grab';
+      
+      const startDrag = (e) => {
+        this.isDragging = true;
+        this.track.style.cursor = 'grabbing';
+        this.track.style.scrollBehavior = 'auto';
+        this.startX = e.pageX || e.touches[0].pageX;
+        this.scrollLeft = this.track.scrollLeft;
+      };
+
+      const drag = (e) => {
+        if (!this.isDragging) return;
+        e.preventDefault();
+        const x = e.pageX || e.touches[0].pageX;
+        const walk = (x - this.startX) * 2;
+        this.track.scrollLeft = this.scrollLeft - walk;
+      };
+
+      const endDrag = () => {
+        this.isDragging = false;
+        this.track.style.cursor = 'grab';
+        this.track.style.scrollBehavior = 'smooth';
+      };
+
+      this.track.addEventListener('mousedown', startDrag);
+      this.track.addEventListener('touchstart', startDrag, { passive: true });
+      this.track.addEventListener('mousemove', drag);
+      this.track.addEventListener('touchmove', drag, { passive: false });
+      this.track.addEventListener('mouseup', endDrag);
+      this.track.addEventListener('mouseleave', endDrag);
+      this.track.addEventListener('touchend', endDrag);
+    }
+
+    setupArrowNavigation() {
+      if (!this.prevArrow || !this.nextArrow) return;
+
+      this.prevArrow.addEventListener('click', () => {
+        const cardWidth = this.cards[0].offsetWidth;
+        const gap = parseInt(getComputedStyle(this.track).gap);
+        this.track.scrollBy({ left: -(cardWidth + gap), behavior: 'smooth' });
+      });
+
+      this.nextArrow.addEventListener('click', () => {
+        const cardWidth = this.cards[0].offsetWidth;
+        const gap = parseInt(getComputedStyle(this.track).gap);
+        this.track.scrollBy({ left: cardWidth + gap, behavior: 'smooth' });
+      });
+
+      this.updateArrowStates();
+      this.track.addEventListener('scroll', () => this.updateArrowStates());
+    }
+
+    updateArrowStates() {
+      if (!this.prevArrow || !this.nextArrow) return;
+
+      const scrollLeft = this.track.scrollLeft;
+      const maxScroll = this.track.scrollWidth - this.track.clientWidth;
+
+      this.prevArrow.disabled = scrollLeft <= 0;
+      this.nextArrow.disabled = scrollLeft >= maxScroll - 1;
+      
+      this.prevArrow.style.opacity = scrollLeft <= 0 ? '0.3' : '1';
+      this.nextArrow.style.opacity = scrollLeft >= maxScroll - 1 ? '0.3' : '1';
+    }
+
+    setupProgressTracker() {
+      if (!this.progressBar || !this.track) return;
+
+      const updateProgress = () => {
+        const scrollLeft = this.track.scrollLeft;
+        const maxScroll = this.track.scrollWidth - this.track.clientWidth;
+        const progress = maxScroll > 0 ? (scrollLeft / maxScroll) * 100 : 0;
+        this.progressBar.style.width = `${progress}%`;
+      };
+
+      this.track.addEventListener('scroll', updateProgress);
+      updateProgress();
+    }
+
+    updateProgress() {
+      if (!this.progressBar || !this.track) return;
+      const scrollLeft = this.track.scrollLeft;
+      const maxScroll = this.track.scrollWidth - this.track.clientWidth;
+      const progress = maxScroll > 0 ? (scrollLeft / maxScroll) * 100 : 0;
+      this.progressBar.style.width = `${progress}%`;
+    }
+
+    setupMobileBehavior() {
+      if (!this.isMobile) return;
+
+      this.cards.forEach(card => {
+        const buyButton = card.querySelector('.product-card__buy-button');
+        const images = card.querySelectorAll('.product-card__image');
+        const hoverImage = card.querySelector('.product-card__image--hover');
+        
+        if (buyButton && this.mobileBuyBehavior === 'on_tap') {
+          buyButton.style.opacity = '0';
+          buyButton.style.pointerEvents = 'none';
+          
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.product-card__buy-button')) return;
+            buyButton.style.opacity = '1';
+            buyButton.style.pointerEvents = 'auto';
+          }, { once: true });
+        }
+
+        if (this.mobileImageSwap && hoverImage) {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.product-card__buy-button') || e.target.closest('.product-card__link')) return;
+            
+            images.forEach(img => img.classList.toggle('active'));
+          });
+        }
+      });
+    }
+
+    setupBuyButtons() {
+      this.cards.forEach(card => {
+        const buyButton = card.querySelector('.product-card__buy-button');
+        if (!buyButton) return;
+
+        buyButton.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const variantId = buyButton.dataset.productId;
+          const originalText = buyButton.textContent;
+          
+          buyButton.textContent = 'Adding...';
+          buyButton.disabled = true;
+
+          try {
+            const response = await fetch('/cart/add.js', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                id: variantId,
+                quantity: 1
+              })
+            });
+
+            if (response.ok) {
+              buyButton.textContent = 'Added!';
+              
+              // Update cart count
+              if (window.Shopify && window.Shopify.theme) {
+                fetch('/cart.js')
+                  .then(res => res.json())
+                  .then(cart => {
+                    document.documentElement.dispatchEvent(
+                      new CustomEvent('cart:updated', { detail: cart })
+                    );
+                  });
+              }
+              
+              setTimeout(() => {
+                buyButton.textContent = originalText;
+                buyButton.disabled = false;
+              }, 2000);
+            } else {
+              throw new Error('Failed to add to cart');
+            }
+          } catch (error) {
+            console.error('Error adding to cart:', error);
+            buyButton.textContent = 'Error';
+            setTimeout(() => {
+              buyButton.textContent = originalText;
+              buyButton.disabled = false;
+            }, 2000);
+          }
+        });
+      });
+    }
+  }
+
+  // Initialize all carousels
+  document.addEventListener('DOMContentLoaded', () => {
+    const carousels = document.querySelectorAll('.featured-products');
+    carousels.forEach(carousel => new FeaturedProductsCarousel(carousel));
+  });
+
+  // Reinitialize on Shopify section events
+  if (window.Shopify && window.Shopify.designMode) {
+    document.addEventListener('shopify:section:load', (event) => {
+      const carousel = event.target.querySelector('.featured-products');
+      if (carousel) new FeaturedProductsCarousel(carousel);
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Featured Products",
+  "tag": "section",
+  "class": "section-featured-products-carousel",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Product Source"
+    },
+    {
+      "type": "radio",
+      "id": "product_source",
+      "label": "Product source",
+      "options": [
+        {
+          "value": "collection",
+          "label": "Collection"
+        },
+        {
+          "value": "manual",
+          "label": "Manual selection"
+        }
+      ],
+      "default": "collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "min": 3,
+      "max": 24,
+      "step": 1,
+      "label": "Maximum products to show",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 1200,
+      "max": 1920,
+      "step": 20,
+      "unit": "px",
+      "label": "Container max width",
+      "default": 1440
+    },
+    {
+      "type": "range",
+      "id": "section_padding_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding (Desktop)",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "section_padding_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding (Mobile)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "desktop_cards_per_view",
+      "min": 2,
+      "max": 6,
+      "step": 0.1,
+      "label": "Cards per view (Desktop)",
+      "default": 4,
+      "info": "Fractional values create peek effect"
+    },
+    {
+      "type": "range",
+      "id": "tablet_cards_per_view",
+      "min": 1,
+      "max": 4,
+      "step": 0.1,
+      "label": "Cards per view (Tablet)",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "mobile_cards_per_view",
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "label": "Cards per view (Mobile)",
+      "default": 1.3
+    },
+    {
+      "type": "range",
+      "id": "card_gap_desktop",
+      "min": 8,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Card gap (Desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_gap_mobile",
+      "min": 8,
+      "max": 24,
+      "step": 4,
+      "unit": "px",
+      "label": "Card gap (Mobile)",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Category Badges"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_category_badges",
+      "label": "Show category badges",
+      "default": true,
+      "info": "Rhode-style category labels (e.g., 'boost', 'new')"
+    },
+    {
+      "type": "header",
+      "content": "Hover Image Swap"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_hover_image",
+      "label": "Enable hover image swap",
+      "default": true,
+      "info": "Shows second product image on hover (desktop)"
+    },
+    {
+      "type": "select",
+      "id": "image_transition",
+      "label": "Transition type",
+      "options": [
+        {
+          "value": "fade",
+          "label": "Fade"
+        },
+        {
+          "value": "slide",
+          "label": "Slide up"
+        },
+        {
+          "value": "crossfade",
+          "label": "Cross-dissolve"
+        }
+      ],
+      "default": "fade"
+    },
+    {
+      "type": "header",
+      "content": "Buy Button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buy_button_desktop",
+      "label": "Show on desktop hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buy_button_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "mobile_buy_behavior",
+      "label": "Mobile button behavior",
+      "options": [
+        {
+          "value": "always",
+          "label": "Always visible"
+        },
+        {
+          "value": "on_tap",
+          "label": "Show after first tap"
+        }
+      ],
+      "default": "always"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Add to Cart"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_image_swap",
+      "label": "Enable tap to swap images",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Carousel Controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_drag",
+      "label": "Enable drag/swipe",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Progress Bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_desktop",
+      "label": "Show on desktop",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "progress_bar_height",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "unit": "px",
+      "label": "Progress bar height",
+      "default": 2
+    },
+    {
+      "type": "color",
+      "id": "progress_bar_color",
+      "label": "Progress bar color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "progress_bar_bg_color",
+      "label": "Progress bar background",
+      "default": "#E0E0E0"
+    },
+    {
+      "type": "header",
+      "content": "Image Settings"
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "Image aspect ratio",
+      "options": [
+        {
+          "value": "1/1",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "3/4",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "4/5",
+          "label": "Portrait (4:5)"
+        },
+        {
+          "value": "auto",
+          "label": "Natural"
+        }
+      ],
+      "default": "1/1"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Title size (Desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Title size (Mobile)",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Subtitle size",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Price size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "left"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle/Tag",
+          "info": "Product description or tag"
+        },
+        {
+          "type": "text",
+          "id": "category_label",
+          "label": "Category Label",
+          "info": "E.g., 'boost', 'sculpt', 'new'"
+        },
+        {
+          "type": "select",
+          "id": "category_type",
+          "label": "Category Badge Type",
+          "options": [
+            {
+              "value": "",
+              "label": "Default"
+            },
+            {
+              "value": "new",
+              "label": "New (Green)"
+            },
+            {
+              "value": "coming-soon",
+              "label": "Coming Soon (Orange)"
+            }
+          ],
+          "default": ""
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Products (Rhode)"
+    }
+  ]
+}
+{% endschema %}

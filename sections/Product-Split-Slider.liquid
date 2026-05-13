@@ -1,0 +1,3668 @@
+{% comment %}
+  Product Split Slider - Complete Section with Card Layout
+  All CSS and JavaScript included inline
+{% endcomment %}
+
+{% comment %} ─── Fluid-scaling pre-compute (ref 1440px, x1.35 max) ─── {% endcomment %}
+{% assign _spt = section.settings.section_padding_top %}
+{% assign _spr = section.settings.section_padding_right %}
+{% assign _spb = section.settings.section_padding_bottom %}
+{% assign _spl = section.settings.section_padding_left %}
+{% assign _gap = section.settings.card_gap %}
+{% assign _mw  = section.settings.max_width %}
+{% assign _chd = section.settings.card_height_desktop %}
+{% assign _lcrtl = section.settings.left_card_radius_tl %}
+{% assign _lcrtr = section.settings.left_card_radius_tr %}
+{% assign _lcrbr = section.settings.left_card_radius_br %}
+{% assign _lcrbl = section.settings.left_card_radius_bl %}
+{% assign _rcrtl = section.settings.right_card_radius_tl %}
+{% assign _rcrtr = section.settings.right_card_radius_tr %}
+{% assign _rcrbr = section.settings.right_card_radius_br %}
+{% assign _rcrbl = section.settings.right_card_radius_bl %}
+{% assign _rcbw  = section.settings.right_card_border_width %}
+{% assign _as  = section.settings.arrow_size %}
+{% assign _ais = section.settings.arrow_icon_size %}
+{% assign _alp = section.settings.arrow_left_position %}
+{% assign _arp = section.settings.arrow_right_position %}
+{% assign _abw = section.settings.arrow_border_width %}
+{% assign _op  = section.settings.overlay_padding %}
+{% capture _op_c %}clamp({{ _op }}px, {{ _op | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _op | times: 1.35 | round: 1 }}px){% endcapture %}
+{% capture _chd_c %}clamp({{ _chd }}px, {{ _chd | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _chd | times: 1.35 | round: 1 }}px){% endcapture %}
+{% assign _tfs = section.settings.title_font_size %}
+{% assign _tmt = section.settings.title_margin_top %}
+{% assign _tmr = section.settings.title_margin_right %}
+{% assign _tmb = section.settings.title_margin_bottom %}
+{% assign _tml = section.settings.title_margin_left %}
+{% assign _sfs  = section.settings.subtitle_font_size %}
+{% assign _stmt = section.settings.subtitle_margin_top %}
+{% assign _smr  = section.settings.subtitle_margin_right %}
+{% assign _smb  = section.settings.subtitle_margin_bottom %}
+{% assign _sml  = section.settings.subtitle_margin_left %}
+{% assign _bpv = section.settings.button_padding_vertical %}
+{% assign _bph = section.settings.button_padding_horizontal %}
+{% assign _bfs = section.settings.button_font_size %}
+{% assign _btfs = section.settings.button_text_font_size | default: 14 %}
+{% assign _btfs_m = section.settings.button_text_font_size_mobile | default: 14 %}
+{% assign _br  = section.settings.button_radius %}
+{% assign _bbw = section.settings.button_border_width %}
+{% assign _bmt = section.settings.button_margin_top %}
+{% assign _bmr = section.settings.button_margin_right %}
+{% assign _bmb = section.settings.button_margin_bottom %}
+{% assign _bml = section.settings.button_margin_left %}
+{% assign _cb    = section.settings.counter_bottom %}
+{% assign _crt   = section.settings.counter_right %}
+{% assign _cfs   = section.settings.counter_font_size %}
+{% assign _ccs   = section.settings.counter_current_size %}
+{% assign _cts   = section.settings.counter_total_size %}
+{% assign _cmtop = section.settings.counter_margin_top %}
+{% assign _cmrt  = section.settings.counter_margin_right %}
+{% assign _cmb   = section.settings.counter_margin_bottom %}
+{% assign _cml   = section.settings.counter_margin_left %}
+{% assign _pfs = section.settings.price_font_size | default: 18 %}
+{% assign _pfs_m = section.settings.price_font_size_mobile | default: 16 %}
+{% assign _pfw = section.settings.price_font_weight | default: 600 %}
+<style>
+/* ===============================================
+   PRODUCT SPLIT SLIDER - CORE LAYOUT
+   =============================================== */
+
+.product-split-slider-{{ section.id }},
+.product-split-slider-{{ section.id }} * {
+  box-sizing: border-box;
+}
+
+.product-split-slider-{{ section.id }} {
+  width: 100%;
+  overflow: visible;
+  padding: clamp({{ _spt }}px, {{ _spt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spt | times: 1.35 | round: 1 }}px) clamp({{ _spr }}px, {{ _spr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spr | times: 1.35 | round: 1 }}px) clamp({{ _spb }}px, {{ _spb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spb | times: 1.35 | round: 1 }}px) clamp({{ _spl }}px, {{ _spl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _spl | times: 1.35 | round: 1 }}px);
+  background-color: {{ section.settings.section_bg_color }};
+  position: relative;
+  z-index: 1;
+}
+
+.product-split-slider-{{ section.id }} .product-split-slider__container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp({{ _gap }}px, {{ _gap | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _gap | times: 1.35 | round: 1 }}px);
+  width: 100%;
+  min-height: clamp(500px, 34.7222vw, 675px);
+  position: relative;
+  max-width: clamp({{ _mw }}px, {{ _mw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _mw | times: 1.35 | round: 1 }}px);
+  margin: 0 auto;
+}
+
+/* ===============================================
+   LEFT COLUMN - IMAGE CARD SLIDER
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .product-split-slider__left {
+  position: relative;
+  background-color: {{ section.settings.left_card_bg }};
+  overflow: hidden;
+  border-radius: clamp({{ _lcrtl }}px, {{ _lcrtl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _lcrtl | times: 1.35 | round: 1 }}px) clamp({{ _lcrtr }}px, {{ _lcrtr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _lcrtr | times: 1.35 | round: 1 }}px) clamp({{ _lcrbr }}px, {{ _lcrbr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _lcrbr | times: 1.35 | round: 1 }}px) clamp({{ _lcrbl }}px, {{ _lcrbl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _lcrbl | times: 1.35 | round: 1 }}px);
+  {% if section.settings.card_height_desktop > 0 %}
+    height: {{ _chd_c }};
+  {% elsif section.settings.left_card_aspect == 'portrait' %}
+    aspect-ratio: 3/4;
+  {% elsif section.settings.left_card_aspect == 'landscape' %}
+    aspect-ratio: 4/3;
+  {% elsif section.settings.left_card_aspect == 'square' %}
+    aspect-ratio: 1/1;
+  {% elsif section.settings.left_card_aspect == 'custom' %}
+    aspect-ratio: {{ section.settings.left_card_custom_width }} / {{ section.settings.left_card_custom_height }};
+  {% endif %}
+}
+
+.product-split-slider-{{ section.id }} .product-split-slider__main-slider {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.product-split-slider-{{ section.id }} .slider-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.product-split-slider-{{ section.id }} .slider-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.product-split-slider-{{ section.id }} .slider-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.product-split-slider-{{ section.id }} .slider-slide__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.product-split-slider-{{ section.id }} .slider-slide__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e5e5e5;
+}
+
+.product-split-slider-{{ section.id }} .slider-slide__placeholder svg {
+  width: clamp(120px, 8.3333vw, 162px);
+  height: clamp(120px, 8.3333vw, 162px);
+  opacity: 0.3;
+}
+
+/* ===============================================
+   NAVIGATION ARROWS - ON RIGHT CARD
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .slider-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: clamp({{ _as }}px, {{ _as | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _as | times: 1.35 | round: 1 }}px);
+  height: clamp({{ _as }}px, {{ _as | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _as | times: 1.35 | round: 1 }}px);
+  border-radius: 50%;
+  {% if section.settings.arrow_bg_style == 'transparent' %}
+    background-color: transparent;
+  {% else %}
+    background-color: {{ section.settings.arrow_bg_color }};
+  {% endif %}
+  border: clamp({{ _abw }}px, {{ _abw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _abw | times: 1.35 | round: 1 }}px) solid {{ section.settings.arrow_border_color }};
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  position: relative;
+  z-index: 10;
+}
+
+.product-split-slider-{{ section.id }} .slider-nav::after,
+.product-split-slider-{{ section.id }} .slider-nav::before {
+  content: none !important;
+  display: none !important;
+}
+}
+
+.product-split-slider-{{ section.id }} .slider-nav:hover {
+  {% if section.settings.arrow_bg_style == 'transparent' %}
+    background-color: {{ section.settings.arrow_bg_hover }};
+  {% else %}
+    background-color: {{ section.settings.arrow_bg_hover }};
+  {% endif %}
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.product-split-slider-{{ section.id }} .slider-nav:focus {
+  outline: none;
+}
+
+.product-split-slider-{{ section.id }} .slider-nav:focus-visible {
+  outline: 2px solid {{ section.settings.arrow_border_color }};
+  outline-offset: 2px;
+}
+
+.product-split-slider-{{ section.id }} .slider-nav svg {
+  width: clamp({{ _ais }}px, {{ _ais | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ais | times: 1.35 | round: 1 }}px);
+  height: clamp({{ _ais }}px, {{ _ais | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ais | times: 1.35 | round: 1 }}px);
+  color: {{ section.settings.arrow_icon_color }};
+}
+
+.product-split-slider-{{ section.id }} .slider-nav--prev {
+  left: clamp({{ _alp }}px, {{ _alp | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _alp | times: 1.35 | round: 1 }}px);
+}
+
+.product-split-slider-{{ section.id }} .slider-nav--next {
+  right: clamp({{ _arp }}px, {{ _arp | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _arp | times: 1.35 | round: 1 }}px);
+}
+.product-split-slider-{{ section.id }} .slider-nav--next {
+  right: clamp({{ _arp }}px, {{ _arp | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _arp | times: 1.35 | round: 1 }}px);
+}
+
+/* ===============================================
+   FIX DOUBLE CIRCLE on ARROWS
+   Remove Dawn theme pseudo-elements
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .slider-nav::before,
+.product-split-slider-{{ section.id }} .slider-nav::after {
+  content: none !important;
+  display: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  background: none !important;
+}
+
+.product-split-slider-{{ section.id }} .slider-nav:hover::before,
+.product-split-slider-{{ section.id }} .slider-nav:hover::after,
+.product-split-slider-{{ section.id }} .slider-nav:focus::before,
+.product-split-slider-{{ section.id }} .slider-nav:focus::after,
+.product-split-slider-{{ section.id }} .slider-nav:active::before,
+.product-split-slider-{{ section.id }} .slider-nav:active::after {
+  content: none !important;
+  display: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  background: none !important;
+}
+
+/* Ensure only our defined styles apply */
+.product-split-slider-{{ section.id }} .slider-nav {
+  position: absolute !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.product-split-slider-{{ section.id }} .slider-nav:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* ===============================================
+   DOT NAVIGATION
+   =============================================== */
+/* ===============================================
+   DOT NAVIGATION
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .slider-dots {
+  position: absolute;
+  bottom: clamp(24px, 1.6667vw, 32.4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: clamp(12px, 0.8333vw, 16.2px);
+  z-index: 6;
+}
+
+.product-split-slider-{{ section.id }} .slider-dot {
+  width: clamp(10px, 0.6944vw, 13.5px);
+  height: clamp(10px, 0.6944vw, 13.5px);
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.5);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.3s ease;
+}
+
+.product-split-slider-{{ section.id }} .slider-dot:hover {
+  background-color: rgba(255, 255, 255, 0.8);
+  transform: scale(1.2);
+}
+
+.product-split-slider-{{ section.id }} .slider-dot.active {
+  background-color: #fff;
+  width: clamp(24px, 1.6667vw, 32.4px);
+  border-radius: clamp(5px, 0.3472vw, 6.8px);
+}
+
+.product-split-slider-{{ section.id }} .slider-dot:focus {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ===============================================
+   RIGHT COLUMN - PRODUCT CARD WITH OVERLAY
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .product-split-slider__right {
+  position: relative;
+  background-color: {{ section.settings.right_card_bg }};
+  overflow: hidden;
+  border-radius: clamp({{ _rcrtl }}px, {{ _rcrtl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _rcrtl | times: 1.35 | round: 1 }}px) clamp({{ _rcrtr }}px, {{ _rcrtr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _rcrtr | times: 1.35 | round: 1 }}px) clamp({{ _rcrbr }}px, {{ _rcrbr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _rcrbr | times: 1.35 | round: 1 }}px) clamp({{ _rcrbl }}px, {{ _rcrbl | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _rcrbl | times: 1.35 | round: 1 }}px);
+  border: clamp({{ _rcbw }}px, {{ _rcbw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _rcbw | times: 1.35 | round: 1 }}px) solid {{ section.settings.right_card_border_color }};
+  {% if section.settings.card_height_desktop > 0 %}
+    height: {{ _chd_c }};
+  {% elsif section.settings.right_card_aspect == 'portrait' %}
+    aspect-ratio: 3/4;
+  {% elsif section.settings.right_card_aspect == 'landscape' %}
+    aspect-ratio: 4/3;
+  {% elsif section.settings.right_card_aspect == 'square' %}
+    aspect-ratio: 1/1;
+  {% elsif section.settings.right_card_aspect == 'custom' %}
+    aspect-ratio: {{ section.settings.right_card_custom_width }} / {{ section.settings.right_card_custom_height }};
+  {% endif %}
+}
+
+.product-split-slider-{{ section.id }} .product-split-slider__details-slider {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.product-split-slider-{{ section.id }} .details-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.product-split-slider-{{ section.id }} .details-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ===============================================
+   PRODUCT CARD BACKGROUND IMAGE
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .details-slide__background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.product-split-slider-{{ section.id }} .details-slide__background-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.product-split-slider-{{ section.id }} .details-slide__background-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e5e5e5;
+}
+
+.product-split-slider-{{ section.id }} .details-slide__background-placeholder svg {
+  width: clamp(80px, 5.5556vw, 108px);
+  height: clamp(80px, 5.5556vw, 108px);
+  opacity: 0.3;
+}
+
+/* ===============================================
+   OVERLAY CONTENT (Title, Subtitle, Button, Counter)
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .details-slide__overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: {{ _op_c }};
+  background: {{ section.settings.overlay_bg_gradient }};
+  /* No flexbox - children use absolute positioning */
+}
+
+/* Each element is absolutely positioned inside the overlay */
+.product-split-slider-{{ section.id }} .details-slide__title-wrap,
+.product-split-slider-{{ section.id }} .details-slide__subtitle-wrap,
+.product-split-slider-{{ section.id }} .details-slide__cta {
+  position: absolute;
+  width: fit-content;
+  max-width: 90%;
+}
+
+/* ===============================================
+   TITLE - DESKTOP POSITION
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .details-slide__title-wrap {
+  {% case section.settings.title_position_desktop %}
+    {% when 'top-left' %}
+      top: {{ _op_c }};
+      left: {{ _op_c }};
+      right: auto;
+      bottom: auto;
+      transform: none;
+      text-align: left;
+    {% when 'top-center' %}
+      top: {{ _op_c }};
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translateX(-50%);
+      text-align: center;
+    {% when 'top-right' %}
+      top: {{ _op_c }};
+      right: {{ _op_c }};
+      left: auto;
+      bottom: auto;
+      transform: none;
+      text-align: right;
+    {% when 'center-left' %}
+      top: 50%;
+      left: {{ _op_c }};
+      right: auto;
+      bottom: auto;
+      transform: translateY(-50%);
+      text-align: left;
+    {% when 'center-center' %}
+      top: 50%;
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    {% when 'center-right' %}
+      top: 50%;
+      right: {{ _op_c }};
+      left: auto;
+      bottom: auto;
+      transform: translateY(-50%);
+      text-align: right;
+    {% when 'bottom-left' %}
+      bottom: {{ _op_c }};
+      left: {{ _op_c }};
+      right: auto;
+      top: auto;
+      transform: none;
+      text-align: left;
+    {% when 'bottom-center' %}
+      bottom: {{ _op_c }};
+      left: 50%;
+      right: auto;
+      top: auto;
+      transform: translateX(-50%);
+      text-align: center;
+    {% when 'bottom-right' %}
+      bottom: {{ _op_c }};
+      right: {{ _op_c }};
+      left: auto;
+      top: auto;
+      transform: none;
+      text-align: right;
+  {% endcase %}
+  padding: clamp({{ _tmt }}px, {{ _tmt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tmt | times: 1.35 | round: 1 }}px) clamp({{ _tmr }}px, {{ _tmr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tmr | times: 1.35 | round: 1 }}px) clamp({{ _tmb }}px, {{ _tmb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tmb | times: 1.35 | round: 1 }}px) clamp({{ _tml }}px, {{ _tml | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tml | times: 1.35 | round: 1 }}px);
+}
+
+/* ===============================================
+   TITLE TYPOGRAPHY
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .details-slide__title {
+  font-size: clamp({{ _tfs }}px, {{ _tfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _tfs | times: 1.35 | round: 1 }}px);
+  font-weight: {{ section.settings.title_font_weight }};
+  font-style: {{ section.settings.title_font_style }};
+  {% if section.settings.title_font_family == 'apercu' %}
+    font-family: 'Apercu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  {% elsif section.settings.title_font_family == 'bricolage' %}
+    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  {% elsif section.settings.title_font_family == 'helvetica' %}
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  {% elsif section.settings.title_font_family == 'georgia' %}
+    font-family: Georgia, 'Times New Roman', serif;
+  {% elsif section.settings.title_font_family == 'courier' %}
+    font-family: 'Courier New', Courier, monospace;
+  {% else %}
+    font-family: inherit;
+  {% endif %}
+  color: {{ section.settings.title_color }};
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* ===============================================
+   SUBTITLE - DESKTOP POSITION
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .details-slide__subtitle-wrap {
+  {% case section.settings.subtitle_position_desktop %}
+    {% when 'top-left' %}
+      top: {{ _op_c }};
+      left: {{ _op_c }};
+      right: auto;
+      bottom: auto;
+      transform: none;
+      text-align: left;
+    {% when 'top-center' %}
+      top: {{ _op_c }};
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translateX(-50%);
+      text-align: center;
+    {% when 'top-right' %}
+      top: {{ _op_c }};
+      right: {{ _op_c }};
+      left: auto;
+      bottom: auto;
+      transform: none;
+      text-align: right;
+    {% when 'center-left' %}
+      top: 50%;
+      left: {{ _op_c }};
+      right: auto;
+      bottom: auto;
+      transform: translateY(-50%);
+      text-align: left;
+    {% when 'center-center' %}
+      top: 50%;
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    {% when 'center-right' %}
+      top: 50%;
+      right: {{ _op_c }};
+      left: auto;
+      bottom: auto;
+      transform: translateY(-50%);
+      text-align: right;
+    {% when 'bottom-left' %}
+      bottom: {{ _op_c }};
+      left: {{ _op_c }};
+      right: auto;
+      top: auto;
+      transform: none;
+      text-align: left;
+    {% when 'bottom-center' %}
+      bottom: {{ _op_c }};
+      left: 50%;
+      right: auto;
+      top: auto;
+      transform: translateX(-50%);
+      text-align: center;
+    {% when 'bottom-right' %}
+      bottom: {{ _op_c }};
+      right: {{ _op_c }};
+      left: auto;
+      top: auto;
+      transform: none;
+      text-align: right;
+  {% endcase %}
+  padding: clamp({{ _stmt }}px, {{ _stmt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _stmt | times: 1.35 | round: 1 }}px) clamp({{ _smr }}px, {{ _smr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _smr | times: 1.35 | round: 1 }}px) clamp({{ _smb }}px, {{ _smb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _smb | times: 1.35 | round: 1 }}px) clamp({{ _sml }}px, {{ _sml | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _sml | times: 1.35 | round: 1 }}px);
+}
+
+/* ===============================================
+   SUBTITLE TYPOGRAPHY
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .details-slide__subtitle {
+  font-size: clamp({{ _sfs }}px, {{ _sfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _sfs | times: 1.35 | round: 1 }}px);
+  font-weight: {{ section.settings.subtitle_font_weight }};
+  color: {{ section.settings.subtitle_color }};
+  margin: 0;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ===============================================
+   CTA BUTTON - DESKTOP POSITION
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .details-slide__cta {
+  {%- assign _bsa = section.settings.desktop_button_space_above | default: 0 -%}
+  {%- capture _bsa_c -%}clamp({{ _bsa }}px, {{ _bsa | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bsa | times: 1.35 | round: 1 }}px){%- endcapture -%}
+  {% case section.settings.button_position_desktop %}
+    {% when 'top-left' %}
+      top: calc({{ _op_c }} + {{ _bsa_c }});
+      left: {{ _op_c }};
+      right: auto;
+      bottom: auto;
+      transform: none;
+      text-align: left;
+    {% when 'top-center' %}
+      top: calc({{ _op_c }} + {{ _bsa_c }});
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translateX(-50%);
+      text-align: center;
+    {% when 'top-right' %}
+      top: calc({{ _op_c }} + {{ _bsa_c }});
+      right: {{ _op_c }};
+      left: auto;
+      bottom: auto;
+      transform: none;
+      text-align: right;
+    {% when 'center-left' %}
+      top: calc(50% + {{ _bsa_c }});
+      left: {{ _op_c }};
+      right: auto;
+      bottom: auto;
+      transform: translateY(-50%);
+      text-align: left;
+    {% when 'center-center' %}
+      top: calc(50% + {{ _bsa_c }});
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    {% when 'center-right' %}
+      top: calc(50% + {{ _bsa_c }});
+      right: {{ _op_c }};
+      left: auto;
+      bottom: auto;
+      transform: translateY(-50%);
+      text-align: right;
+    {% when 'bottom-left' %}
+      bottom: calc({{ _op_c }} - {{ _bsa_c }});
+      left: {{ _op_c }};
+      right: auto;
+      top: auto;
+      transform: none;
+      text-align: left;
+    {% when 'bottom-center' %}
+      bottom: calc({{ _op_c }} - {{ _bsa_c }});
+      left: 50%;
+      right: auto;
+      top: auto;
+      transform: translateX(-50%);
+      text-align: center;
+    {% when 'bottom-right' %}
+      bottom: calc({{ _op_c }} - {{ _bsa_c }});
+      right: {{ _op_c }};
+      left: auto;
+      top: auto;
+      transform: none;
+      text-align: right;
+  {% endcase %}
+  padding: clamp({{ _bmt }}px, {{ _bmt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bmt | times: 1.35 | round: 1 }}px) clamp({{ _bmr }}px, {{ _bmr | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bmr | times: 1.35 | round: 1 }}px) clamp({{ _bmb }}px, {{ _bmb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bmb | times: 1.35 | round: 1 }}px) clamp({{ _bml }}px, {{ _bml | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bml | times: 1.35 | round: 1 }}px);
+  white-space: nowrap;
+}
+
+.product-split-slider-{{ section.id }} .button {
+  display: inline-block;
+  padding: clamp({{ _bpv }}px, {{ _bpv | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bpv | times: 1.35 | round: 1 }}px) clamp({{ _bph }}px, {{ _bph | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bph | times: 1.35 | round: 1 }}px);
+  font-size: clamp({{ _bfs }}px, {{ _bfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bfs | times: 1.35 | round: 1 }}px);
+  font-weight: {{ section.settings.button_font_weight }};
+  {% if section.settings.button_font_family == 'apercu' %}
+    font-family: 'Apercu Pro','Apercu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  {% elsif section.settings.button_font_family == 'bricolage' %}
+    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  {% elsif section.settings.button_font_family == 'helvetica' %}
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  {% elsif section.settings.button_font_family == 'georgia' %}
+    font-family: Georgia, 'Times New Roman', serif;
+  {% elsif section.settings.button_font_family == 'courier' %}
+    font-family: 'Courier New', Courier, monospace;
+  {% else %}
+    font-family: inherit;
+  {% endif %}
+  text-decoration: none;
+  text-align: center;
+  border-radius: clamp({{ _br }}px, {{ _br | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _br | times: 1.35 | round: 1 }}px);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  text-transform: {{ section.settings.button_text_transform }};
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  outline: none !important;
+  box-shadow: none !important;
+  border: clamp({{ _bbw }}px, {{ _bbw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bbw | times: 1.35 | round: 1 }}px) solid {{ section.settings.button_border_color }};
+  {% if section.settings.button_style == 'outline' %}
+    background-color: transparent;
+    color: {{ section.settings.button_text_color }};
+  {% else %}
+    background-color: {{ section.settings.button_bg_color }};
+    color: {{ section.settings.button_text_color }};
+  {% endif %}
+}
+
+.product-split-slider-{{ section.id }} .button:hover {
+  background-color: {{ section.settings.button_bg_hover }};
+  color: {{ section.settings.button_text_hover }};
+  border-color: {{ section.settings.button_border_hover }};
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.product-split-slider-{{ section.id }} .button:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.product-split-slider-{{ section.id }} .button:active {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* ===============================================
+   PRICE DISPLAY (INSIDE BUTTON)
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .button-with-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.product-split-slider-{{ section.id }} .button .button-text {
+  display: inline-block;
+  font-size: clamp({{ _btfs }}px, {{ _btfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _btfs | times: 1.35 | round: 1 }}px);
+}
+
+@media screen and (max-width: 767px) {
+  .product-split-slider-{{ section.id }} .button .button-text {
+    font-size: {{ _btfs_m }}px;
+  }
+}
+
+.product-split-slider-{{ section.id }} .button .button-price {
+  display: inline-block;
+  font-size: clamp({{ _pfs }}px, {{ _pfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _pfs | times: 1.35 | round: 1 }}px);
+  font-weight: {{ _pfw }};
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+{% for block in section.blocks %}
+  {% assign _block_spacing = block.settings.price_spacing | default: 12 %}
+  .product-split-slider-{{ section.id }} [data-slide-index="{{ forloop.index0 }}"] .button .button-price {
+    margin-left: clamp({{ _block_spacing }}px, {{ _block_spacing | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _block_spacing | times: 1.35 | round: 1 }}px) !important;
+  }
+{% endfor %}
+{% for block in section.blocks %}
+  .product-split-slider-{{ section.id }} [data-slide-index="{{ forloop.index0 }}"] .button-price {
+    font-weight: {{ block.settings.price_font_weight | default: 600 }} !important;
+    {% if block.settings.price_font_family == 'apercu' %}
+      font-family: 'Apercu Pro', 'Apercu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    {% elsif block.settings.price_font_family == 'bricolage' %}
+      font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    {% elsif block.settings.price_font_family == 'helvetica' %}
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    {% elsif block.settings.price_font_family == 'georgia' %}
+      font-family: Georgia, 'Times New Roman', serif;
+    {% elsif block.settings.price_font_family == 'courier' %}
+      font-family: 'Courier New', Courier, monospace;
+    {% else %}
+      font-family: inherit;
+    {% endif %}
+    color: {{ block.settings.price_color }};
+    
+  }
+{% endfor %}
+
+@media screen and (max-width: 767px) {
+  .product-split-slider-{{ section.id }} .button .button-price {
+    font-size: {{ _pfs_m }}px;
+  }
+}
+
+/* ───────────────────────────────────────────────
+   FIX DOUBLE BORDER on SHOP NOW button
+   Targets Dawn's common ::after pseudo-element offset
+   ─────────────────────────────────────────────── */
+.product-split-slider-{{ section.id }} .button::after,
+.product-split-slider-{{ section.id }} .button:hover::after,
+.product-split-slider-{{ section.id }} .button:focus::after,
+.product-split-slider-{{ section.id }} .button:active::after {
+  content: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  --border-offset: 0 !important;
+  --border-opacity: 0 !important;
+}
+
+/* Ensure our controlled border is the only one visible */
+.product-split-slider-{{ section.id }} .button {
+  border: clamp({{ _bbw }}px, {{ _bbw | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bbw | times: 1.35 | round: 1 }}px) solid {{ section.settings.button_border_color }} !important;
+  box-shadow: none !important;
+}
+
+.product-split-slider-{{ section.id }} .button:hover {
+  border-color: {{ section.settings.button_border_hover }} !important;
+  box-shadow: none !important;
+}
+
+/* ── Desktop / Mobile button text toggle ── */
+.product-split-slider-{{ section.id }} .pss-btn-mobile {
+  display: none;
+}
+@media screen and (max-width: 767px) {
+  .product-split-slider-{{ section.id }} .pss-btn-desktop {
+    display: none;
+  }
+  .product-split-slider-{{ section.id }} .pss-btn-mobile {
+    display: inline-block;
+  }
+}
+
+/* ===============================================
+   PAGINATION COUNTER OVERLAY
+   =============================================== */
+
+.product-split-slider-{{ section.id }} .details-slide__counter {
+  position: absolute;
+  bottom: clamp({{ _cb }}px, {{ _cb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cb | times: 1.35 | round: 1 }}px);
+  right: clamp({{ _crt }}px, {{ _crt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _crt | times: 1.35 | round: 1 }}px);
+  z-index: 3;
+  font-size: clamp({{ _cfs }}px, {{ _cfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cfs | times: 1.35 | round: 1 }}px);
+  font-weight: {{ section.settings.counter_font_weight }};
+  font-style: {{ section.settings.counter_font_style }};
+  {% if section.settings.counter_font_family == 'apercu' %}
+    font-family: 'Apercu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  {% elsif section.settings.counter_font_family == 'bricolage' %}
+    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  {% elsif section.settings.counter_font_family == 'helvetica' %}
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  {% elsif section.settings.counter_font_family == 'georgia' %}
+    font-family: Georgia, 'Times New Roman', serif;
+  {% elsif section.settings.counter_font_family == 'courier' %}
+    font-family: 'Courier New', Courier, monospace;
+  {% else %}
+    font-family: inherit;
+  {% endif %}
+  color: {{ section.settings.counter_color }};
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: clamp({{ _cmtop }}px, {{ _cmtop | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cmtop | times: 1.35 | round: 1 }}px) clamp({{ _cmrt }}px, {{ _cmrt | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cmrt | times: 1.35 | round: 1 }}px) clamp({{ _cmb }}px, {{ _cmb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cmb | times: 1.35 | round: 1 }}px) clamp({{ _cml }}px, {{ _cml | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cml | times: 1.35 | round: 1 }}px);
+}
+
+.product-split-slider-{{ section.id }} .counter-current {
+  font-size: clamp({{ _ccs }}px, {{ _ccs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _ccs | times: 1.35 | round: 1 }}px);
+}
+
+.product-split-slider-{{ section.id }} .counter-total {
+  font-size: clamp({{ _cts }}px, {{ _cts | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cts | times: 1.35 | round: 1 }}px);
+  opacity: 0.8;
+}
+
+/* ===============================================
+   RESPONSIVE DESIGN - TABLET (768px – 1024px)
+   Desktop fluid clamp() values cascade for padding,
+   gap, font sizes, etc. Arrows & button adjusted.
+   =============================================== */
+
+@media screen and (max-width: 1024px) and (min-width: 768px) {
+  .product-split-slider-{{ section.id }} .slider-nav {
+    width: clamp(40px, 3.9063vw, 50px);
+    height: clamp(40px, 3.9063vw, 50px);
+  }
+
+  .product-split-slider-{{ section.id }} .slider-nav svg {
+    width: clamp(20px, 1.9531vw, 25px);
+    height: clamp(20px, 1.9531vw, 25px);
+  }
+
+  .product-split-slider-{{ section.id }} .slider-nav--prev {
+    left: clamp({{ _alp }}px, {{ _alp | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _alp | times: 1.35 | round: 1 }}px);
+  }
+
+  .product-split-slider-{{ section.id }} .slider-nav--next {
+    right: clamp({{ _arp }}px, {{ _arp | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _arp | times: 1.35 | round: 1 }}px);
+  }
+
+  /* Title — scale down proportionally on tablet */
+  .product-split-slider-{{ section.id }} .details-slide__title {
+    font-size: clamp({{ _tfs | times: 0.65 | round: 1 }}px, {{ _tfs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _tfs }}px);
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.15;
+  }
+
+  /* Subtitle — scale down proportionally on tablet */
+  .product-split-slider-{{ section.id }} .details-slide__subtitle {
+    font-size: clamp({{ _sfs | times: 0.75 | round: 1 }}px, {{ _sfs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _sfs }}px);
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  /* Counter — scale down on tablet */
+  .product-split-slider-{{ section.id }} .details-slide__counter {
+    font-size: clamp({{ _cfs | times: 0.7 | round: 1 }}px, {{ _cfs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _cfs }}px);
+  }
+
+  .product-split-slider-{{ section.id }} .counter-current {
+    font-size: clamp({{ _ccs | times: 0.7 | round: 1 }}px, {{ _ccs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _ccs }}px);
+  }
+
+  .product-split-slider-{{ section.id }} .counter-total {
+    font-size: clamp({{ _cts | times: 0.7 | round: 1 }}px, {{ _cts | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _cts }}px);
+  }
+
+  /* Overlay padding — scale down on tablet */
+  .product-split-slider-{{ section.id }} .details-slide__overlay {
+    padding: clamp({{ _op | times: 0.65 | round: 1 }}px, {{ _op | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _op }}px);
+  }
+
+  /* Button — scale down proportionally on tablet */
+  .product-split-slider-{{ section.id }} .button {
+    font-size: clamp({{ _bfs | times: 0.75 | round: 1 }}px, {{ _bfs | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _bfs }}px);
+    padding: clamp({{ _bpv | times: 0.7 | round: 1 }}px, {{ _bpv | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _bpv }}px) clamp({{ _bph | times: 0.65 | round: 1 }}px, {{ _bph | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _bph }}px);
+    border-radius: clamp({{ _br | times: 0.75 | round: 1 }}px, {{ _br | times: 100.0 | divided_by: 1024.0 | round: 4 }}vw, {{ _br }}px);
+    letter-spacing: 0.03em;
+  }
+
+  /* Button & text wrappers — allow wrapping on tablet */
+  .product-split-slider-{{ section.id }} .details-slide__cta {
+    max-width: 100%;
+  }
+
+  .product-split-slider-{{ section.id }} .details-slide__cta .button {
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  /* Title/subtitle wraps — constrain width on tablet */
+  .product-split-slider-{{ section.id }} .details-slide__title-wrap,
+  .product-split-slider-{{ section.id }} .details-slide__subtitle-wrap {
+    max-width: 95%;
+  }
+}
+
+/* ===============================================
+   RESPONSIVE DESIGN - MOBILE (STACKED) — ≤767px
+   =============================================== */
+
+@media screen and (max-width: 767px) {
+  .product-split-slider-{{ section.id }} {
+    padding: {{ section.settings.section_padding_top_mobile }}px {{ section.settings.section_padding_right_mobile }}px {{ section.settings.section_padding_bottom_mobile }}px {{ section.settings.section_padding_left_mobile }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .slider-nav {
+    width: 40px;
+    height: 40px;
+  }
+
+  .product-split-slider-{{ section.id }} .slider-nav svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .product-split-slider-{{ section.id }} .product-split-slider__container {
+    grid-template-columns: 1fr;
+    gap: {{ section.settings.card_gap_mobile }}px;
+    min-height: auto;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .product-split-slider-{{ section.id }} .product-split-slider__left {
+    width: 100%;
+    max-width: 100%;
+    border-radius: {{ section.settings.left_card_radius_tl_mobile }}px {{ section.settings.left_card_radius_tr_mobile }}px {{ section.settings.left_card_radius_br_mobile }}px {{ section.settings.left_card_radius_bl_mobile }}px;
+    {% if section.settings.left_card_height_mobile > 0 %}
+      height: {{ section.settings.left_card_height_mobile }}px;
+      aspect-ratio: auto;
+    {% elsif section.settings.left_card_aspect_mobile == 'portrait' %}
+      aspect-ratio: 3/4;
+    {% elsif section.settings.left_card_aspect_mobile == 'landscape' %}
+      aspect-ratio: 4/3;
+    {% elsif section.settings.left_card_aspect_mobile == 'square' %}
+      aspect-ratio: 1/1;
+    {% elsif section.settings.left_card_aspect_mobile == 'custom' %}
+      aspect-ratio: {{ section.settings.left_card_custom_width_mobile }} / {{ section.settings.left_card_custom_height_mobile }};
+    {% endif %}
+  }
+
+  .product-split-slider-{{ section.id }} .product-split-slider__right {
+    width: 100%;
+    max-width: 100%;
+    border-radius: {{ section.settings.right_card_radius_tl_mobile }}px {{ section.settings.right_card_radius_tr_mobile }}px {{ section.settings.right_card_radius_br_mobile }}px {{ section.settings.right_card_radius_bl_mobile }}px;
+    {% if section.settings.right_card_height_mobile > 0 %}
+      height: {{ section.settings.right_card_height_mobile }}px;
+      aspect-ratio: auto;
+    {% elsif section.settings.right_card_aspect_mobile == 'portrait' %}
+      aspect-ratio: 3/4;
+    {% elsif section.settings.right_card_aspect_mobile == 'landscape' %}
+      aspect-ratio: 4/3;
+    {% elsif section.settings.right_card_aspect_mobile == 'square' %}
+      aspect-ratio: 1/1;
+    {% elsif section.settings.right_card_aspect_mobile == 'custom' %}
+      aspect-ratio: {{ section.settings.right_card_custom_width_mobile }} / {{ section.settings.right_card_custom_height_mobile }};
+    {% endif %}
+  }
+
+  /* Stack title + subtitle naturally on mobile (subtitle flows directly under title) */
+  .product-split-slider-{{ section.id }} .details-slide__title-wrap,
+  .product-split-slider-{{ section.id }} .details-slide__subtitle-wrap {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    width: auto;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .product-split-slider-{{ section.id }} .slider-nav--prev {
+    left: 12px;
+  }
+
+  .product-split-slider-{{ section.id }} .slider-nav--next {
+    right: 12px;
+  }
+
+  .product-split-slider-{{ section.id }} .slider-dots {
+    bottom: 16px;
+  }
+
+  .product-split-slider-{{ section.id }} .details-slide__overlay {
+    padding: {{ section.settings.overlay_padding_mobile }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .details-slide__title {
+    font-size: {{ section.settings.title_font_size_mobile }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .details-slide__title-wrap {
+    {% case section.settings.title_position_mobile %}
+      {% when 'top-left' %}
+        top: {{ section.settings.overlay_padding_mobile }}px;
+        left: {{ section.settings.overlay_padding_mobile }}px;
+        right: auto;
+        bottom: auto;
+        transform: none;
+        text-align: left;
+      {% when 'top-center' %}
+        top: {{ section.settings.overlay_padding_mobile }}px;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        transform: translateX(-50%);
+        text-align: center;
+      {% when 'top-right' %}
+        top: {{ section.settings.overlay_padding_mobile }}px;
+        right: {{ section.settings.overlay_padding_mobile }}px;
+        left: auto;
+        bottom: auto;
+        transform: none;
+        text-align: right;
+      {% when 'center-left' %}
+        top: 50%;
+        left: {{ section.settings.overlay_padding_mobile }}px;
+        right: auto;
+        bottom: auto;
+        transform: translateY(-50%);
+        text-align: left;
+      {% when 'center-center' %}
+        top: 50%;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        transform: translate(-50%, -50%);
+        text-align: center;
+      {% when 'center-right' %}
+        top: 50%;
+        right: {{ section.settings.overlay_padding_mobile }}px;
+        left: auto;
+        bottom: auto;
+        transform: translateY(-50%);
+        text-align: right;
+      {% when 'bottom-left' %}
+        bottom: {{ section.settings.overlay_padding_mobile }}px;
+        left: {{ section.settings.overlay_padding_mobile }}px;
+        right: auto;
+        top: auto;
+        transform: none;
+        text-align: left;
+      {% when 'bottom-center' %}
+        bottom: {{ section.settings.overlay_padding_mobile }}px;
+        left: 50%;
+        right: auto;
+        top: auto;
+        transform: translateX(-50%);
+        text-align: center;
+      {% when 'bottom-right' %}
+        bottom: {{ section.settings.overlay_padding_mobile }}px;
+        right: {{ section.settings.overlay_padding_mobile }}px;
+        left: auto;
+        top: auto;
+        transform: none;
+        text-align: right;
+    {% endcase %}
+    padding: {{ section.settings.title_margin_top_mobile }}px {{ section.settings.title_margin_right_mobile }}px {{ section.settings.title_margin_bottom_mobile }}px {{ section.settings.title_margin_left_mobile }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .details-slide__subtitle {
+    font-size: {{ section.settings.subtitle_font_size_mobile }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .details-slide__subtitle-wrap {
+    {% case section.settings.subtitle_position_mobile %}
+      {% when 'top-left' %}
+        top: {{ section.settings.overlay_padding_mobile }}px;
+        left: {{ section.settings.overlay_padding_mobile }}px;
+        right: auto;
+        bottom: auto;
+        transform: none;
+        text-align: left;
+      {% when 'top-center' %}
+        top: {{ section.settings.overlay_padding_mobile }}px;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        transform: translateX(-50%);
+        text-align: center;
+      {% when 'top-right' %}
+        top: {{ section.settings.overlay_padding_mobile }}px;
+        right: {{ section.settings.overlay_padding_mobile }}px;
+        left: auto;
+        bottom: auto;
+        transform: none;
+        text-align: right;
+      {% when 'center-left' %}
+        top: 50%;
+        left: {{ section.settings.overlay_padding_mobile }}px;
+        right: auto;
+        bottom: auto;
+        transform: translateY(-50%);
+        text-align: left;
+      {% when 'center-center' %}
+        top: 50%;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        transform: translate(-50%, -50%);
+        text-align: center;
+      {% when 'center-right' %}
+        top: 50%;
+        right: {{ section.settings.overlay_padding_mobile }}px;
+        left: auto;
+        bottom: auto;
+        transform: translateY(-50%);
+        text-align: right;
+      {% when 'bottom-left' %}
+        bottom: {{ section.settings.overlay_padding_mobile }}px;
+        left: {{ section.settings.overlay_padding_mobile }}px;
+        right: auto;
+        top: auto;
+        transform: none;
+        text-align: left;
+      {% when 'bottom-center' %}
+        bottom: {{ section.settings.overlay_padding_mobile }}px;
+        left: 50%;
+        right: auto;
+        top: auto;
+        transform: translateX(-50%);
+        text-align: center;
+      {% when 'bottom-right' %}
+        bottom: {{ section.settings.overlay_padding_mobile }}px;
+        right: {{ section.settings.overlay_padding_mobile }}px;
+        left: auto;
+        top: auto;
+        transform: none;
+        text-align: right;
+    {% endcase %}
+    padding: {{ section.settings.subtitle_margin_top }}px {{ section.settings.subtitle_margin_right }}px {{ section.settings.subtitle_margin_bottom }}px {{ section.settings.subtitle_margin_left }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .button {
+    font-size: {{ section.settings.button_font_size_mobile }}px;
+    padding: {{ section.settings.button_padding_vertical_mobile }}px {{ section.settings.button_padding_horizontal_mobile }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .details-slide__cta {
+    {% case section.settings.button_position_mobile %}
+      {% when 'top-left' %}
+        top: {{ section.settings.overlay_padding_mobile }}px;
+        left: {{ section.settings.overlay_padding_mobile }}px;
+        right: auto;
+        bottom: auto;
+        transform: none;
+        text-align: left;
+      {% when 'top-center' %}
+        top: {{ section.settings.overlay_padding_mobile }}px;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        transform: translateX(-50%);
+        text-align: center;
+      {% when 'top-right' %}
+        top: {{ section.settings.overlay_padding_mobile }}px;
+        right: {{ section.settings.overlay_padding_mobile }}px;
+        left: auto;
+        bottom: auto;
+        transform: none;
+        text-align: right;
+      {% when 'center-left' %}
+        top: 50%;
+        left: {{ section.settings.overlay_padding_mobile }}px;
+        right: auto;
+        bottom: auto;
+        transform: translateY(-50%);
+        text-align: left;
+      {% when 'center-center' %}
+        top: 50%;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        transform: translate(-50%, -50%);
+        text-align: center;
+      {% when 'center-right' %}
+        top: 50%;
+        right: {{ section.settings.overlay_padding_mobile }}px;
+        left: auto;
+        bottom: auto;
+        transform: translateY(-50%);
+        text-align: right;
+      {% when 'bottom-left' %}
+        bottom: {{ section.settings.overlay_padding_mobile }}px;
+        left: {{ section.settings.overlay_padding_mobile }}px;
+        right: auto;
+        top: auto;
+        transform: none;
+        text-align: left;
+      {% when 'bottom-center' %}
+        bottom: {{ section.settings.overlay_padding_mobile }}px;
+        left: 50%;
+        right: auto;
+        top: auto;
+        transform: translateX(-50%);
+        text-align: center;
+      {% when 'bottom-right' %}
+        bottom: {{ section.settings.overlay_padding_mobile }}px;
+        right: {{ section.settings.overlay_padding_mobile }}px;
+        left: auto;
+        top: auto;
+        transform: none;
+        text-align: right;
+    {% endcase %}
+    padding: {{ section.settings.button_margin_top_mobile }}px {{ section.settings.button_margin_right_mobile }}px {{ section.settings.button_margin_bottom_mobile }}px {{ section.settings.button_margin_left_mobile }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .details-slide__counter {
+    font-size: {{ section.settings.counter_font_size_mobile }}px;
+    margin: {{ section.settings.counter_margin_top_mobile }}px {{ section.settings.counter_margin_right_mobile }}px {{ section.settings.counter_margin_bottom_mobile }}px {{ section.settings.counter_margin_left_mobile }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .counter-current {
+    font-size: {{ section.settings.counter_current_size_mobile }}px;
+  }
+
+  .product-split-slider-{{ section.id }} .counter-total {
+    font-size: {{ section.settings.counter_total_size_mobile }}px;
+  }
+}
+
+/* ================================================================   BUTTON FIX: 768-1024px   Button text + price scale down so button fits left side   without reaching the counter on the right. Zero layout changes.   ================================================================ */
+
+@media screen and (max-width: 1024px) and (min-width: 768px) {
+
+  .product-split-slider-{{ section.id }} .button .button-text {
+    font-size: clamp({{ _btfs | times: 0.65 | round: 1 }}px, {{ _btfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _btfs | times: 0.8 | round: 1 }}px);
+  }
+
+  .product-split-slider-{{ section.id }} .button .button-price {
+    font-size: clamp({{ _pfs | times: 0.65 | round: 1 }}px, {{ _pfs | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _pfs | times: 0.8 | round: 1 }}px);    margin-left: 6px !important;
+  }
+
+  .product-split-slider-{{ section.id }} .button {
+    white-space: nowrap;
+    padding: clamp({{ _bpv | times: 0.7 | round: 1 }}px, {{ _bpv | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bpv | times: 0.85 | round: 1 }}px) clamp({{ _bph | times: 0.65 | round: 1 }}px, {{ _bph | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _bph | times: 0.8 | round: 1 }}px);
+  }
+
+  /* CTA wrapper - no constraints, stays bottom-left as designed */
+  .product-split-slider-{{ section.id }} .details-slide__cta {
+    right: auto;
+    max-width: unset;
+    white-space: nowrap;
+  }
+
+  /* Counter - stays exactly where editor placed it, just safe z-index */
+  .product-split-slider-{{ section.id }} .details-slide__counter {
+    bottom: clamp({{ _cb }}px, {{ _cb | times: 100.0 | divided_by: 1440.0 | round: 4 }}vw, {{ _cb | times: 1.35 | round: 1 }}px);
+    z-index: 10;
+  }
+}
+
+/* ===============================================
+   LARGE SCREEN FLUID OPTIMIZATION (1441px+)
+   Replaces stepped breakpoints with smooth clamp()
+   600px @ 1441px → 900px @ ~2160px+
+   =============================================== */
+
+@media screen and (min-width: 1441px) {
+  .product-split-slider-{{ section.id }} .product-split-slider__container {
+    max-width: 100%;
+  }
+
+  .product-split-slider-{{ section.id }} .product-split-slider__left {
+    min-height: clamp(600px, 41.6667vw, 900px);
+  }
+
+  .product-split-slider-{{ section.id }} .product-split-slider__right {
+    min-height: clamp(600px, 41.6667vw, 900px);
+  }
+}
+
+/* ===============================================
+   ACCESSIBILITY
+   =============================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .product-split-slider-{{ section.id }} .slider-slide,
+  .product-split-slider-{{ section.id }} .details-slide,
+  .product-split-slider-{{ section.id }} .slider-nav,
+  .product-split-slider-{{ section.id }} .slider-dot,
+  .product-split-slider-{{ section.id }} .button {
+    transition: none;
+  }
+}
+</style>
+
+<div class="product-split-slider-{{ section.id }}" id="ProductSplitSlider-{{ section.id }}">
+  <div class="product-split-slider__container">
+    <!-- Left Column: Image Card Slider -->
+    <div class="product-split-slider__left">
+      <div class="product-split-slider__main-slider">
+        <div class="slider-wrapper">
+          {% for block in section.blocks %}
+            <div class="slider-slide{% if forloop.first %} active{% endif %}" data-slide-index="{{ forloop.index0 }}">
+              {% if block.settings.left_image != blank %}
+                <img 
+                  src="{{ block.settings.left_image | image_url: width: 1200 }}"
+                  srcset="{{ block.settings.left_image | image_url: width: 600 }} 600w,
+                          {{ block.settings.left_image | image_url: width: 900 }} 900w,
+                          {{ block.settings.left_image | image_url: width: 1200 }} 1200w,
+                          {{ block.settings.left_image | image_url: width: 1600 }} 1600w"
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  alt="{{ block.settings.left_image.alt | default: 'Slide image' }}"
+                  width="{{ block.settings.left_image.width }}"
+                  height="{{ block.settings.left_image.height }}"
+                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                  class="slider-slide__image"
+                >
+              {% else %}
+                <div class="slider-slide__placeholder">
+                  {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if section.settings.show_dots %}
+          <div class="slider-dots">
+            {% for block in section.blocks %}
+              <button 
+                type="button" 
+                class="slider-dot{% if forloop.first %} active{% endif %}" 
+                aria-label="Go to slide {{ forloop.index }}"
+                data-dot-index="{{ forloop.index0 }}"
+              ></button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Product Card with Overlay -->
+    <div class="product-split-slider__right">
+      <div class="product-split-slider__details-slider">
+        {% for block in section.blocks %}
+          <div class="details-slide{% if forloop.first %} active{% endif %}" data-slide-index="{{ forloop.index0 }}">
+            
+            {% assign product = block.settings.product %}
+            
+            <!-- Background Image -->
+            <div class="details-slide__background">
+              {% if block.settings.product_background_image != blank %}
+                <img 
+                  src="{{ block.settings.product_background_image | image_url: width: 1000 }}"
+                  srcset="{{ block.settings.product_background_image | image_url: width: 500 }} 500w,
+                          {{ block.settings.product_background_image | image_url: width: 800 }} 800w,
+                          {{ block.settings.product_background_image | image_url: width: 1000 }} 1000w"
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  alt="{{ block.settings.product_background_image.alt | default: 'Product background' }}"
+                  width="{{ block.settings.product_background_image.width }}"
+                  height="{{ block.settings.product_background_image.height }}"
+                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                  class="details-slide__background-image"
+                >
+              {% elsif product != blank and product.featured_media %}
+                <img 
+                  src="{{ product.featured_media | image_url: width: 1000 }}"
+                  srcset="{{ product.featured_media | image_url: width: 500 }} 500w,
+                          {{ product.featured_media | image_url: width: 800 }} 800w,
+                          {{ product.featured_media | image_url: width: 1000 }} 1000w"
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  alt="{{ product.featured_media.alt | default: product.title }}"
+                  width="{{ product.featured_media.width }}"
+                  height="{{ product.featured_media.height }}"
+                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                  class="details-slide__background-image"
+                >
+              {% else %}
+                <div class="details-slide__background-placeholder">
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Overlay Content -->
+            <div class="details-slide__overlay">
+              {% assign title_text = block.settings.product_title | default: product.title %}
+              {% if title_text != blank %}
+                <div class="details-slide__title-wrap">
+                  <h3 class="details-slide__title">{{ title_text }}</h3>
+                </div>
+              {% endif %}
+
+              {% if block.settings.product_subtitle != blank %}
+                <div class="details-slide__subtitle-wrap">
+                  <p class="details-slide__subtitle">{{ block.settings.product_subtitle }}</p>
+                </div>
+              {% endif %}
+
+           {% assign button_text = block.settings.button_text %}
+              {% assign button_text_mobile = block.settings.button_text_mobile %}
+              {% assign button_url = block.settings.button_link | default: product.url %}
+              {% assign show_price = block.settings.show_price | default: false %}
+              {% assign custom_price_text = block.settings.custom_price_text %}
+              
+              {% comment %} Determine what price to show {% endcomment %}
+              {% assign price_display = '' %}
+              {% if show_price %}
+                {% if custom_price_text != blank %}
+                  {% assign price_display = custom_price_text %}
+                {% elsif product != blank %}
+                  {% assign price_display = product.price | money %}
+                {% endif %}
+              {% endif %}
+
+              {% if button_text != blank and button_url != blank %}
+                <div class="details-slide__cta">
+                  {% if button_text_mobile != blank %}
+                    {%- comment -%} Desktop button with price {% endcomment -%}
+                    <a 
+                      href="{{ button_url }}" 
+                      class="button pss-btn-desktop{% if show_price and price_display != blank %} button-with-price{% endif %}"
+                      aria-label="{{ button_text }}{% if price_display != blank %} {{ price_display }}{% endif %}"
+                    >
+                      <span class="button-text">{{ button_text }}</span>
+                      {% if show_price and price_display != blank %}
+                        <span class="button-price" style="color: {{ block.settings.price_color }};">{{ price_display }}</span>
+                      {% endif %}
+                    </a>
+                    {%- comment -%} Mobile button with price {% endcomment -%}
+                    <a 
+                      href="{{ button_url }}" 
+                      class="button pss-btn-mobile{% if show_price and price_display != blank %} button-with-price{% endif %}"
+                      aria-label="{{ button_text_mobile }}{% if price_display != blank %} {{ price_display }}{% endif %}"
+                    >
+                      <span class="button-text">{{ button_text_mobile }}</span>
+                      {% if show_price and price_display != blank %}
+                        <span class="button-price" style="color: {{ block.settings.price_color }};">{{ price_display }}</span>
+                      {% endif %}
+                    </a>
+                  {% else %}
+                    {%- comment -%} Single button for both desktop and mobile {% endcomment -%}
+                    <a 
+                      href="{{ button_url }}" 
+                      class="button{% if show_price and price_display != blank %} button-with-price{% endif %}"
+                      aria-label="{{ button_text }}{% if price_display != blank %} {{ price_display }}{% endif %}"
+                    >
+                      <span class="button-text">{{ button_text }}</span>
+                      {% if show_price and price_display != blank %}
+                        <span class="button-price" style="color: {{ block.settings.price_color }};">{{ price_display }}</span>
+                      {% endif %}
+                    </a>
+                  {% endif %}
+                </div>
+              {% endif %}
+
+              <!-- Pagination Counter Overlay -->
+              {% if section.settings.show_counter %}
+                <div class="details-slide__counter" data-counter-index="{{ forloop.index0 }}">
+                  <span class="counter-current">{{ block.settings.counter_current | default: forloop.index }}</span>/<span class="counter-total">{{ block.settings.counter_total | default: section.blocks.size }}</span>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if section.settings.show_arrows %}
+        <button 
+          type="button" 
+          class="slider-nav slider-nav--prev" 
+          aria-label="Previous slide"
+          data-slider-prev
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="19" y1="12" x2="5" y2="12" stroke="currentColor" stroke-width="{{ section.settings.arrow_stroke_weight }}" stroke-linecap="round"/>
+            <path d="M9 6L5 12L9 18" stroke="currentColor" stroke-width="{{ section.settings.arrow_stroke_weight }}" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button 
+          type="button" 
+          class="slider-nav slider-nav--next" 
+          aria-label="Next slide"
+          data-slider-next
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="{{ section.settings.arrow_stroke_weight }}" stroke-linecap="round"/>
+            <path d="M15 18L19 12L15 6" stroke="currentColor" stroke-width="{{ section.settings.arrow_stroke_weight }}" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  class ProductSplitSlider {
+    constructor(container) {
+      this.container = container;
+      this.currentSlide = 0;
+      this.totalSlides = 0;
+      this.isAnimating = false;
+      this.touchStartX = 0;
+      this.touchEndX = 0;
+      
+      this.init();
+    }
+
+    init() {
+      this.mainSlides = this.container.querySelectorAll('.slider-slide');
+      this.detailSlides = this.container.querySelectorAll('.details-slide');
+      this.dots = this.container.querySelectorAll('.slider-dot');
+      this.counters = this.container.querySelectorAll('.details-slide__counter');
+      this.totalSlides = this.mainSlides.length;
+
+      if (this.totalSlides === 0) return;
+
+      this.prevBtn = this.container.querySelector('[data-slider-prev]');
+      this.nextBtn = this.container.querySelector('[data-slider-next]');
+
+      this.setupEventListeners();
+      this.goToSlide(0, false);
+    }
+
+    setupEventListeners() {
+      if (this.prevBtn) {
+        this.prevBtn.addEventListener('click', () => this.previousSlide());
+      }
+      if (this.nextBtn) {
+        this.nextBtn.addEventListener('click', () => this.nextSlide());
+      }
+
+      this.dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => this.goToSlide(index));
+      });
+
+      const mainSlider = this.container.querySelector('.product-split-slider__main-slider');
+      if (mainSlider) {
+        mainSlider.addEventListener('touchstart', (e) => this.handleTouchStart(e), { passive: true });
+        mainSlider.addEventListener('touchmove', (e) => this.handleTouchMove(e), { passive: true });
+        mainSlider.addEventListener('touchend', () => this.handleTouchEnd());
+      }
+
+      this.container.addEventListener('keydown', (e) => this.handleKeyboard(e));
+
+      let isDragging = false;
+      let startX = 0;
+      
+      if (mainSlider) {
+        mainSlider.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          startX = e.pageX;
+          mainSlider.style.cursor = 'grabbing';
+        });
+
+        mainSlider.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          e.preventDefault();
+        });
+
+        mainSlider.addEventListener('mouseup', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          mainSlider.style.cursor = 'grab';
+          
+          const endX = e.pageX;
+          const diff = startX - endX;
+          
+          if (Math.abs(diff) > 50) {
+            if (diff > 0) {
+              this.nextSlide();
+            } else {
+              this.previousSlide();
+            }
+          }
+        });
+
+        mainSlider.addEventListener('mouseleave', () => {
+          isDragging = false;
+          mainSlider.style.cursor = 'grab';
+        });
+      }
+    }
+
+    goToSlide(index, animate = true) {
+      if (this.isAnimating && animate) return;
+      if (index < 0 || index >= this.totalSlides) return;
+
+      this.isAnimating = true;
+      this.currentSlide = index;
+
+      this.mainSlides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+      });
+
+      this.detailSlides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+      });
+
+      this.dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+      });
+
+      setTimeout(() => {
+        this.isAnimating = false;
+      }, animate ? 600 : 0);
+
+      this.announceSlideChange(index);
+    }
+
+    nextSlide() {
+      const nextIndex = (this.currentSlide + 1) % this.totalSlides;
+      this.goToSlide(nextIndex);
+    }
+
+    previousSlide() {
+      const prevIndex = (this.currentSlide - 1 + this.totalSlides) % this.totalSlides;
+      this.goToSlide(prevIndex);
+    }
+
+    handleTouchStart(e) {
+      this.touchStartX = e.changedTouches[0].screenX;
+    }
+
+    handleTouchMove(e) {
+      this.touchEndX = e.changedTouches[0].screenX;
+    }
+
+    handleTouchEnd() {
+      const swipeThreshold = 50;
+      const diff = this.touchStartX - this.touchEndX;
+
+      if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+          this.nextSlide();
+        } else {
+          this.previousSlide();
+        }
+      }
+
+      this.touchStartX = 0;
+      this.touchEndX = 0;
+    }
+
+    handleKeyboard(e) {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        this.previousSlide();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        this.nextSlide();
+      }
+    }
+
+    announceSlideChange(index) {
+      let liveRegion = this.container.querySelector('.sr-only-live');
+      if (!liveRegion) {
+        liveRegion = document.createElement('div');
+        liveRegion.className = 'sr-only-live';
+        liveRegion.setAttribute('aria-live', 'polite');
+        liveRegion.setAttribute('aria-atomic', 'true');
+        liveRegion.style.cssText = 'position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;';
+        this.container.appendChild(liveRegion);
+      }
+      
+      liveRegion.textContent = 'Slide ' + (index + 1) + ' of ' + this.totalSlides;
+    }
+  }
+
+  function initSlider() {
+    const slider = document.getElementById('ProductSplitSlider-{{ section.id }}');
+    if (slider && !slider.hasAttribute('data-initialized')) {
+      new ProductSplitSlider(slider);
+      slider.setAttribute('data-initialized', 'true');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSlider);
+  } else {
+    initSlider();
+  }
+
+  if (typeof Shopify !== 'undefined' && Shopify.designMode) {
+    document.addEventListener('shopify:section:load', function(event) {
+      if (event.target.querySelector('#ProductSplitSlider-{{ section.id }}')) {
+        initSlider();
+      }
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Product Split Slider",
+  "tag": "section",
+  "class": "section-product-split-slider",
+  "settings": [
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 1000,
+      "max": 4000,
+      "step": 50,
+      "unit": "px",
+      "label": "Maximum width",
+      "default": 1400,
+      "info": "Maximum container width. Set higher for ultra-wide screens (e.g., 3000px for 4K displays). Section centers automatically with spacing preserved."
+    },
+    {
+      "type": "header",
+      "content": "Desktop Outer Padding"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_padding_left",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "section_padding_right",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Mobile Outer Padding"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom_mobile",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "section_padding_left_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "section_padding_right_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Card Spacing"
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_gap_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Desktop Card Height"
+    },
+    {
+      "type": "range",
+      "id": "card_height_desktop",
+      "min": 0,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "label": "Both Cards Height (desktop)",
+      "default": 0,
+      "info": "Sets the same height for both cards on desktop so they always match. Set to 0 to use aspect ratio instead."
+    },
+    {
+      "type": "header",
+      "content": "Image Card (Left Column)"
+    },
+    {
+      "type": "color",
+      "id": "left_card_bg",
+      "label": "Background color",
+      "default": "#f8f8f8"
+    },
+    {
+      "type": "header",
+      "content": "Image Card Corners - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "left_card_radius_tl",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top-left radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "left_card_radius_tr",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top-right radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "left_card_radius_br",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom-right radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "left_card_radius_bl",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom-left radius",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Image Card Corners - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "left_card_radius_tl_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top-left radius (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "left_card_radius_tr_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top-right radius (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "left_card_radius_br_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom-right radius (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "left_card_radius_bl_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom-left radius (mobile)",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "left_card_aspect",
+      "label": "Aspect ratio (desktop)",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "custom",
+          "label": "Custom size"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "range",
+      "id": "left_card_custom_width",
+      "min": 300,
+      "max": 1200,
+      "step": 10,
+      "unit": "px",
+      "label": "Custom Width",
+      "default": 600,
+      "info": "Only applies when aspect ratio is set to 'Custom size'"
+    },
+    {
+      "type": "range",
+      "id": "left_card_custom_height",
+      "min": 300,
+      "max": 1200,
+      "step": 10,
+      "unit": "px",
+      "label": "Custom Height",
+      "default": 600,
+      "info": "Only applies when aspect ratio is set to 'Custom size'"
+    },
+    {
+      "type": "select",
+      "id": "left_card_aspect_mobile",
+      "label": "Aspect ratio (mobile)",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "custom",
+          "label": "Custom size"
+        }
+      ],
+      "default": "landscape"
+    },
+    {
+      "type": "range",
+      "id": "left_card_custom_width_mobile",
+      "min": 200,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile Custom Width",
+      "default": 400,
+      "info": "Only applies when mobile aspect ratio is set to 'Custom size'"
+    },
+    {
+      "type": "range",
+      "id": "left_card_custom_height_mobile",
+      "min": 200,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile Custom Height",
+      "default": 400,
+      "info": "Only applies when mobile aspect ratio is set to 'Custom size'"
+    },
+    {
+      "type": "range",
+      "id": "left_card_height_mobile",
+      "min": 0,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile Height (px)",
+      "default": 390,
+      "info": "Set a fixed height for the image card on mobile. Set to 0 to use the aspect ratio instead."
+    },
+    {
+      "type": "header",
+      "content": "Product Card (Right Column)"
+    },
+    {
+      "type": "color",
+      "id": "right_card_bg",
+      "label": "Background color",
+      "default": "#f5f0f0"
+    },
+    {
+      "type": "header",
+      "content": "Product Card Corners - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "right_card_radius_tl",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top-left radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "right_card_radius_tr",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top-right radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "right_card_radius_br",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom-right radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "right_card_radius_bl",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom-left radius",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Product Card Corners - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "right_card_radius_tl_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top-left radius (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "right_card_radius_tr_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Top-right radius (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "right_card_radius_br_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom-right radius (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "right_card_radius_bl_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom-left radius (mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "right_card_border_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "right_card_border_color",
+      "label": "Border color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "select",
+      "id": "right_card_aspect",
+      "label": "Aspect ratio (desktop)",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "custom",
+          "label": "Custom size"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "range",
+      "id": "right_card_custom_width",
+      "min": 300,
+      "max": 1200,
+      "step": 10,
+      "unit": "px",
+      "label": "Custom Width",
+      "default": 600,
+      "info": "Only applies when aspect ratio is set to 'Custom size'"
+    },
+    {
+      "type": "range",
+      "id": "right_card_custom_height",
+      "min": 300,
+      "max": 1200,
+      "step": 10,
+      "unit": "px",
+      "label": "Custom Height",
+      "default": 600,
+      "info": "Only applies when aspect ratio is set to 'Custom size'"
+    },
+    {
+      "type": "select",
+      "id": "right_card_aspect_mobile",
+      "label": "Aspect ratio (mobile)",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "custom",
+          "label": "Custom size"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "range",
+      "id": "right_card_custom_width_mobile",
+      "min": 200,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile Custom Width",
+      "default": 400,
+      "info": "Only applies when mobile aspect ratio is set to 'Custom size'"
+    },
+    {
+      "type": "range",
+      "id": "right_card_custom_height_mobile",
+      "min": 200,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile Custom Height",
+      "default": 440,
+      "info": "Only applies when mobile aspect ratio is set to 'Custom size'"
+    },
+    {
+      "type": "range",
+      "id": "right_card_height_mobile",
+      "min": 0,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile Height (px)",
+      "default": 290,
+      "info": "Set a fixed height for the product card on mobile. Set to 0 to use the aspect ratio instead."
+    },
+    {
+      "type": "header",
+      "content": "Product Card Overlay"
+    },
+    {
+      "type": "text",
+      "id": "overlay_bg_gradient",
+      "label": "Overlay background (CSS gradient)",
+      "default": "linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 100%)",
+      "info": "Examples: 'rgba(0,0,0,0.3)' or 'linear-gradient(to bottom, rgba(0,0,0,0.7), transparent)'"
+    },
+    {
+      "type": "range",
+      "id": "overlay_padding",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Overlay padding (desktop)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "overlay_padding_mobile",
+      "min": 16,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Overlay padding (mobile)",
+      "default": 24
+    },
+
+    {
+      "type": "header",
+      "content": "Title Typography"
+    },
+    {
+      "type": "select",
+      "id": "title_font_family",
+      "label": "Font family",
+      "options": [
+        {
+          "value": "inherit",
+          "label": "Theme Default"
+        },
+        {
+          "value": "apercu",
+          "label": "Apercu"
+        },
+        {
+          "value": "bricolage",
+          "label": "Bricolage Grotesque"
+        },
+        {
+          "value": "helvetica",
+          "label": "Helvetica"
+        },
+        {
+          "value": "georgia",
+          "label": "Georgia"
+        },
+        {
+          "value": "courier",
+          "label": "Courier"
+        }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "title_font_size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Font size (desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "title_font_size_mobile",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Font size (mobile)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "title_font_weight",
+      "min": 300,
+      "max": 900,
+      "step": 100,
+      "label": "Font weight",
+      "default": 700
+    },
+    {
+      "type": "select",
+      "id": "title_font_style",
+      "label": "Font style",
+      "options": [
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "italic",
+          "label": "Italic"
+        }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "header",
+      "content": "Title Position"
+    },
+    {
+      "type": "select",
+      "id": "title_position_desktop",
+      "label": "Position (desktop)",
+      "options": [
+        { "value": "top-left",      "label": "Top Left" },
+        { "value": "top-center",    "label": "Top Center" },
+        { "value": "top-right",     "label": "Top Right" },
+        { "value": "center-left",   "label": "Center Left" },
+        { "value": "center-center", "label": "Center Center" },
+        { "value": "center-right",  "label": "Center Right" },
+        { "value": "bottom-left",   "label": "Bottom Left" },
+        { "value": "bottom-center", "label": "Bottom Center" },
+        { "value": "bottom-right",  "label": "Bottom Right" }
+      ],
+      "default": "bottom-center"
+    },
+    {
+      "type": "select",
+      "id": "title_position_mobile",
+      "label": "Position (mobile)",
+      "options": [
+        { "value": "top-left",      "label": "Top Left" },
+        { "value": "top-center",    "label": "Top Center" },
+        { "value": "top-right",     "label": "Top Right" },
+        { "value": "center-left",   "label": "Center Left" },
+        { "value": "center-center", "label": "Center Center" },
+        { "value": "center-right",  "label": "Center Right" },
+        { "value": "bottom-left",   "label": "Bottom Left" },
+        { "value": "bottom-center", "label": "Bottom Center" },
+        { "value": "bottom-right",  "label": "Bottom Right" }
+      ],
+      "default": "bottom-left"
+    },
+    {
+      "type": "header",
+      "content": "Title Spacing - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "title_margin_top",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "title_margin_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "title_margin_left",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Left",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "title_margin_right",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Title Spacing - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "title_margin_top_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "title_margin_bottom_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "title_margin_left_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Left",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "title_margin_right_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Subtitle Styling"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "subtitle_font_size",
+      "min": 12,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (desktop)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "subtitle_font_size_mobile",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (mobile)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "subtitle_font_weight",
+      "min": 300,
+      "max": 700,
+      "step": 100,
+      "label": "Font weight",
+      "default": 400
+    },
+    {
+      "type": "header",
+      "content": "Subtitle Position"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_position_desktop",
+      "label": "Position (desktop)",
+      "options": [
+        { "value": "top-left",      "label": "Top Left" },
+        { "value": "top-center",    "label": "Top Center" },
+        { "value": "top-right",     "label": "Top Right" },
+        { "value": "center-left",   "label": "Center Left" },
+        { "value": "center-center", "label": "Center Center" },
+        { "value": "center-right",  "label": "Center Right" },
+        { "value": "bottom-left",   "label": "Bottom Left" },
+        { "value": "bottom-center", "label": "Bottom Center" },
+        { "value": "bottom-right",  "label": "Bottom Right" }
+      ],
+      "default": "bottom-center"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_position_mobile",
+      "label": "Position (mobile)",
+      "options": [
+        { "value": "top-left",      "label": "Top Left" },
+        { "value": "top-center",    "label": "Top Center" },
+        { "value": "top-right",     "label": "Top Right" },
+        { "value": "center-left",   "label": "Center Left" },
+        { "value": "center-center", "label": "Center Center" },
+        { "value": "center-right",  "label": "Center Right" },
+        { "value": "bottom-left",   "label": "Bottom Left" },
+        { "value": "bottom-center", "label": "Bottom Center" },
+        { "value": "bottom-right",  "label": "Bottom Right" }
+      ],
+      "default": "bottom-left"
+    },
+    {
+      "type": "header",
+      "content": "Subtitle Spacing"
+    },
+    {
+      "type": "range",
+      "id": "subtitle_margin_top",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "subtitle_margin_bottom",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "subtitle_margin_left",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Left",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "subtitle_margin_right",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Button Typography"
+    },
+    {
+      "type": "select",
+      "id": "button_font_family",
+      "label": "Font family",
+      "options": [
+        {
+          "value": "inherit",
+          "label": "Theme Default"
+        },
+        {
+          "value": "apercu",
+          "label": "Apercu pro"
+        },
+        {
+          "value": "bricolage",
+          "label": "Bricolage Grotesque"
+        },
+        {
+          "value": "helvetica",
+          "label": "Helvetica"
+        },
+        {
+          "value": "georgia",
+          "label": "Georgia"
+        },
+        {
+          "value": "courier",
+          "label": "Courier"
+        }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button Style",
+      "options": [
+        {
+          "value": "filled",
+          "label": "Filled"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        }
+      ],
+      "default": "filled",
+      "info": "Solid fill or outline border style"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Border color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_hover",
+      "label": "Hover background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_hover",
+      "label": "Hover text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_border_hover",
+      "label": "Hover border color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 2
+    },
+    {
+      "type": "header",
+      "content": "Button Size - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "button_padding_vertical",
+      "min": 4,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical Padding",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_padding_horizontal",
+      "min": 8,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Horizontal Padding",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Button Size - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "button_padding_vertical_mobile",
+      "min": 4,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical Padding",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "button_padding_horizontal_mobile",
+      "min": 8,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Horizontal Padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "button_text_font_size",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Button text size (desktop)",
+      "default": 14,
+      "info": "Size for 'SHOP NOW' text only"
+    },
+    {
+      "type": "range",
+      "id": "button_text_font_size_mobile",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Button text size (mobile)",
+      "default": 14,
+      "info": "Size for 'SHOP NOW' text on mobile"
+    },
+    {
+      "type": "range",
+      "id": "button_font_weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "label": "Font weight",
+      "default": 600
+    },
+    {
+      "type": "select",
+      "id": "button_text_transform",
+      "label": "Text transform",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "lowercase",
+          "label": "Lowercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "header",
+      "content": "Button Position"
+    },
+    {
+      "type": "select",
+      "id": "button_position_desktop",
+      "label": "Position (desktop)",
+      "options": [
+        { "value": "top-left",      "label": "Top Left" },
+        { "value": "top-center",    "label": "Top Center" },
+        { "value": "top-right",     "label": "Top Right" },
+        { "value": "center-left",   "label": "Center Left" },
+        { "value": "center-center", "label": "Center Center" },
+        { "value": "center-right",  "label": "Center Right" },
+        { "value": "bottom-left",   "label": "Bottom Left" },
+        { "value": "bottom-center", "label": "Bottom Center" },
+        { "value": "bottom-right",  "label": "Bottom Right" }
+      ],
+      "default": "bottom-center"
+    },
+    {
+      "type": "select",
+      "id": "button_position_mobile",
+      "label": "Position (mobile)",
+      "options": [
+        { "value": "top-left",      "label": "Top Left" },
+        { "value": "top-center",    "label": "Top Center" },
+        { "value": "top-right",     "label": "Top Right" },
+        { "value": "center-left",   "label": "Center Left" },
+        { "value": "center-center", "label": "Center Center" },
+        { "value": "center-right",  "label": "Center Right" },
+        { "value": "bottom-left",   "label": "Bottom Left" },
+        { "value": "bottom-center", "label": "Bottom Center" },
+        { "value": "bottom-right",  "label": "Bottom Right" }
+      ],
+      "default": "bottom-left"
+    },
+    {
+      "type": "header",
+      "content": "Button Spacing - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "desktop_button_space_above",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "label": "Space Above Button",
+      "default": 0,
+      "info": "Pushes the button further down the card, increasing the gap between content above and the button"
+    },
+    {
+      "type": "range",
+      "id": "button_margin_top",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Inner Padding Top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_margin_bottom",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "button_margin_left",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Left",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_margin_right",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Button Spacing - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "button_margin_top_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_margin_bottom_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "button_margin_left_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Left",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_margin_right_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Counter Typography"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_counter",
+      "label": "Show counter",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "counter_font_family",
+      "label": "Font family",
+      "options": [
+        {
+          "value": "inherit",
+          "label": "Theme Default"
+        },
+        {
+          "value": "apercu",
+          "label": "Apercu"
+        },
+        {
+          "value": "bricolage",
+          "label": "Bricolage Grotesque"
+        },
+        {
+          "value": "helvetica",
+          "label": "Helvetica"
+        },
+        {
+          "value": "georgia",
+          "label": "Georgia"
+        },
+        {
+          "value": "courier",
+          "label": "Courier"
+        }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "color",
+      "id": "counter_color",
+      "label": "Counter color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "counter_font_size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Font Size (desktop)",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "counter_font_size_mobile",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Font Size (mobile)",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "counter_font_weight",
+      "min": 300,
+      "max": 900,
+      "step": 100,
+      "label": "Font weight",
+      "default": 700
+    },
+    {
+      "type": "select",
+      "id": "counter_font_style",
+      "label": "Font style",
+      "options": [
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "italic",
+          "label": "Italic"
+        }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "range",
+      "id": "counter_current_size",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Current Number Size (desktop)",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "counter_current_size_mobile",
+      "min": 18,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Current Number Size (mobile)",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "counter_total_size",
+      "min": 16,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Total Number Size (desktop)",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "counter_total_size_mobile",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Total Number Size (mobile)",
+      "default": 22
+    },
+    {
+      "type": "header",
+      "content": "Counter Position - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "counter_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Distance from bottom",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "counter_right",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Distance from right",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "counter_margin_top",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Margin top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "counter_margin_bottom",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Margin bottom",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "counter_margin_left",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Margin left",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "counter_margin_right",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Margin right",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Counter Position - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "counter_margin_top_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Margin top (mobile)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "counter_margin_bottom_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Margin bottom (mobile)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "counter_margin_left_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Margin left (mobile)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "counter_margin_right_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Margin right (mobile)",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Navigation Arrows"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "arrow_bg_style",
+      "label": "Background Style",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "transparent",
+          "label": "Transparent"
+        }
+      ],
+      "default": "solid",
+      "info": "Solid or transparent arrow background"
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "min": 32,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Button Size",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "arrow_icon_size",
+      "min": 16,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon Size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "arrow_stroke_weight",
+      "min": 1,
+      "max": 4,
+      "step": 0.5,
+      "label": "Stroke Weight",
+      "default": 2,
+      "info": "Controls the thickness of the arrow lines"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg_hover",
+      "label": "Hover background",
+      "default": "#F5F5F5"
+    },
+    {
+      "type": "color",
+      "id": "arrow_icon_color",
+      "label": "Icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "arrow_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "Border color",
+      "default": "#E0E0E0"
+    },
+    {
+      "type": "header",
+      "content": "Arrow Placement - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "arrow_left_position",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Left Arrow from Left Edge",
+      "default": 20,
+      "info": "How far from the left edge of the product card"
+    },
+    {
+      "type": "range",
+      "id": "arrow_right_position",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Right Arrow from Right Edge",
+      "default": 20,
+      "info": "How far from the right edge of the product card"
+    },
+    {
+      "type": "header",
+      "content": "Arrow Placement - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "arrow_left_position_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Left Arrow from Left Edge",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "arrow_right_position_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Right Arrow from Right Edge",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Dot Navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "limit": 10,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Slide Image (Left Card)"
+        },
+        {
+          "type": "image_picker",
+          "id": "left_image",
+          "label": "Image"
+        },
+        {
+          "type": "header",
+          "content": "Product Details (Right Card)"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select product",
+          "info": "Used for product URL and title fallback"
+        },
+        {
+          "type": "image_picker",
+          "id": "product_background_image",
+          "label": "Product background image",
+          "info": "This image will be used as the card background. If not set, product's featured image will be used."
+        },
+        {
+          "type": "header",
+          "content": "Overlay Content"
+        },
+        {
+          "type": "text",
+          "id": "product_title",
+          "label": "Product title (optional)",
+          "info": "Leave blank to use product name automatically"
+        },
+        {
+          "type": "text",
+          "id": "product_subtitle",
+          "label": "Product subtitle",
+          "default": "Daily Freshness"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button text (desktop)",
+          "default": "SHOP NOW"
+        },
+        {
+          "type": "text",
+          "id": "button_text_mobile",
+          "label": "Button text (mobile)",
+          "info": "Leave blank to use the desktop text on mobile too"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link (optional)",
+          "info": "Leave blank to link to the product page automatically"
+        },
+        {
+          "type": "header",
+          "content": "Price Display"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_price",
+          "label": "Show price",
+          "default": true,
+          "info": "Display product price next to or below button"
+        },
+        {
+          "type": "select",
+          "id": "price_position",
+          "label": "Price position",
+          "options": [
+            {
+              "value": "button-inline",
+              "label": "Inline with button (right side)"
+            },
+            {
+              "value": "button-left",
+              "label": "Inline with button (left side)"
+            },
+            {
+              "value": "above-button",
+              "label": "Above button"
+            },
+            {
+              "value": "below-button",
+              "label": "Below button"
+            }
+          ],
+          "default": "button-inline"
+        },
+        {
+          "type": "select",
+          "id": "price_font_family",
+          "label": "Price font family",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Same as button"
+            },
+            {
+              "value": "apercu",
+              "label": "Apercu Pro"
+            },
+            {
+              "value": "bricolage",
+              "label": "Bricolage Grotesque"
+            },
+            {
+              "value": "helvetica",
+              "label": "Helvetica"
+            },
+            {
+              "value": "georgia",
+              "label": "Georgia"
+            },
+            {
+              "value": "courier",
+              "label": "Courier"
+            }
+          ],
+          "default": "apercu"
+        },
+       
+        {
+          "type": "range",
+          "id": "price_font_size",
+          "min": 12,
+          "max": 36,
+          "step": 1,
+          "unit": "px",
+          "label": "Price font size (desktop)",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "price_font_size_mobile",
+          "min": 10,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "label": "Price font size (mobile)",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "price_font_weight",
+          "min": 300,
+          "max": 900,
+          "step": 100,
+          "label": "Price font weight",
+          "default": 600
+        },
+        {
+          "type": "color",
+          "id": "price_color",
+          "label": "Price color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "range",
+          "id": "price_spacing",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Space between price and button",
+          "default": 12
+        },
+        {
+          "type": "text",
+          "id": "custom_price_text",
+          "label": "Custom price text (optional)",
+          "info": "Leave blank to use automatic product price. Example: '₦5,000' or 'From ₦3,500'",
+          "placeholder": "e.g., ₦5,000"
+        },
+
+        {
+          "type": "header",
+          "content": "Custom Counter (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "counter_current",
+          "label": "Current number",
+          "info": "Leave blank for auto-numbering",
+          "placeholder": "Auto"
+        },
+        {
+          "type": "text",
+          "id": "counter_total",
+          "label": "Total number",
+          "info": "Leave blank to use total slides",
+          "placeholder": "Auto"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Split Slider",
+      "blocks": [
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
